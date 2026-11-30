@@ -1,0 +1,369 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { EvaluacionesService } from '../../core/services/evaluaciones.service';
+import { AuthService } from '../../core/services/auth.service';
+import { CatalogoService } from '../../core/services/catalogo.service';
+import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/models/models';
+
+@Component({
+  selector: 'app-dashboard-postulante',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <div class="dashboard-wrapper fade-in">
+      <div class="dashboard-header">
+        <h1>Mis pruebas de ingreso</h1>
+        <p class="subtitle">Completa todas las evaluaciones asignadas para finalizar tu proceso.</p>
+        
+        <!-- Indicador de avance -->
+        <div class="progress-box" *ngIf="datos()">
+          <div class="progress-info">
+            <span>Progreso del proceso:</span>
+            <strong>{{ datos()?.totalCompletadas }} de {{ datos()?.totalAsignadas }} completadas</strong>
+          </div>
+          <div class="progress-track">
+            <div 
+              class="progress-fill" 
+              [style.width.%]="calcularPorcentajeProgreso()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerta si todo está completado -->
+      <div *ngIf="datos()?.procesoFinalizado" class="card-completed-notice">
+        <div class="icon-circle">✓</div>
+        <div class="notice-text">
+          <h3>¡Felicitaciones! Has completado todas las evaluaciones asignadas.</h3>
+          <p>Tu postulación está siendo revisada por el equipo de Recursos Humanos de HIALPESA.</p>
+        </div>
+        <button (click)="verPantallaFinal()" class="btn-primary">Ver constancia de finalización</button>
+      </div>
+
+      <!-- Estado de carga -->
+      <div *ngIf="loading()" class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando tus evaluaciones asignadas...</p>
+      </div>
+
+      <!-- Listado de Pruebas (Figura 2) -->
+      <div *ngIf="!loading() && datos()" class="evaluaciones-list">
+        <div 
+          *ngFor="let ev of datos()?.evaluaciones; let i = index" 
+          class="evaluacion-card"
+          [class.card-done]="ev.estado === 'Completado'">
+          
+          <div class="card-left">
+            <h3 class="eval-title">{{ i + 1 }}. {{ ev.tituloPrueba }}</h3>
+            <p class="eval-meta">Tiempo límite: {{ ev.minutosDuracion }} minutos</p>
+            <p class="eval-desc">{{ ev.descripcionPrueba }}</p>
+          </div>
+
+          <div class="card-right">
+            <!-- Botón Iniciar / Continuar -->
+            <button 
+              *ngIf="ev.estado === 'Pendiente'" 
+              [disabled]="!puedeIniciar(ev, i)"
+              (click)="iniciarPrueba(ev)"
+              class="btn-primary btn-iniciar">
+              {{ puedeIniciar(ev, i) ? 'INICIAR' : 'BLOQUEADA' }}
+            </button>
+
+            <button 
+              *ngIf="ev.estado === 'EnCurso'" 
+              (click)="iniciarPrueba(ev)"
+              class="btn-primary btn-iniciar btn-continuar">
+              CONTINUAR
+            </button>
+
+            <!-- Badge COMPLETADO (Figura 2) -->
+            <div *ngIf="ev.estado === 'Completado'" class="badge-status badge-completado">
+              COMPLETADO
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div *ngIf="introduccion() as intro" class="intro-backdrop" role="dialog" aria-modal="true" aria-labelledby="intro-titulo">
+        <div class="intro-card">
+          <h2 id="intro-titulo">{{ intro.tituloPrueba }}</h2>
+          <p>{{ intro.descripcionPrueba }}</p>
+          <p><strong>Instrucciones:</strong> {{ instruccionesIntro() || 'Cargando instrucciones...' }}</p>
+          <p><strong>Tiempo asignado:</strong> {{ intro.minutosDuracion }} minutos. El tiempo empezará al pulsar «Comenzar prueba».</p>
+          <div class="intro-actions">
+            <button type="button" class="btn-secondary" (click)="introduccion.set(null)">Volver</button>
+            <button type="button" class="btn-primary" [disabled]="!instruccionesIntro() || errorIntro()" (click)="comenzarPrueba(intro)">Comenzar prueba</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `,
+  styles: [`
+    .intro-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.65); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .intro-card { background: white; border-radius: 12px; padding: 2rem; max-width: 650px; max-height: 90vh; overflow: auto; }
+    .intro-card p { margin: 1rem 0; line-height: 1.5; }
+    .intro-actions { display: flex; justify-content: flex-end; gap: 1rem; }
+    .dashboard-wrapper {
+      max-width: 900px;
+      margin: 1.5rem auto;
+      width: 100%;
+    }
+    .dashboard-header {
+      margin-bottom: 2rem;
+    }
+    .dashboard-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--color-text-main);
+      margin-bottom: 0.35rem;
+    }
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .progress-box {
+      background: white;
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--color-border);
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+      font-size: 0.95rem;
+    }
+    .progress-track {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: var(--color-primary);
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+    .card-completed-notice {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #22c55e;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .notice-text {
+      flex: 1;
+      min-width: 250px;
+    }
+    .notice-text h3 {
+      font-size: 1.1rem;
+      color: #15803d;
+      margin-bottom: 0.25rem;
+    }
+    .notice-text p {
+      font-size: 0.9rem;
+      color: #166534;
+    }
+    .evaluaciones-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .evaluacion-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--color-border);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      gap: 1.5rem;
+    }
+    .evaluacion-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .evaluacion-card.card-done {
+      background: #fafafa;
+      opacity: 0.92;
+    }
+    .card-left {
+      flex: 1;
+    }
+    .eval-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--color-text-main);
+      margin-bottom: 0.35rem;
+    }
+    .eval-meta {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      margin-bottom: 0.4rem;
+    }
+    .eval-desc {
+      font-size: 0.88rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .card-right {
+      flex-shrink: 0;
+      min-width: 140px;
+      text-align: right;
+    }
+    .btn-iniciar {
+      min-width: 130px;
+      padding: 0.8rem 1.75rem;
+      font-size: 0.95rem;
+      border-radius: var(--radius-sm);
+    }
+    .btn-continuar {
+      background-color: #0284c7;
+    }
+    .btn-continuar:hover {
+      background-color: #0369a1;
+    }
+    .badge-completado {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+    }
+    .loading-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--color-text-muted);
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e2e8f0;
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @media (max-width: 640px) {
+      .evaluacion-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .card-right {
+        width: 100%;
+        text-align: left;
+      }
+      .btn-iniciar, .badge-status {
+        width: 100%;
+      }
+    }
+  `]
+})
+export class DashboardPostulanteComponent implements OnInit {
+  private evaluacionesService = inject(EvaluacionesService);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private catalogo = inject(CatalogoService);
+
+  introduccion = signal<EvaluacionResumenDto | null>(null);
+  instruccionesIntro = signal('');
+  errorIntro = signal(false);
+
+  datos = signal<EstadoGeneralPostulanteDto | null>(null);
+  loading = signal(true);
+
+  ngOnInit(): void {
+    const user = this.authService.currentUser();
+    if (!user || !user.postulanteId) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.cargarEvaluaciones(user.postulanteId);
+  }
+
+  cargarEvaluaciones(postulanteId: string): void {
+    this.loading.set(true);
+    this.evaluacionesService.obtenerMisEvaluaciones(postulanteId).subscribe({
+      next: (data) => {
+        this.datos.set(data);
+        this.loading.set(false);
+        // Si ya completó todo y aún no ha visto la pantalla final
+        if (data.procesoFinalizado) {
+          // Opcional: mostrar notificación o botón
+        }
+      },
+      error: () => {
+        this.loading.set(false);
+      }
+    });
+  }
+
+  calcularPorcentajeProgreso(): number {
+    const d = this.datos();
+    if (!d || d.totalAsignadas === 0) return 0;
+    return Math.round((d.totalCompletadas / d.totalAsignadas) * 100);
+  }
+
+  puedeIniciar(ev: EvaluacionResumenDto, index: number): boolean {
+    const lista = this.datos()?.evaluaciones || [];
+    // Si hay otra prueba EnCurso, no puede iniciar una nueva
+    if (lista.some(e => e.id !== ev.id && e.estado === 'EnCurso')) {
+      return false;
+    }
+    // Debe haber completado todas las anteriores en orden secuencial
+    for (let j = 0; j < index; j++) {
+      if (lista[j].estado !== 'Completado') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  iniciarPrueba(ev: EvaluacionResumenDto): void {
+    if (ev.estado === 'EnCurso') { this.comenzarPrueba(ev); return; }
+    this.introduccion.set(ev);
+    this.instruccionesIntro.set('');
+    this.errorIntro.set(false);
+    this.catalogo.obtenerPrueba(ev.codigoPrueba).subscribe({
+      next: prueba => { if (this.introduccion()?.id === ev.id) this.instruccionesIntro.set(prueba.instrucciones || 'Sigue las instrucciones que aparecen en la prueba.'); },
+      error: () => { if (this.introduccion()?.id === ev.id) { this.errorIntro.set(true); this.instruccionesIntro.set('No se pudieron cargar las instrucciones. Cierra esta ventana e inténtalo nuevamente.'); } }
+    });
+  }
+
+  comenzarPrueba(ev: EvaluacionResumenDto): void {
+    this.router.navigate(['/evaluacion', ev.id]);
+  }
+
+  verPantallaFinal(): void {
+    this.router.navigate(['/proceso-completado']);
+  }
+}
