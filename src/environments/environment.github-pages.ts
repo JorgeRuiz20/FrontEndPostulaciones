@@ -2,5 +2,5 @@
 // through the repository variable API_URL before using login and evaluations.
 export const environment = {
   production: true,
-  apiUrl: 'https://example.invalid/api'
+  apiUrl: 'https://preamble-kissing-petri.ngrok-free.dev/api'
 };
