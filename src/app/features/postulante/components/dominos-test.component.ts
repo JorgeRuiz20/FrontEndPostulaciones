@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ItemDominosTig } from '../../../core/models/models';
@@ -37,15 +37,53 @@ interface RespuestaFicha {
       <!-- Ejercicio activo -->
       <div class="exercise-card" *ngIf="ejercicioActual()">
         <div class="exercise-header">
-          <h3>Ejercicio {{ itemActual() + 1 }} de {{ items.length }}</h3>
-          <span class="page-hint">Página {{ ejercicioActual().paginaCuadernillo }} del cuadernillo</span>
+          <div>
+            <h3>Ejercicio {{ itemActual() + 1 }} de {{ items.length }}</h3>
+            <span class="page-hint">Página {{ ejercicioActual().paginaCuadernillo }} del cuadernillo</span>
+          </div>
+          <div class="zoom-controls" role="group" aria-label="Controles de zoom">
+            <button
+              type="button"
+              class="zoom-btn"
+              [disabled]="zoom() <= 0.75"
+              (click)="alejar()"
+              title="Alejar"
+              aria-label="Alejar ejercicio">
+              −
+            </button>
+            <button
+              type="button"
+              class="zoom-btn zoom-reset"
+              [disabled]="zoom() === 1"
+              (click)="restablecerZoom()"
+              title="Restablecer zoom al 100%"
+              aria-label="Restablecer zoom al 100%">
+              {{ zoomPorcentaje() }}%
+            </button>
+            <button
+              type="button"
+              class="zoom-btn"
+              [disabled]="zoom() >= 2.5"
+              (click)="acercar()"
+              title="Acercar"
+              aria-label="Acercar ejercicio">
+              +
+            </button>
+          </div>
         </div>
 
-        <!-- Imagen del cuadernillo con zoom / visor -->
-        <div class="exercise-image-wrapper">
-          <svg class="dominos-page-img" [attr.viewBox]="recorteEjercicio(ejercicioActual().numero)" [style.aspect-ratio]="proporcionEjercicio(ejercicioActual().numero)" role="img" [attr.aria-label]="'Ejercicio de dominó ' + ejercicioActual().numero">
-            <image [attr.href]="ejercicioActual().imagenUrl" x="0" y="0" width="1042" [attr.height]="ejercicioActual().paginaCuadernillo === 6 ? 1492 : 1473"></image>
-          </svg>
+        <!-- Imagen vectorial del ejercicio -->
+        <div class="exercise-image-wrapper" [class.is-zoomed]="zoom() > 1">
+          <img
+            class="dominos-vector"
+            [class.zoomed-out]="zoom() > 1"
+            [style.width.px]="zoom() === 1 ? null : 640 * zoom()"
+            [style.max-width]="zoom() === 1 ? '640px' : 'none'"
+            [style.max-height]="zoom() === 1 ? '440px' : 'none'"
+            [src]="'assets/pruebas/dominos/vector/ejercicio_' + ejercicioActual().numero + '.svg'"
+            [alt]="'Ejercicio ' + ejercicioActual().numero + ' de dominó'"
+            (click)="alternarZoom()"
+            [title]="zoom() > 1 ? 'Clic para volver a 100%' : 'Clic para acercar (150%)'">
         </div>
 
         <!-- Panel de Respuesta para la ficha incógnita -->
@@ -199,6 +237,8 @@ interface RespuestaFicha {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       margin-bottom: 1rem;
       border-bottom: 1px solid var(--color-border);
       padding-bottom: 0.75rem;
@@ -211,6 +251,40 @@ interface RespuestaFicha {
       font-size: 0.85rem;
       color: var(--color-text-muted);
     }
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #f8fafc;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: 0.2rem;
+    }
+    .zoom-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 0.5rem;
+      border: none;
+      background: white;
+      color: var(--color-text-main);
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .zoom-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+    .zoom-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .zoom-reset {
+      min-width: 54px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+    }
     .exercise-image-wrapper {
       max-height: 480px;
       overflow: auto;
@@ -218,16 +292,22 @@ interface RespuestaFicha {
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       display: flex;
-      justify-content: center;
       padding: 1rem;
       margin-bottom: 1.5rem;
     }
-    .dominos-page-img {
+    .dominos-vector {
       width: 100%;
       max-width: 640px;
+      max-height: 440px;
       height: auto;
-      overflow: hidden;
       object-fit: contain;
+      display: block;
+      margin: auto;
+      cursor: zoom-in;
+      transition: width 0.15s ease;
+    }
+    .dominos-vector.zoomed-out {
+      cursor: zoom-out;
     }
     .response-panel {
       background: #fafaf9;
@@ -332,27 +412,9 @@ export class DominosTestComponent implements OnInit {
   @Output() respuestasChange = new EventEmitter<string>();
 
   itemActual = signal(0);
+  zoom = signal(1);
+  zoomPorcentaje = computed(() => Math.round(this.zoom() * 100));
   respuestas: { [ejercicioNum: number]: RespuestaFicha } = {};
-
-  recorteEjercicio(num: number): string {
-    const primeras = [
-      [85,105,445,452], [528,105,442,452], [85,555,298,449], [383,555,294,449], [677,555,293,449], [85,1004,445,298], [528,1004,442,298],
-      [80,115,443,448], [523,115,441,448], [80,563,298,297], [378,563,294,297], [672,563,293,297], [80,860,448,445], [528,860,440,445]
-    ];
-    if (num <= 14) return primeras[num - 1].join(' ');
-    if (num <= 20) { const i = num - 15; return `${i % 2 ? 532 : 92} ${127 + Math.floor(i / 2) * 394} 440 394`; }
-    if (num <= 28) { const i = num - 21; return `${i % 2 ? 510 : 80} ${124 + Math.floor(i / 2) * 298} 430 298`; }
-    if (num <= 36) { const i = num - 29; return `${i % 2 ? 538 : 88} ${122 + Math.floor(i / 2) * 306} 450 306`; }
-    if (num <= 42) { const i = num - 37; return `${i % 2 ? 520 : 84} ${113 + Math.floor(i / 2) * 396} 436 396`; }
-    if (num <= 45) return `78 ${105 + (num - 43) * 400} 895 400`;
-    const ultimas = [[76,88,444,602], [520,88,440,602], [66,690,296,598], [362,690,291,598], [653,690,300,598]];
-    return (ultimas[num - 46] ?? [0, 0, 1042, 1473]).join(' ');
-  }
-
-  proporcionEjercicio(num: number): string {
-    const partes = this.recorteEjercicio(num).split(' ');
-    return `${partes[2]} / ${partes[3]}`;
-  }
 
   ngOnInit(): void {
     if (this.initialRespuestas) {
@@ -392,19 +454,38 @@ export class DominosTestComponent implements OnInit {
     this.emitir();
   }
 
+  acercar(): void {
+    this.zoom.update(z => Math.min(2.5, Number((z + 0.25).toFixed(2))));
+  }
+
+  alejar(): void {
+    this.zoom.update(z => Math.max(0.75, Number((z - 0.25).toFixed(2))));
+  }
+
+  restablecerZoom(): void {
+    this.zoom.set(1);
+  }
+
+  alternarZoom(): void {
+    this.zoom.update(z => (z > 1 ? 1 : 1.5));
+  }
+
   seleccionarItem(idx: number): void {
     this.itemActual.set(idx);
+    this.zoom.set(1);
   }
 
   anterior(): void {
     if (this.itemActual() > 0) {
       this.itemActual.update(v => v - 1);
+      this.zoom.set(1);
     }
   }
 
   siguiente(): void {
     if (this.itemActual() < this.items.length - 1) {
       this.itemActual.update(v => v + 1);
+      this.zoom.set(1);
     }
   }
 

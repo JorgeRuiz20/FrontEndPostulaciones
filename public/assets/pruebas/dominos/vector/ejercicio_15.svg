@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 394" role="img" aria-label="Ejercicio 15 de dominó">
+<rect width="440" height="394" fill="#ffffff"/>
+<g transform="translate(296.6 97.7) rotate(35.2)">
+  <rect x="-24.8" y="-48.3" width="49.5" height="96.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.8" y1="0" x2="24.8" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.4" cy="11.8" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="24.2" r="4.3" fill="#111111"/>
+  <circle cx="12.4" cy="36.5" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(163.4 100.3) rotate(-37.3)">
+  <rect x="-24.2" y="-49.0" width="48.4" height="98.1" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.2" y1="0" x2="24.2" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.3" cy="12.2" r="4.2" fill="#111111"/>
+  <circle cx="0.0" cy="24.5" r="4.2" fill="#111111"/>
+  <circle cx="12.3" cy="36.8" r="4.2" fill="#111111"/>
+</g>
+<g transform="translate(125.1 224.3) rotate(72.1)">
+  <rect x="-24.4" y="-48.9" width="48.8" height="97.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.4" y1="0" x2="24.4" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.4" cy="-36.9" r="4.2" fill="#111111"/>
+  <circle cx="0.0" cy="-24.4" r="4.2" fill="#111111"/>
+  <circle cx="12.4" cy="-12.0" r="4.2" fill="#111111"/>
+</g>
+<g transform="translate(340.2 222.9) rotate(-72.1)">
+  <rect x="-23.8" y="-48.4" width="47.6" height="96.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-23.8" y1="0" x2="23.8" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.1" cy="-36.3" r="4.1" fill="#111111"/>
+  <circle cx="0.0" cy="-24.2" r="4.1" fill="#111111"/>
+  <circle cx="12.1" cy="-12.0" r="4.1" fill="#111111"/>
+</g>
+<g fill="none" stroke="#111111" stroke-width="2.6" stroke-dasharray="9 6">
+  <rect x="205.5" y="245.5" width="55.0" height="116.0"/>
+  <line x1="205.5" y1="303.5" x2="260.5" y2="303.5"/>
+</g>
+</svg>

@@ -53,6 +53,9 @@ export interface PostulanteResumenDto {
   tipoPostulante?: string | null;
   areaTrabajo?: string | null;
   fuenteReclutamiento?: string | null;
+  fechaNacimiento?: string | null;
+  formacionAcademica?: string | null;
+  especialidad?: string | null;
   id: string;
   dni: string;
   nombreCompleto: string;
@@ -79,6 +82,9 @@ export interface CrearPostulanteRequest {
   tipoPostulante: string;
   areaTrabajo: string;
   fuenteReclutamiento: string;
+  fechaNacimiento?: string | null;
+  formacionAcademica?: string | null;
+  especialidad?: string | null;
   dni: string;
   nombres: string;
   apellidos: string;
@@ -93,6 +99,9 @@ export interface DetallePostulanteDto {
   tipoPostulante?: string | null;
   areaTrabajo?: string | null;
   fuenteReclutamiento?: string | null;
+  fechaNacimiento?: string | null;
+  formacionAcademica?: string | null;
+  especialidad?: string | null;
   id: string;
   dni: string;
   nombres: string;
@@ -103,6 +112,122 @@ export interface DetallePostulanteDto {
   tokenAcceso: string;
   fechaEnvioCorreo?: string;
   evaluaciones: DetalleEvaluacionPostulanteDto[];
+}
+
+export interface DiscGrupoDetalleDto {
+  grupo: number;
+  palabraMas?: string | null;
+  factorMas?: string | null;
+  palabraMenos?: string | null;
+  factorMenos?: string | null;
+  valido: boolean;
+}
+
+export interface DiscPerfilClasicoDto {
+  nombre: string;
+  emociones: string;
+  meta: string;
+  juzgaALosDemasPor: string;
+  influyeMediante: string;
+  valorOrganizacion: string;
+  abusaDe: string;
+  bajoPresion: string;
+  teme: string;
+  seriaMasEficazSi: string;
+  observaciones: string[];
+}
+
+export interface DiscAnalisisDto {
+  dMas: number;
+  iMas: number;
+  sMas: number;
+  cMas: number;
+  nMas: number;
+  dMenos: number;
+  iMenos: number;
+  sMenos: number;
+  cMenos: number;
+  nMenos: number;
+  totalMas: number;
+  totalMenos: number;
+  difD: number;
+  difI: number;
+  difS: number;
+  difC: number;
+  segD: number;
+  segI: number;
+  segS: number;
+  segC: number;
+  rangoSegD: string;
+  rangoSegI: string;
+  rangoSegS: string;
+  rangoSegC: string;
+  codigoSegmento: string;
+  patronClasico: string;
+  mensajeValidacion: string;
+  requiereValidacion: boolean;
+  validoParaPerfil: boolean;
+  gruposCompletos: number;
+  totalGrupos: number;
+  detalleGrupos: DiscGrupoDetalleDto[];
+  fichaPerfil?: DiscPerfilClasicoDto | null;
+}
+
+export interface InstruccionesFilaDetalleDto {
+  fila: number;
+  cantidadTexto: string;
+  monto: number;
+  claseSeguro: string;
+  fechaTexto: string;
+  esperadoC1: boolean;
+  esperadoC2: boolean;
+  esperadoC3: boolean;
+  marcadoC1: boolean;
+  marcadoC2: boolean;
+  marcadoC3: boolean;
+  estadoC1: 'Acierto' | 'Sin marca OK' | 'Error' | 'Omisión' | string;
+  estadoC2: 'Acierto' | 'Sin marca OK' | 'Error' | 'Omisión' | string;
+  estadoC3: 'Acierto' | 'Sin marca OK' | 'Error' | 'Omisión' | string;
+}
+
+export interface InstruccionesAnalisisDto {
+  aciertos: number;
+  totalEsperadas: number;
+  marcasRealizadas: number;
+  errores: number;
+  omisiones: number;
+  puntajeBruto: number;
+  categoria: string;
+  percentilUniversitarios: string;
+  percentilEscuelaMedia: string;
+  interpretacionBaremo: string;
+  detalleFilas: InstruccionesFilaDetalleDto[];
+}
+
+export interface WaisAlternativaDto {
+  id: string;
+  texto: string;
+}
+
+export interface WaisItemDetalleDto {
+  numero: number;
+  enunciado: string;
+  alternativaId?: string | null;
+  textoSeleccionado?: string | null;
+  puntosObtenidos: number;
+  respondido: boolean;
+}
+
+export interface WaisAnalisisDto {
+  subtest: string;
+  baremoEdad: string;
+  itemsRespondidos: number;
+  totalItems: number;
+  puntajeDirecto: number;
+  puntajeDirectoMaximo: number;
+  puntajeEscalar: number;
+  categoria: string;
+  detalleItems: WaisItemDetalleDto[];
 }
 
 export interface DetalleEvaluacionPostulanteDto {
@@ -119,6 +244,10 @@ export interface DetalleEvaluacionPostulanteDto {
   respuestasJson?: string;
   resultadoResumen?: string;
   puntajeTotal?: number;
+  analisisDisc?: DiscAnalisisDto | null;
+  analisisDominos?: { aciertos: number; incorrectos: number; incompletos: number; ejercicios: Array<{ numero: number; superior: number | null; inferior: number | null; esperadaSuperior: number; esperadaInferior: number; estado: string }> } | null;
+  analisisInstrucciones?: InstruccionesAnalisisDto | null;
+  analisisWais?: WaisAnalisisDto | null;
 }
 
 export interface PruebaCatalogoDto {
@@ -136,16 +265,20 @@ export interface ItemAnalogiaWais {
   numero: number;
   concepto1: string;
   concepto2: string;
+  alternativas?: WaisAlternativaDto[];
 }
 
 export interface ItemComprensionWais {
   numero: number;
   pregunta: string;
+  alternativas?: WaisAlternativaDto[];
 }
 
 export interface ItemDiscPalabra {
   palabra: string;
-  factor: 'D' | 'I' | 'S' | 'C';
+  factor: 'D' | 'I' | 'S' | 'C' | 'N';
+  factorMas?: 'D' | 'I' | 'S' | 'C' | 'N';
+  factorMenos?: 'D' | 'I' | 'S' | 'C' | 'N';
 }
 
 export interface GrupoDisc {
@@ -180,10 +313,15 @@ export interface ReporteFilaExcelDto {
   puesto: string;
   proceso: string;
   prueba: string;
+  tipoPrueba?: string;
   estadoPrueba: string;
   fechaInicio: string;
   fechaFin: string;
   minutosUtilizados: number;
   condicionCierre: string;
   resultado: string;
+  analisisDisc?: DiscAnalisisDto | null;
+  analisisDominos?: { aciertos: number; incorrectos: number; incompletos: number } | null;
+  analisisInstrucciones?: InstruccionesAnalisisDto | null;
+  analisisWais?: WaisAnalisisDto | null;
 }

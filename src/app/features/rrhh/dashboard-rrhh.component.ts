@@ -628,6 +628,17 @@ export class DashboardRRHHComponent implements OnInit {
     const libro = new ExcelJS.Workbook();
     libro.creator = 'HIALPESA - Recursos Humanos';
     libro.created = new Date();
+    const dnis = new Set(postulantes.map(p => p.dni));
+    const filasFiltradas = filas.filter(f => dnis.has(f.dni));
+    const filasPorDni = new Map<string, ReporteFilaExcelDto[]>();
+    for (const f of filasFiltradas) {
+      const arr = filasPorDni.get(f.dni) ?? [];
+      arr.push(f);
+      filasPorDni.set(f.dni, arr);
+    }
+    const buscarRes = (dni: string, tipo: string): string =>
+      filasPorDni.get(dni)?.find(x => x.tipoPrueba === tipo)?.resultado ?? 'No asignada';
+
     const resumen = libro.addWorksheet('Postulantes', { views: [{ state: 'frozen', ySplit: 1 }] });
     resumen.columns = [
       { header: 'DNI', key: 'dni', width: 16 }, { header: 'Postulante', key: 'nombre', width: 32 },
@@ -635,9 +646,26 @@ export class DashboardRRHHComponent implements OnInit {
       { header: 'Tipo de postulante', key: 'tipo', width: 20 }, { header: 'Fuente de reclutamiento', key: 'fuente', width: 27 },
       { header: 'Proceso', key: 'proceso', width: 25 }, { header: 'Estado general', key: 'estado', width: 20 },
       { header: 'Completadas', key: 'completadas', width: 16 }, { header: 'Total de pruebas', key: 'total', width: 18 },
+      { header: 'Resultado DISC', key: 'resDisc', width: 42 },
+      { header: 'Resultado Inst. Complejas', key: 'resIc', width: 42 },
+      { header: 'Resultado Dominós TIG-2', key: 'resDominos', width: 38 },
+      { header: 'Resultado WAIS Semejanzas', key: 'resAnalogias', width: 40 },
+      { header: 'Resultado WAIS Comprensión', key: 'resComprension', width: 40 },
       { header: 'Fecha de registro', key: 'fecha', width: 22 }, { header: 'Correo', key: 'correo', width: 32 }
     ];
-    for (const p of postulantes) resumen.addRow({ dni: p.dni, nombre: p.nombreCompleto, puesto: p.puesto, area: p.areaTrabajo ?? '', tipo: p.tipoPostulante ?? '', fuente: p.fuenteReclutamiento ?? '', proceso: p.procesoId, estado: p.estadoGeneral, completadas: p.pruebasCompletadas, total: p.totalPruebas, fecha: p.fechaCreacion ? p.fechaCreacion.slice(0, 10) : '', correo: p.email });
+    for (const p of postulantes) {
+      resumen.addRow({
+        dni: p.dni, nombre: p.nombreCompleto, puesto: p.puesto, area: p.areaTrabajo ?? '',
+        tipo: p.tipoPostulante ?? '', fuente: p.fuenteReclutamiento ?? '', proceso: p.procesoId,
+        estado: p.estadoGeneral, completadas: p.pruebasCompletadas, total: p.totalPruebas,
+        resDisc: buscarRes(p.dni, 'DISC'),
+        resIc: buscarRes(p.dni, 'InstruccionesComplejas'),
+        resDominos: buscarRes(p.dni, 'DominosTIG'),
+        resAnalogias: buscarRes(p.dni, 'AnalogiasWAIS'),
+        resComprension: buscarRes(p.dni, 'ComprensionWAIS'),
+        fecha: p.fechaCreacion ? p.fechaCreacion.slice(0, 10) : '', correo: p.email
+      });
+    }
     const evaluaciones = libro.addWorksheet('Evaluaciones', { views: [{ state: 'frozen', ySplit: 1 }] });
     evaluaciones.columns = [
       { header: 'DNI', key: 'dni', width: 16 }, { header: 'Nombres', key: 'nombres', width: 24 },
@@ -647,9 +675,120 @@ export class DashboardRRHHComponent implements OnInit {
       { header: 'Fecha fin', key: 'fin', width: 22 }, { header: 'Minutos utilizados', key: 'minutos', width: 20 },
       { header: 'Condición de cierre', key: 'cierre', width: 22 }, { header: 'Resultado', key: 'resultado', width: 50 }
     ];
-    const dnis = new Set(postulantes.map(p => p.dni));
-    for (const f of filas.filter(f => dnis.has(f.dni))) evaluaciones.addRow({ dni: f.dni, nombres: f.nombres, apellidos: f.apellidos, puesto: f.puesto, proceso: f.proceso, prueba: f.prueba, estado: f.estadoPrueba, inicio: f.fechaInicio, fin: f.fechaFin, minutos: f.minutosUtilizados, cierre: f.condicionCierre, resultado: f.resultado });
-    for (const hoja of [resumen, evaluaciones]) {
+    for (const f of filasFiltradas) evaluaciones.addRow({ dni: f.dni, nombres: f.nombres, apellidos: f.apellidos, puesto: f.puesto, proceso: f.proceso, prueba: f.prueba, estado: f.estadoPrueba, inicio: f.fechaInicio, fin: f.fechaFin, minutos: f.minutosUtilizados, cierre: f.condicionCierre, resultado: f.resultado });
+
+    // Hoja 3: Auditoría de Criterios DISC (trazabilidad completa contra Test_DISC (1).xlsx)
+    const hojaDisc = libro.addWorksheet('Criterios DISC', { views: [{ state: 'frozen', ySplit: 1 }] });
+    hojaDisc.columns = [
+      { header: 'DNI', key: 'dni', width: 14 }, { header: 'Postulante', key: 'postulante', width: 28 },
+      { header: 'Estado', key: 'estado', width: 15 }, { header: 'Grupos Completos', key: 'grupos', width: 18 },
+      { header: 'D+', key: 'dMas', width: 8 }, { header: 'D-', key: 'dMenos', width: 8 }, { header: 'Dif D', key: 'difD', width: 9 }, { header: 'Seg D', key: 'segD', width: 9 },
+      { header: 'I+', key: 'iMas', width: 8 }, { header: 'I-', key: 'iMenos', width: 8 }, { header: 'Dif I', key: 'difI', width: 9 }, { header: 'Seg I', key: 'segI', width: 9 },
+      { header: 'S+', key: 'sMas', width: 8 }, { header: 'S-', key: 'sMenos', width: 8 }, { header: 'Dif S', key: 'difS', width: 9 }, { header: 'Seg S', key: 'segS', width: 9 },
+      { header: 'C+', key: 'cMas', width: 8 }, { header: 'C-', key: 'cMenos', width: 8 }, { header: 'Dif C', key: 'difC', width: 9 }, { header: 'Seg C', key: 'segC', width: 9 },
+      { header: 'N+', key: 'nMas', width: 8 }, { header: 'N-', key: 'nMenos', width: 8 },
+      { header: 'Total MÁS', key: 'totalMas', width: 12 }, { header: 'Total MENOS', key: 'totalMenos', width: 13 },
+      { header: 'Código Segmento', key: 'codigo', width: 17 }, { header: 'Patrón Clásico', key: 'patron', width: 24 },
+      { header: 'Validación Criterios', key: 'validacion', width: 45 }
+    ];
+    for (const f of filasFiltradas.filter(x => x.tipoPrueba === 'DISC')) {
+      const a = f.analisisDisc;
+      hojaDisc.addRow({
+        dni: f.dni,
+        postulante: `${f.nombres} ${f.apellidos}`.trim(),
+        estado: f.estadoPrueba,
+        grupos: a ? `${a.gruposCompletos}/${a.totalGrupos}` : '0/28',
+        dMas: a?.dMas ?? '', dMenos: a?.dMenos ?? '', difD: a?.difD ?? '', segD: a?.validoParaPerfil ? a.segD : '',
+        iMas: a?.iMas ?? '', iMenos: a?.iMenos ?? '', difI: a?.difI ?? '', segI: a?.validoParaPerfil ? a.segI : '',
+        sMas: a?.sMas ?? '', sMenos: a?.sMenos ?? '', difS: a?.difS ?? '', segS: a?.validoParaPerfil ? a.segS : '',
+        cMas: a?.cMas ?? '', cMenos: a?.cMenos ?? '', difC: a?.difC ?? '', segC: a?.validoParaPerfil ? a.segC : '',
+        nMas: a?.nMas ?? '', nMenos: a?.nMenos ?? '',
+        totalMas: a?.totalMas ?? 0, totalMenos: a?.totalMenos ?? 0,
+        codigo: a?.codigoSegmento || '-',
+        patron: a ? (a.validoParaPerfil ? a.patronClasico : 'Incompleto') : 'Sin respuestas',
+        validacion: a?.mensajeValidacion || 'Sin respuestas registradas'
+      });
+    }
+
+    // Hoja 4: Auditoría de Criterios Instrucciones Complejas (Dr. Mariano Yela)
+    const hojaIc = libro.addWorksheet('Criterios Inst. Complejas', { views: [{ state: 'frozen', ySplit: 1 }] });
+    hojaIc.columns = [
+      { header: 'DNI', key: 'dni', width: 14 }, { header: 'Postulante', key: 'postulante', width: 28 },
+      { header: 'Estado', key: 'estado', width: 15 }, { header: 'Marcas Realizadas', key: 'marcas', width: 18 },
+      { header: 'Aciertos (de 20)', key: 'aciertos', width: 16 }, { header: 'Errores', key: 'errores', width: 11 },
+      { header: 'Omisiones', key: 'omisiones', width: 12 }, { header: 'Puntaje Bruto (E+O)', key: 'bruto', width: 20 },
+      { header: 'Categoría Baremo', key: 'categoria', width: 24 },
+      { header: 'P.S. Universitarios', key: 'psUniv', width: 19 }, { header: 'P.S. Escuela Media', key: 'psMedia', width: 19 },
+      { header: 'Referencia Baremo', key: 'interp', width: 55 }
+    ];
+    for (const f of filasFiltradas.filter(x => x.tipoPrueba === 'InstruccionesComplejas')) {
+      const a = f.analisisInstrucciones;
+      hojaIc.addRow({
+        dni: f.dni,
+        postulante: `${f.nombres} ${f.apellidos}`.trim(),
+        estado: f.estadoPrueba,
+        marcas: a?.marcasRealizadas ?? 0,
+        aciertos: a ? `${a.aciertos}/${a.totalEsperadas}` : '-',
+        errores: a?.errores ?? '',
+        omisiones: a?.omisiones ?? '',
+        bruto: a?.puntajeBruto ?? '',
+        categoria: a?.categoria ?? 'Sin respuestas',
+        psUniv: a?.percentilUniversitarios ?? '-',
+        psMedia: a?.percentilEscuelaMedia ?? '-',
+        interp: a?.interpretacionBaremo ?? 'Sin respuestas registradas'
+      });
+    }
+
+    // Hoja 5: Auditoría de Criterios Dominós TIG-2
+    const hojaDominos = libro.addWorksheet('Criterios Dominós', { views: [{ state: 'frozen', ySplit: 1 }] });
+    hojaDominos.columns = [
+      { header: 'DNI', key: 'dni', width: 14 }, { header: 'Postulante', key: 'postulante', width: 28 },
+      { header: 'Estado', key: 'estado', width: 15 },
+      { header: 'Aciertos (de 50)', key: 'aciertos', width: 18 },
+      { header: 'Incorrectos', key: 'incorrectos', width: 14 },
+      { header: 'Incompletos', key: 'incompletos', width: 14 },
+      { header: 'Resultado', key: 'resultado', width: 48 }
+    ];
+    for (const f of filasFiltradas.filter(x => x.tipoPrueba === 'DominosTIG')) {
+      const a = f.analisisDominos;
+      hojaDominos.addRow({
+        dni: f.dni,
+        postulante: `${f.nombres} ${f.apellidos}`.trim(),
+        estado: f.estadoPrueba,
+        aciertos: a ? `${a.aciertos}/50` : '-',
+        incorrectos: a?.incorrectos ?? '',
+        incompletos: a?.incompletos ?? '',
+        resultado: f.resultado
+      });
+    }
+
+    // Hoja 6: Auditoría de Criterios WAIS-IV (Semejanzas y Comprensión — Tabla A.1 Edad 45:0-54:11)
+    const hojaWais = libro.addWorksheet('Criterios WAIS', { views: [{ state: 'frozen', ySplit: 1 }] });
+    hojaWais.columns = [
+      { header: 'DNI', key: 'dni', width: 14 }, { header: 'Postulante', key: 'postulante', width: 28 },
+      { header: 'Subtest', key: 'subtest', width: 22 }, { header: 'Estado', key: 'estado', width: 15 },
+      { header: 'Ítems Respondidos', key: 'respondidos', width: 18 },
+      { header: 'Puntaje Directo (de 36)', key: 'pd', width: 22 },
+      { header: 'Puntaje Escalar (1-19)', key: 'pe', width: 22 },
+      { header: 'Categoría', key: 'categoria', width: 20 },
+      { header: 'Baremo', key: 'baremo', width: 28 }
+    ];
+    for (const f of filasFiltradas.filter(x => x.tipoPrueba === 'AnalogiasWAIS' || x.tipoPrueba === 'ComprensionWAIS')) {
+      const a = f.analisisWais;
+      hojaWais.addRow({
+        dni: f.dni,
+        postulante: `${f.nombres} ${f.apellidos}`.trim(),
+        subtest: a?.subtest ?? f.prueba,
+        estado: f.estadoPrueba,
+        respondidos: a ? `${a.itemsRespondidos}/${a.totalItems}` : '0/18',
+        pd: a?.puntajeDirecto ?? '',
+        pe: a?.puntajeEscalar ?? '',
+        categoria: a?.categoria ?? 'Sin respuestas',
+        baremo: a?.baremoEdad ?? 'Edad 45:0-54:11 (Tabla A.1)'
+      });
+    }
+
+    for (const hoja of [resumen, evaluaciones, hojaDisc, hojaIc, hojaDominos, hojaWais]) {
       hoja.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: hoja.columnCount } };
       hoja.getRow(1).height = 26;
       hoja.getRow(1).eachCell(cell => { cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }; cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } }; cell.alignment = { vertical: 'middle', wrapText: true }; });

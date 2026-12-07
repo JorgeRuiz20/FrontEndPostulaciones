@@ -124,6 +124,9 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
       <div *ngIf="mostrarConfirmacion()" class="modal-overlay">
         <div class="modal-card">
           <h3>¿Desea finalizar la prueba?</h3>
+          <div *ngIf="avisoIncompleto()" class="modal-warning-box" role="alert">
+            ⚠️ {{ avisoIncompleto() }}
+          </div>
           <p>
             Al confirmar, sus respuestas serán enviadas definitivamente al sistema de Recursos Humanos y la prueba se marcará como <strong>Completada</strong>. No podrá volver a modificar sus respuestas.
           </p>
@@ -292,6 +295,17 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
       font-weight: 800;
       margin-bottom: 0.75rem;
     }
+    .modal-warning-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
     .modal-card p {
       color: var(--color-text-muted);
       line-height: 1.5;
@@ -347,12 +361,18 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   guardando = signal(false);
   ultimoGuardado = signal<string | null>(null);
   errorGuardado = signal<string | null>(null);
+  conflictoGuardado = signal(false);
   mostrarConfirmacion = signal(false);
 
   respuestasActuales = '';
   private timerInterval: any = null;
   private autoSaveInterval: any = null;
   private postulanteId = '';
+  private limiteTiempo = 0;
+
+  private claveBorrador(id: string): string {
+    return `hialpesa_borrador_${this.postulanteId}_${id}`;
+  }
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -413,7 +433,8 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   private configurarEvaluacion(ev: EvaluacionResumenDto): void {
     this.evaluacion.set(ev);
     this.segundosRestantes.set(ev.segundosRestantes);
-    this.respuestasActuales = ev.respuestasGuardadas || '';
+    this.respuestasActuales = sessionStorage.getItem(this.claveBorrador(ev.id)) ?? ev.respuestasGuardadas ?? '';
+    if (this.respuestasActuales) this.authService.actualizarAvance(ev.id, this.respuestasActuales);
 
     // Cargar contenido del catálogo
     this.catalogoService.obtenerPrueba(ev.codigoPrueba).subscribe({
@@ -431,15 +452,16 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
 
   private iniciarTemporizador(): void {
     this.limpiarIntervalos();
+    this.limiteTiempo = Date.now() + this.segundosRestantes() * 1000;
     this.timerInterval = setInterval(() => {
-      const segs = this.segundosRestantes();
-      if (segs <= 1) {
+      const segs = Math.max(0, Math.ceil((this.limiteTiempo - Date.now()) / 1000));
+      if (segs <= 0) {
         this.segundosRestantes.set(0);
         this.limpiarIntervalos();
         // Cierre automático por vencimiento (RB-06)
         this.confirmarFinalizacion(true);
       } else {
-        this.segundosRestantes.set(segs - 1);
+        this.segundosRestantes.set(segs);
       }
     }, 1000);
   }
@@ -464,6 +486,16 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
 
   onRespuestasModificadas(respuestasJson: string): void {
     this.respuestasActuales = respuestasJson;
+    const ev = this.evaluacion();
+    if (ev) {
+      this.authService.actualizarAvance(ev.id, respuestasJson);
+      try {
+        sessionStorage.setItem(this.claveBorrador(ev.id), respuestasJson);
+        sessionStorage.setItem(`hialpesa_activa_${this.postulanteId}`, ev.id);
+      } catch {
+        this.errorGuardado.set('No se pudo guardar una copia temporal. Guarda el avance antes de actualizar la página.');
+      }
+    }
   }
 
   guardarAvanceManual(): void {
@@ -472,29 +504,79 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
 
   private guardarAvanceSilencioso(mostrarAlerta = false): void {
     const ev = this.evaluacion();
-    if (!ev || !this.respuestasActuales || this.guardando()) return;
+    if (!ev || !this.respuestasActuales || this.guardando() || this.authService.cerrandoSesion || this.conflictoGuardado()) return;
 
     this.guardando.set(true);
-    this.evaluacionesService.guardarAvance(ev.id, this.postulanteId, this.respuestasActuales).subscribe({
+    this.authService.guardandoAvance = true;
+    const enviado = this.respuestasActuales;
+    this.evaluacionesService.guardarAvance(ev.id, this.postulanteId, enviado).subscribe({
       next: (res) => {
         this.guardando.set(false);
+        this.authService.guardandoAvance = false;
         if (!res.guardado) {
           this.errorGuardado.set('La prueba ya finalizó; no se guardaron nuevos cambios.');
           return;
         }
-        this.errorGuardado.set(null);
+        if (enviado === this.respuestasActuales) {
+          try {
+            if (sessionStorage.getItem(this.claveBorrador(ev.id)) === enviado)
+              sessionStorage.removeItem(this.claveBorrador(ev.id));
+          } catch { /* El avance ya está guardado en el servidor. */ }
+          this.errorGuardado.set(null);
+        }
         const ahora = new Date();
         this.ultimoGuardado.set(ahora.toLocaleTimeString());
       },
-      error: () => {
+      error: (error) => {
         this.guardando.set(false);
-        this.errorGuardado.set('No se pudieron guardar las respuestas. Comprueba tu conexión y vuelve a intentar.');
+        this.authService.guardandoAvance = false;
+        if (error.status === 409) {
+          this.conflictoGuardado.set(true);
+          this.errorGuardado.set('La prueba cambió en otra sesión. No cierres esta pestaña y contacta a RR. HH. para revisar tu avance.');
+        } else {
+          this.errorGuardado.set('No se pudieron guardar las respuestas. Comprueba tu conexión y vuelve a intentar.');
+        }
       }
     });
   }
 
   abrirModalConfirmacion(): void {
     this.mostrarConfirmacion.set(true);
+  }
+
+  avisoIncompleto(): string | null {
+    const ev = this.evaluacion();
+    const cat = this.pruebaCatalogo();
+    if (!ev || !cat) return null;
+    try {
+      const parsed = this.respuestasActuales ? JSON.parse(this.respuestasActuales) : {};
+      if (ev.tipoPrueba === 'DISC' && Array.isArray(cat.contenido)) {
+        const total = cat.contenido.length;
+        let completos = 0;
+        for (const g of cat.contenido) {
+          const r = parsed[g.numero];
+          if (r && r.mas && r.menos && r.mas !== r.menos) completos++;
+        }
+        if (completos < total) {
+          return `Te faltan ${total - completos} de ${total} grupos por completar en el Test DISC (cada grupo requiere marcar MÁS y MENOS en palabras distintas para calcular tu perfil).`;
+        }
+      } else if (ev.tipoPrueba === 'DominosTIG' && Array.isArray(cat.contenido)) {
+        const total = cat.contenido.length;
+        const respondidos = Object.values(parsed).filter((v: any) => v && v.superior !== null && v.superior !== undefined && v.inferior !== null && v.inferior !== undefined).length;
+        if (respondidos < total) {
+          return `Has respondido ${respondidos} de ${total} ejercicios de dominó.`;
+        }
+      } else if ((ev.tipoPrueba === 'AnalogiasWAIS' || ev.tipoPrueba === 'ComprensionWAIS') && Array.isArray(cat.contenido)) {
+        const total = cat.contenido.length;
+        const respondidos = Object.values(parsed).filter((v: any) => typeof v === 'string' && v.trim().length > 0).length;
+        if (respondidos < total) {
+          return `Has respondido ${respondidos} de ${total} preguntas.`;
+        }
+      }
+    } catch {
+      return null;
+    }
+    return null;
   }
 
   confirmarFinalizacion(porVencimiento: boolean): void {
@@ -512,11 +594,17 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
       porVencimiento
     ).subscribe({
       next: (res) => {
+        this.authService.limpiarAvance(ev.id);
+        sessionStorage.removeItem(this.claveBorrador(ev.id));
+        sessionStorage.removeItem(`hialpesa_activa_${this.postulanteId}`);
         this.router.navigate([res.procesoFinalizado ? '/proceso-completado' : '/postulante']);
       },
-      error: () => {
+      error: (error) => {
         this.loading.set(false);
-        this.router.navigate(['/postulante']);
+        if (error.status === 409) this.conflictoGuardado.set(true);
+        this.errorGuardado.set(error.status === 409
+          ? 'La prueba cambió en otra sesión. Conserva esta pestaña y contacta a RR. HH. para revisar tu avance.'
+          : 'No se pudo finalizar la prueba. Comprueba tu conexión y vuelve a intentarlo.');
       }
     });
   }

@@ -110,7 +110,7 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
             <div class="respuestas-content-card">
               
               <!-- 1. Si aún no ha respondido -->
-              <div *ngIf="!evaluacionActiva()?.respuestasJson" class="empty-answers">
+              <div *ngIf="!evaluacionActiva()?.respuestasJson && !evaluacionActiva()?.analisisDisc && !evaluacionActiva()?.analisisInstrucciones" class="empty-answers">
                 <p>El postulante aún no ha registrado respuestas para esta prueba.</p>
               </div>
 
@@ -142,25 +142,196 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
               </div>
 
               <!-- 3. Si es DISC -->
-              <div *ngIf="evaluacionActiva()?.tipoPrueba === 'DISC' && evaluacionActiva()?.respuestasJson" class="disc-report">
-                <div *ngIf="evaluacionActiva()?.resultadoResumen" class="disc-result-banner" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;">
-                  <span style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Resultado Calculado Automáticamente (DISC)</span>
-                  <strong style="font-size: 1.15rem; color: #1e3a8a;">{{ evaluacionActiva()?.resultadoResumen }}</strong>
-                </div>
-                <h4>Respuestas del Test DISC:</h4>
-                <div class="disc-summary-grid">
-                  <div *ngFor="let num of getDiscGrupos()" class="disc-item-card">
-                    <strong>Grupo {{ num }}</strong>
-                    <div class="disc-choices">
-                      <span class="choice-mas">MÁS (+): {{ getDiscData()[num]?.mas || '-' }}</span>
-                      <span class="choice-menos">MENOS (-): {{ getDiscData()[num]?.menos || '-' }}</span>
+              <div *ngIf="evaluacionActiva()?.tipoPrueba === 'DISC' && (evaluacionActiva()?.respuestasJson || evaluacionActiva()?.analisisDisc)" class="disc-report">
+                <ng-container *ngIf="evaluacionActiva()?.analisisDisc as disc; else discFallback">
+                  <!-- Banner de resultado y validación -->
+                  <div class="criterio-banner" [class.banner-warn]="disc.requiereValidacion" [class.banner-ok]="!disc.requiereValidacion">
+                    <div class="banner-top">
+                      <span class="banner-eyebrow">Evaluación Automática Validada — Plantilla Test DISC (28 grupos)</span>
+                      <span class="badge-validacion" [class.badge-warn]="disc.requiereValidacion">
+                        {{ disc.requiereValidacion ? '⚠ Requiere revisión' : '✓ Criterios verificados' }}
+                      </span>
+                    </div>
+                    <div class="banner-main-row">
+                      <strong class="banner-title">
+                        {{ disc.validoParaPerfil ? ('Patrón del ' + disc.patronClasico) : 'Perfil no determinado (respuestas incompletas)' }}
+                      </strong>
+                      <span *ngIf="disc.codigoSegmento" class="codigo-pill">Código: {{ disc.codigoSegmento }}</span>
+                    </div>
+                    <p class="banner-sub">{{ disc.mensajeValidacion }}</p>
+                  </div>
+
+                  <!-- Cuadro de Evaluación + Gráfico de Segmentos -->
+                  <div class="disc-audit-layout" [class.single-col]="!disc.validoParaPerfil">
+                    <div class="disc-table-box">
+                      <h4>Cuadro de Evaluación (Fórmulas oficiales MÁS / MENOS / Segmento)</h4>
+                      <table class="audit-table">
+                        <thead>
+                          <tr>
+                            <th>Factor</th>
+                            <th>MÁS (+)</th>
+                            <th>MENOS (−)</th>
+                            <th>Diferencia</th>
+                            <th>Rango aplicado</th>
+                            <th>Segmento (1–7)</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><span class="fac-pill fac-D">D</span> Dominancia</td>
+                            <td>{{ disc.dMas }}</td>
+                            <td>{{ disc.dMenos }}</td>
+                            <td class="font-bold">{{ disc.difD >= 0 ? '+' + disc.difD : disc.difD }}</td>
+                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegD : '-' }}</td>
+                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segD : '-' }}</td>
+                          </tr>
+                          <tr>
+                            <td><span class="fac-pill fac-I">I</span> Influencia</td>
+                            <td>{{ disc.iMas }}</td>
+                            <td>{{ disc.iMenos }}</td>
+                            <td class="font-bold">{{ disc.difI >= 0 ? '+' + disc.difI : disc.difI }}</td>
+                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegI : '-' }}</td>
+                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segI : '-' }}</td>
+                          </tr>
+                          <tr>
+                            <td><span class="fac-pill fac-S">S</span> Estabilidad</td>
+                            <td>{{ disc.sMas }}</td>
+                            <td>{{ disc.sMenos }}</td>
+                            <td class="font-bold">{{ disc.difS >= 0 ? '+' + disc.difS : disc.difS }}</td>
+                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegS : '-' }}</td>
+                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segS : '-' }}</td>
+                          </tr>
+                          <tr>
+                            <td><span class="fac-pill fac-C">C</span> Cumplimiento</td>
+                            <td>{{ disc.cMas }}</td>
+                            <td>{{ disc.cMenos }}</td>
+                            <td class="font-bold">{{ disc.difC >= 0 ? '+' + disc.difC : disc.difC }}</td>
+                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegC : '-' }}</td>
+                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segC : '-' }}</td>
+                          </tr>
+                          <tr class="row-neutro">
+                            <td><span class="fac-pill fac-N">N</span> Neutro (G10+ / G16−)</td>
+                            <td>{{ disc.nMas }}</td>
+                            <td>{{ disc.nMenos }}</td>
+                            <td>—</td>
+                            <td class="text-muted">No altera D/I/S/C</td>
+                            <td>—</td>
+                          </tr>
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td><strong>Control de suma (debe ser 28)</strong></td>
+                            <td><strong>{{ disc.totalMas }}</strong></td>
+                            <td><strong>{{ disc.totalMenos }}</strong></td>
+                            <td colspan="3"><strong>Grupos válidos: {{ disc.gruposCompletos }} / {{ disc.totalGrupos }}</strong></td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+
+                    <!-- Gráfico visual SVG de Segmentos DISC (1 a 7) -->
+                    <div *ngIf="disc.validoParaPerfil" class="disc-chart-box">
+                      <h4>Perfil de Segmentos (1–7)</h4>
+                      <svg viewBox="0 0 240 190" class="disc-svg-chart" role="img" [attr.aria-label]="'Perfil DISC código ' + disc.codigoSegmento">
+                        <!-- Líneas horizontales de segmentos 1 a 7 -->
+                        <g stroke="#e2e8f0" stroke-width="1">
+                          <line x1="30" y1="20" x2="225" y2="20"/>
+                          <line x1="30" y1="42" x2="225" y2="42"/>
+                          <line x1="30" y1="64" x2="225" y2="64"/>
+                          <line x1="30" y1="86" x2="225" y2="86" stroke="#94a3b8" stroke-dasharray="4 3"/>
+                          <line x1="30" y1="108" x2="225" y2="108"/>
+                          <line x1="30" y1="130" x2="225" y2="130"/>
+                          <line x1="30" y1="152" x2="225" y2="152"/>
+                        </g>
+                        <!-- Etiquetas eje Y -->
+                        <g fill="#64748b" font-size="10" text-anchor="end">
+                          <text x="24" y="23">7</text><text x="24" y="45">6</text><text x="24" y="67">5</text>
+                          <text x="24" y="89" font-weight="bold">4</text>
+                          <text x="24" y="111">3</text><text x="24" y="133">2</text><text x="24" y="155">1</text>
+                        </g>
+                        <!-- Barras D, I, S, C -->
+                        <rect x="46" [attr.y]="discBarY(disc.segD)" width="28" [attr.height]="156 - discBarY(disc.segD)" rx="4" fill="#dc2626"/>
+                        <rect x="92" [attr.y]="discBarY(disc.segI)" width="28" [attr.height]="156 - discBarY(disc.segI)" rx="4" fill="#f59e0b"/>
+                        <rect x="138" [attr.y]="discBarY(disc.segS)" width="28" [attr.height]="156 - discBarY(disc.segS)" rx="4" fill="#16a34a"/>
+                        <rect x="184" [attr.y]="discBarY(disc.segC)" width="28" [attr.height]="156 - discBarY(disc.segC)" rx="4" fill="#2563eb"/>
+                        <!-- Valores encima de cada barra -->
+                        <g font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">
+                          <text x="60" [attr.y]="discBarY(disc.segD) - 5">{{ disc.segD }}</text>
+                          <text x="106" [attr.y]="discBarY(disc.segI) - 5">{{ disc.segI }}</text>
+                          <text x="152" [attr.y]="discBarY(disc.segS) - 5">{{ disc.segS }}</text>
+                          <text x="198" [attr.y]="discBarY(disc.segC) - 5">{{ disc.segC }}</text>
+                        </g>
+                        <!-- Etiquetas eje X -->
+                        <g font-size="12" font-weight="bold" text-anchor="middle" fill="#1e293b">
+                          <text x="60" y="175">D</text><text x="106" y="175">I</text><text x="152" y="175">S</text><text x="198" y="175">C</text>
+                        </g>
+                      </svg>
+                      <span class="chart-caption">Línea punteada = Segmento 4 (punto medio)</span>
                     </div>
                   </div>
-                </div>
+
+                  <!-- Ficha descriptiva oficial del patrón -->
+                  <div *ngIf="disc.fichaPerfil as ficha" class="disc-ficha-card">
+                    <h4>Referencia Descriptiva del Patrón: {{ ficha.nombre }}</h4>
+                    <div class="ficha-grid">
+                      <div><strong>Emociones:</strong> {{ ficha.emociones }}</div>
+                      <div><strong>Meta:</strong> {{ ficha.meta }}</div>
+                      <div><strong>Juzga a los demás por:</strong> {{ ficha.juzgaALosDemasPor }}</div>
+                      <div><strong>Influye mediante:</strong> {{ ficha.influyeMediante }}</div>
+                      <div><strong>Valor para la organización:</strong> {{ ficha.valorOrganizacion }}</div>
+                      <div><strong>Abusa de:</strong> {{ ficha.abusaDe }}</div>
+                      <div><strong>Bajo presión:</strong> {{ ficha.bajoPresion }}</div>
+                      <div><strong>Teme:</strong> {{ ficha.teme }}</div>
+                      <div class="ficha-full"><strong>Sería más eficaz si:</strong> {{ ficha.seriaMasEficazSi }}</div>
+                    </div>
+                    <div *ngIf="ficha.observaciones.length" class="ficha-obs">
+                      <strong>Observaciones de la plantilla:</strong>
+                      <p *ngFor="let obs of ficha.observaciones">{{ obs }}</p>
+                    </div>
+                  </div>
+
+                  <!-- Trazabilidad de los 28 grupos con factor exacto -->
+                  <h4 style="margin-top: 1.25rem;">Trazabilidad de respuestas por grupo (28 grupos y factor sumado):</h4>
+                  <div class="disc-summary-grid">
+                    <div *ngFor="let g of disc.detalleGrupos" class="disc-item-card" [class.card-invalid]="!g.valido">
+                      <div class="disc-card-head">
+                        <strong>Grupo {{ g.grupo }}</strong>
+                        <span class="grupo-state" [class.state-ok]="g.valido">{{ g.valido ? '✓ Válido' : '⚠ Incompleto' }}</span>
+                      </div>
+                      <div class="disc-choices">
+                        <span class="choice-mas">
+                          MÁS (+): {{ g.palabraMas || '-' }}
+                          <span *ngIf="g.factorMas" class="fac-mini" [ngClass]="'fac-' + g.factorMas">{{ g.factorMas }}+</span>
+                        </span>
+                        <span class="choice-menos">
+                          MENOS (−): {{ g.palabraMenos || '-' }}
+                          <span *ngIf="g.factorMenos" class="fac-mini" [ngClass]="'fac-' + g.factorMenos">{{ g.factorMenos }}−</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <ng-template #discFallback>
+                  <h4>Respuestas del Test DISC:</h4>
+                  <div class="disc-summary-grid">
+                    <div *ngFor="let num of getDiscGrupos()" class="disc-item-card">
+                      <strong>Grupo {{ num }}</strong>
+                      <div class="disc-choices">
+                        <span class="choice-mas">MÁS (+): {{ getDiscData()[num]?.mas || '-' }}</span>
+                        <span class="choice-menos">MENOS (−): {{ getDiscData()[num]?.menos || '-' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
               </div>
 
               <!-- 4. Si es Dominós TIG-2 -->
               <div *ngIf="evaluacionActiva()?.tipoPrueba === 'DominosTIG' && evaluacionActiva()?.respuestasJson" class="dominos-report">
+                <div class="info-note" *ngIf="evaluacionActiva()?.analisisDominos as analisis">
+                  <strong>Puntaje: {{ analisis.aciertos }} / 50</strong> · Incorrectos: {{ analisis.incorrectos }} · Incompletos: {{ analisis.incompletos }}. Categoría pendiente de baremo TIG-2.
+                  <div *ngFor="let item of analisis.ejercicios">Ejercicio {{ item.numero }}: respondió {{ item.superior ?? '—' }}/{{ item.inferior ?? '—' }} · esperado {{ item.esperadaSuperior }}/{{ item.esperadaInferior }} · {{ item.estado }}</div>
+                </div>
                 <h4>Respuestas Fichas Dominós:</h4>
                 <div class="dominos-answers-grid">
                   <div *ngFor="let item of getDominosAnswers()" class="domino-res-box">
@@ -175,22 +346,150 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
               </div>
 
               <!-- 5. Si es WAIS Analogías o Comprensión -->
-              <div *ngIf="(evaluacionActiva()?.tipoPrueba === 'AnalogiasWAIS' || evaluacionActiva()?.tipoPrueba === 'ComprensionWAIS') && evaluacionActiva()?.respuestasJson" class="text-report">
-                <h4>Respuestas Abiertas del Postulante:</h4>
-                <div class="text-answers-list">
-                  <div *ngFor="let item of getTextAnswers()" class="text-answer-item">
-                    <span class="item-index">Pregunta {{ item.numero }}:</span>
-                    <p class="item-text">{{ item.respuesta || 'Sin respuesta' }}</p>
+              <div *ngIf="(evaluacionActiva()?.tipoPrueba === 'AnalogiasWAIS' || evaluacionActiva()?.tipoPrueba === 'ComprensionWAIS') && (evaluacionActiva()?.respuestasJson || evaluacionActiva()?.analisisWais)" class="text-report">
+                <ng-container *ngIf="evaluacionActiva()?.analisisWais as wais; else waisLegacy">
+                  <div class="criterio-banner banner-ok">
+                    <div class="banner-top">
+                      <span class="banner-eyebrow">Evaluación Automática Validada — {{ wais.subtest }} ({{ wais.baremoEdad }})</span>
+                      <span class="badge-validacion">{{ wais.categoria }}</span>
+                    </div>
+                    <div class="ic-kpi-grid">
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Puntaje Directo</span>
+                        <strong class="kpi-num">{{ wais.puntajeDirecto }} / {{ wais.puntajeDirectoMaximo }}</strong>
+                        <small>Máximo 36 pts (18 × 2)</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Puntaje Escalar</span>
+                        <strong class="kpi-num">{{ wais.puntajeEscalar }}</strong>
+                        <small>Escala Tabla A.1 (1–19)</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Ítems Respondidos</span>
+                        <strong class="kpi-num">{{ wais.itemsRespondidos }} / {{ wais.totalItems }}</strong>
+                        <small>Opción múltiple (0 / 1 / 2 pts)</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Categoría</span>
+                        <strong class="kpi-num" style="font-size:1rem">{{ wais.categoria }}</strong>
+                        <small>Según puntaje escalar</small>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                  <h4>Desglose por Ítem (Alternativa seleccionada y puntaje):</h4>
+                  <div class="text-answers-list">
+                    <div *ngFor="let item of wais.detalleItems" class="text-answer-item">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <span class="item-index">{{ item.numero }}. {{ item.enunciado }}</span>
+                        <span class="ic-cell-badge" [ngClass]="item.puntosObtenidos === 2 ? 'ic-ok' : (item.puntosObtenidos === 1 ? 'ic-omi' : 'ic-empty')">
+                          {{ item.respondido ? ('+' + item.puntosObtenidos + ' pts') : 'Sin marcar (0 pts)' }}
+                        </span>
+                      </div>
+                      <p class="item-text">{{ item.textoSeleccionado || 'Sin respuesta' }}</p>
+                    </div>
+                  </div>
+                </ng-container>
+                <ng-template #waisLegacy>
+                  <div class="info-note">
+                    <strong>Estado de completitud:</strong> {{ getTextRespondidasCount() }} preguntas respondidas.
+                  </div>
+                  <h4>Respuestas del Postulante:</h4>
+                  <div class="text-answers-list">
+                    <div *ngFor="let item of getTextAnswers()" class="text-answer-item">
+                      <span class="item-index">Pregunta {{ item.numero }}:</span>
+                      <p class="item-text">{{ item.respuesta || 'Sin respuesta' }}</p>
+                    </div>
+                  </div>
+                </ng-template>
               </div>
 
               <!-- 6. Si es Instrucciones Complejas (I.C.) -->
-              <div *ngIf="evaluacionActiva()?.tipoPrueba === 'InstruccionesComplejas' && evaluacionActiva()?.respuestasJson" class="ic-report">
-                <div *ngIf="evaluacionActiva()?.resultadoResumen" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem;">
-                  <span style="font-size: 0.78rem; font-weight: 800; color: #1d4ed8; text-transform: uppercase; display: block; margin-bottom: 0.25rem;">Resultado Calculado Automáticamente (Instrucciones Complejas)</span>
-                  <strong style="font-size: 1.1rem; color: #1e3a8a;">{{ evaluacionActiva()?.resultadoResumen }}</strong>
-                </div>
+              <div *ngIf="evaluacionActiva()?.tipoPrueba === 'InstruccionesComplejas' && (evaluacionActiva()?.respuestasJson || evaluacionActiva()?.analisisInstrucciones)" class="ic-report">
+                <ng-container *ngIf="evaluacionActiva()?.analisisInstrucciones as ic">
+                  <!-- Banner KPI oficial -->
+                  <div class="criterio-banner" [class.banner-ok]="ic.categoria === 'Adecuado'" [class.banner-warn]="ic.categoria === 'Regular'" [class.banner-err]="ic.categoria.startsWith('Inferior')">
+                    <div class="banner-top">
+                      <span class="banner-eyebrow">Evaluación Automática Validada — Test Instrucciones Complejas (Dr. Mariano Yela)</span>
+                      <span class="badge-validacion" [class.badge-warn]="ic.categoria === 'Regular'" [class.badge-err]="ic.categoria.startsWith('Inferior')">
+                        Categoría: {{ ic.categoria }}
+                      </span>
+                    </div>
+                    <div class="ic-kpi-grid">
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Puntaje Bruto (E + O)</span>
+                        <strong class="kpi-num">{{ ic.puntajeBruto }}</strong>
+                        <small>Mejor puntaje = 0</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Aciertos (X correctas)</span>
+                        <strong class="kpi-num">{{ ic.aciertos }} / {{ ic.totalEsperadas }}</strong>
+                        <small>Marcas hechas: {{ ic.marcasRealizadas }}</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Errores</span>
+                        <strong class="kpi-num text-err">{{ ic.errores }}</strong>
+                        <small>Marcó de más</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">Omisiones</span>
+                        <strong class="kpi-num text-warn">{{ ic.omisiones }}</strong>
+                        <small>Faltó marcar X</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">P.S. Universitarios</span>
+                        <strong class="kpi-num">{{ ic.percentilUniversitarios }}</strong>
+                        <small>Baremo oficial pág. 4</small>
+                      </div>
+                      <div class="ic-kpi">
+                        <span class="kpi-lbl">P.S. Escuela Media</span>
+                        <strong class="kpi-num">{{ ic.percentilEscuelaMedia }}</strong>
+                        <small>Baremo oficial pág. 4</small>
+                      </div>
+                    </div>
+                    <p class="banner-sub"><strong>Referencia de baremo:</strong> {{ ic.interpretacionBaremo }}</p>
+                  </div>
+
+                  <h4>Comprobación fila por fila contra la plantilla oficial (25 registros)</h4>
+                  <p class="ic-rules-note">
+                    <strong>Col 1:</strong> Incendios/Accidentes, S/ 1,500–4,500, 15/03/1916–10/05/1917 &nbsp;|&nbsp;
+                    <strong>Col 2:</strong> Vida/Accidentes, hasta S/ 3,000, 15/10/1916–20/08/1917 &nbsp;|&nbsp;
+                    <strong>Col 3:</strong> Incendios/Vida, S/ 2,000–5,000, 10/02/1916–15/06/1917 (límites inclusivos).
+                  </p>
+                  <div style="overflow-x:auto">
+                    <table class="revision-ic">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>Cantidad</th>
+                          <th>Seguro</th>
+                          <th>Fecha</th>
+                          <th>Columna 1</th>
+                          <th>Columna 2</th>
+                          <th>Columna 3</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let f of ic.detalleFilas">
+                          <td class="font-bold">{{ f.fila }}</td>
+                          <td>{{ f.cantidadTexto }}</td>
+                          <td>{{ f.claseSeguro }}</td>
+                          <td>{{ f.fechaTexto }}</td>
+                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC1)">{{ textoEstadoIc(f.estadoC1) }}</span></td>
+                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC2)">{{ textoEstadoIc(f.estadoC2) }}</span></td>
+                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC3)">{{ textoEstadoIc(f.estadoC3) }}</span></td>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td colspan="4"><strong>Totales verificados (25 filas × 3 columnas = 75 celdas)</strong></td>
+                          <td colspan="3">
+                            <strong>Aciertos: {{ ic.aciertos }}/{{ ic.totalEsperadas }} · Errores: {{ ic.errores }} · Omisiones: {{ ic.omisiones }} · Puntaje Bruto: {{ ic.puntajeBruto }}</strong>
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </ng-container>
               </div>
 
             </div>
@@ -201,6 +500,9 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
 
         <div class="modal-footer">
           <span *ngIf="errorPdf()" role="alert" class="pdf-error">{{ errorPdf() }}</span>
+          <button type="button" class="btn-secondary" (click)="descargarInformeExcel()">
+            📊 Descargar Informe Excel
+          </button>
           <button type="button" class="btn-secondary" [disabled]="generandoPdf()" (click)="descargarPdf()">
             {{ generandoPdf() ? 'Generando PDF...' : 'Descargar PDF de evaluaciones' }}
           </button>
@@ -432,12 +734,222 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
       font-size: 0.88rem;
       line-height: 1.6;
     }
+    .criterio-banner {
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+    }
+    .criterio-banner.banner-ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .criterio-banner.banner-warn {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .criterio-banner.banner-err {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .banner-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #1e3a8a;
+    }
+    .badge-validacion {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .badge-validacion.badge-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge-validacion.badge-err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .banner-main-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .banner-title {
+      font-size: 1.25rem;
+      color: #0f172a;
+    }
+    .codigo-pill {
+      background: #1e3a8a;
+      color: white;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+    }
+    .banner-sub {
+      font-size: 0.86rem;
+      color: #334155;
+      margin: 0.35rem 0 0;
+      line-height: 1.45;
+    }
+    .disc-audit-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      margin-bottom: 1.25rem;
+    }
+    .disc-audit-layout.single-col {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 780px) {
+      .disc-audit-layout { grid-template-columns: 1fr; }
+    }
+    .disc-table-box h4, .disc-chart-box h4, .disc-ficha-card h4 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: #0f172a;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .audit-table th, .audit-table td {
+      border: 1px solid #dbe2ea;
+      padding: 0.45rem 0.55rem;
+      text-align: center;
+    }
+    .audit-table th:first-child, .audit-table td:first-child { text-align: left; }
+    .audit-table th { background: #f1f5f9; font-weight: 700; color: #334155; }
+    .audit-table tfoot td { background: #f8fafc; }
+    .row-neutro td { background: #fafafa; color: #64748b; }
+    .text-muted { color: #64748b; font-size: 0.8rem; }
+    .fac-pill, .fac-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border-radius: 4px;
+      color: white;
+    }
+    .fac-pill { width: 22px; height: 22px; font-size: 0.78rem; margin-right: 4px; }
+    .fac-mini { font-size: 0.7rem; padding: 1px 5px; margin-left: 4px; }
+    .fac-D { background: #dc2626; }
+    .fac-I { background: #d97706; }
+    .fac-S { background: #16a34a; }
+    .fac-C { background: #2563eb; }
+    .fac-N { background: #64748b; }
+    .disc-chart-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .disc-svg-chart { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
+    .chart-caption { font-size: 0.74rem; color: #64748b; display: block; margin-top: 0.25rem; }
+    .disc-ficha-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .ficha-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.55rem 1rem;
+    }
+    .ficha-full { grid-column: 1 / -1; }
+    .ficha-obs {
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e2e8f0;
+      color: #334155;
+    }
+    .ficha-obs p { margin: 0.45rem 0 0; }
     .disc-summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.75rem;
-      margin-top: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
     }
+    .disc-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .grupo-state { font-size: 0.72rem; font-weight: 700; color: #b45309; }
+    .grupo-state.state-ok { color: #16a34a; }
+    .card-invalid { border-color: #fca5a5 !important; background: #fef2f2; }
+    .info-note {
+      background: #f8fafc;
+      border-left: 3px solid #64748b;
+      padding: 0.65rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      color: #334155;
+      margin-bottom: 1rem;
+    }
+    .ic-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.65rem;
+      margin: 0.65rem 0;
+    }
+    .ic-kpi {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi-num { font-size: 1.2rem; font-weight: 800; color: #0f172a; margin: 2px 0; }
+    .ic-kpi small { font-size: 0.72rem; color: #64748b; }
+    .text-err { color: #dc2626 !important; }
+    .text-warn { color: #d97706 !important; }
+    .ic-rules-note { font-size: 0.8rem; color: #475569; margin: 0.35rem 0 0.75rem; line-height: 1.45; }
+    .revision-ic { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    .revision-ic th, .revision-ic td { border: 1px solid #dbe2ea; padding: .42rem .5rem; text-align: left; }
+    .revision-ic th { background: #f1f5f9; }
+    .revision-ic tfoot td { background: #f8fafc; }
+    .ic-cell-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ic-ok-x { background: #dcfce7; color: #166534; }
+    .ic-ok-empty { color: #94a3b8; font-weight: 500; }
+    .ic-error { background: #fee2e2; color: #991b1b; }
+    .ic-omision { background: #fef3c7; color: #92400e; }
     .disc-item-card {
       border: 1px solid var(--color-border);
       padding: 0.65rem 0.85rem;
@@ -575,6 +1087,196 @@ export class DetallePostulanteModalComponent implements OnInit {
     });
   }
 
+  async descargarInformeExcel(): Promise<void> {
+    const ExcelJS = await import('exceljs');
+    const libro = new ExcelJS.Workbook();
+    libro.creator = 'HIALPESA - Recursos Humanos';
+    libro.created = new Date();
+
+    const ws = libro.addWorksheet('Informe Psicolaboral', {
+      pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+    });
+    ws.columns = [{ width: 32 }, { width: 42 }, { width: 16 }, { width: 58 }];
+
+    const fillTitulo = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFD9D9D9' } };
+    const fillSeccion = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFEDEDED' } };
+    const fillSub = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFF7F7F7' } };
+    const borderThin = {
+      top: { style: 'thin' as const, color: { argb: 'FF808080' } },
+      left: { style: 'thin' as const, color: { argb: 'FF808080' } },
+      bottom: { style: 'thin' as const, color: { argb: 'FF808080' } },
+      right: { style: 'thin' as const, color: { argb: 'FF808080' } }
+    };
+
+    const addSection = (texto: string): void => {
+      const r = ws.addRow([texto, '', '', '']);
+      ws.mergeCells(r.number, 1, r.number, 4);
+      r.height = 22;
+      r.getCell(1).font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+      r.getCell(1).fill = fillSeccion;
+      r.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+      for (let c = 1; c <= 4; c++) r.getCell(c).border = borderThin;
+    };
+
+    const addPair = (l1: string, v1: string, l2: string, v2: string): void => {
+      const r = ws.addRow([l1, v1, l2, v2]);
+      r.height = 20;
+      r.getCell(1).font = { bold: true, size: 10 }; r.getCell(1).fill = fillSub;
+      r.getCell(3).font = { bold: true, size: 10 }; r.getCell(3).fill = fillSub;
+      for (let c = 1; c <= 4; c++) {
+        r.getCell(c).border = borderThin;
+        r.getCell(c).alignment = { vertical: 'middle', wrapText: true };
+      }
+    };
+
+    // Título principal
+    const rTit = ws.addRow(['INFORME PSICOLABORAL', '', '', '']);
+    ws.mergeCells(rTit.number, 1, rTit.number, 4);
+    rTit.height = 28;
+    rTit.getCell(1).font = { bold: true, size: 14, color: { argb: 'FF000000' } };
+    rTit.getCell(1).fill = fillTitulo;
+    rTit.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+    for (let c = 1; c <= 4; c++) rTit.getCell(c).border = borderThin;
+    ws.addRow([]);
+
+    // 1. DATOS GENERALES
+    addSection('1. DATOS GENERALES');
+    const p = this.postulante;
+    const fechaEval = p.evaluaciones.find(e => e.fechaFin)?.fechaFin
+      ? new Date(p.evaluaciones.find(e => e.fechaFin)!.fechaFin!).toLocaleDateString('es-PE')
+      : new Date().toLocaleDateString('es-PE');
+    let fechaNacTxt = '-';
+    let edadTxt = '-';
+    if (p.fechaNacimiento) {
+      const nac = new Date(p.fechaNacimiento);
+      if (!Number.isNaN(nac.getTime())) {
+        fechaNacTxt = nac.toLocaleDateString('es-PE');
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - nac.getFullYear();
+        const m = hoy.getMonth() - nac.getMonth();
+        if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+        edadTxt = `${edad} años`;
+      }
+    }
+    addPair('Apellidos y Nombres:', `${p.apellidos} ${p.nombres}`.trim(), 'DNI / Edad:', `${p.dni} / ${edadTxt}`);
+    addPair('Fecha de nacimiento:', fechaNacTxt, 'Fecha de Evaluación:', fechaEval);
+    addPair('Puesto:', p.puesto || '-', 'Área:', p.areaTrabajo || '-');
+    addPair('Motivo de Evaluación:', `${p.procesoId}${p.tipoPostulante ? ' (' + p.tipoPostulante + ')' : ''}`, 'Fuente:', p.fuenteReclutamiento || '-');
+    ws.addRow([]);
+
+    // 2. FORMACIÓN ACADÉMICA Y EXPERIENCIA LABORAL
+    addSection('2. FORMACIÓN ACADÉMICA Y EXPERIENCIA LABORAL');
+    addPair('Formación Académica:', p.formacionAcademica || '-', 'Especialidad:', p.especialidad || '-');
+    ws.addRow([]);
+
+    // 3. EVALUACIÓN DE COMPETENCIAS Y PERFIL (Resultados automáticos de cada prueba)
+    addSection('3. EVALUACIÓN DE COMPETENCIAS Y PERFIL');
+    const rHdr = ws.addRow(['Prueba Psicolaboral', 'Resultado Automático / Puntaje', 'Estado', 'Detalle / Baremo']);
+    rHdr.height = 22;
+    for (let c = 1; c <= 4; c++) {
+      rHdr.getCell(c).font = { bold: true, size: 10, color: { argb: 'FF000000' } };
+      rHdr.getCell(c).fill = fillTitulo;
+      rHdr.getCell(c).border = borderThin;
+      rHdr.getCell(c).alignment = { vertical: 'middle', horizontal: 'center' };
+    }
+
+    const resumenBullets: string[] = [];
+    for (const ev of p.evaluaciones) {
+      let resultadoClaro = ev.resultadoResumen || (ev.estado === 'Completado' ? 'Completado' : 'Pendiente');
+      let detalle = '-';
+
+      if (ev.analisisDisc) {
+        const d = ev.analisisDisc;
+        if (d.validoParaPerfil && d.fichaPerfil) {
+          resultadoClaro = `Patrón: ${d.patronClasico}`;
+          detalle = `Meta: ${d.fichaPerfil.meta} | Valor: ${d.fichaPerfil.valorOrganizacion} | Bajo presión: ${d.fichaPerfil.bajoPresion}`;
+          resumenBullets.push(`• DISC (Patrón ${d.patronClasico}): ${d.fichaPerfil.valorOrganizacion}`);
+        } else {
+          resultadoClaro = d.validoParaPerfil ? `Patrón: ${d.patronClasico}` : 'Incompleto (requiere 28/28 grupos)';
+          detalle = d.mensajeValidacion;
+          resumenBullets.push(`• DISC: ${resultadoClaro}`);
+        }
+      } else if (ev.analisisInstrucciones) {
+        const ic = ev.analisisInstrucciones;
+        resultadoClaro = `${ic.categoria} (${ic.aciertos}/${ic.totalEsperadas} aciertos)`;
+        detalle = `${ic.interpretacionBaremo} (Errores: ${ic.errores}, Omisiones: ${ic.omisiones}, Univ: P${ic.percentilUniversitarios})`;
+        resumenBullets.push(`• Instrucciones Complejas: ${ic.categoria} — ${ic.interpretacionBaremo}`);
+      } else if (ev.analisisDominos) {
+        const dm = ev.analisisDominos;
+        const pct = Math.round((dm.aciertos / 50) * 100);
+        resultadoClaro = `${dm.aciertos} de 50 aciertos (${pct}%)`;
+        detalle = `Correctos: ${dm.aciertos} | Incorrectos: ${dm.incorrectos} | Sin responder: ${dm.incompletos}`;
+        resumenBullets.push(`• Dominós TIG-2: ${dm.aciertos}/50 aciertos (${pct}%)`);
+      } else if (ev.analisisWais) {
+        const w = ev.analisisWais;
+        resultadoClaro = `${w.categoria} (Puntaje Escalar: ${w.puntajeEscalar}/19)`;
+        detalle = `Puntaje Directo: ${w.puntajeDirecto}/${w.puntajeDirectoMaximo} (${w.itemsRespondidos}/${w.totalItems} ítems) — ${w.baremoEdad}`;
+        resumenBullets.push(`• ${w.subtest}: ${w.categoria} (PE ${w.puntajeEscalar}/19, PD ${w.puntajeDirecto}/36)`);
+      }
+
+      const rEv = ws.addRow([
+        ev.tituloPrueba,
+        resultadoClaro,
+        ev.estado,
+        detalle
+      ]);
+      const lineas = Math.max(2, Math.ceil(resultadoClaro.length / 36), Math.ceil(detalle.length / 52));
+      rEv.height = Math.max(42, lineas * 16 + 10);
+      rEv.getCell(1).font = { bold: true, size: 9.5 };
+      for (let c = 1; c <= 4; c++) {
+        rEv.getCell(c).border = borderThin;
+        rEv.getCell(c).alignment = { vertical: 'middle', wrapText: true };
+      }
+    }
+    ws.addRow([]);
+
+    // 4. RESULTADOS Y RECOMENDACIONES
+    addSection('4. RESULTADOS Y RECOMENDACIONES');
+    const rRes = ws.addRow(['Resultados:', resumenBullets.length ? resumenBullets.join('\n') : 'Sin evaluaciones completadas.', '', '']);
+    ws.mergeCells(rRes.number, 2, rRes.number, 4);
+    rRes.height = Math.max(48, resumenBullets.length * 16 + 10);
+    rRes.getCell(1).font = { bold: true, size: 10 }; rRes.getCell(1).fill = fillSub;
+    for (let c = 1; c <= 4; c++) {
+      rRes.getCell(c).border = borderThin;
+      rRes.getCell(c).alignment = { vertical: 'top', wrapText: true };
+    }
+
+    const rRec = ws.addRow(['Recomendaciones:', '(Completar según criterio del evaluador y perfil del puesto)', '', '']);
+    ws.mergeCells(rRec.number, 2, rRec.number, 4);
+    rRec.height = 42;
+    rRec.getCell(1).font = { bold: true, size: 10 }; rRec.getCell(1).fill = fillSub;
+    for (let c = 1; c <= 4; c++) {
+      rRec.getCell(c).border = borderThin;
+      rRec.getCell(c).alignment = { vertical: 'top', wrapText: true };
+    }
+
+    ws.addRow([]);
+    ws.addRow([]);
+    const rFirmas = ws.addRow(['___________________________________', '', '___________________________________', '']);
+    ws.mergeCells(rFirmas.number, 1, rFirmas.number, 2);
+    ws.mergeCells(rFirmas.number, 3, rFirmas.number, 4);
+    rFirmas.height = 22;
+    rFirmas.getCell(1).alignment = { vertical: 'bottom', horizontal: 'center' };
+    rFirmas.getCell(3).alignment = { vertical: 'bottom', horizontal: 'center' };
+    const rFirmasLbl = ws.addRow(['Firma del Evaluador', '', 'Sello / Firma RRHH', '']);
+    ws.mergeCells(rFirmasLbl.number, 1, rFirmasLbl.number, 2);
+    ws.mergeCells(rFirmasLbl.number, 3, rFirmasLbl.number, 4);
+    rFirmasLbl.height = 20;
+    rFirmasLbl.getCell(1).font = { bold: true, size: 10 }; rFirmasLbl.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
+    rFirmasLbl.getCell(3).font = { bold: true, size: 10 }; rFirmasLbl.getCell(3).alignment = { vertical: 'top', horizontal: 'center' };
+
+    const contenido = await libro.xlsx.writeBuffer();
+    const blob = new Blob([contenido], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Informe_Psicolaboral_${p.dni}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
   async descargarPdf(): Promise<void> {
     if (this.generandoPdf()) return;
     this.generandoPdf.set(true);
@@ -590,12 +1292,44 @@ export class DetallePostulanteModalComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.postulante.evaluaciones && this.postulante.evaluaciones.length > 0) {
-      this.evaluacionActiva.set(this.postulante.evaluaciones[0]);
+      this.seleccionarEvaluacion(this.postulante.evaluaciones[0]);
     }
   }
 
   seleccionarEvaluacion(ev: DetalleEvaluacionPostulanteDto): void {
     this.evaluacionActiva.set(ev);
+  }
+
+  discBarY(seg: number): number {
+    // Seg 7 -> y=20, Seg 1 -> y=152 (step = 22px)
+    const clamped = Math.max(1, Math.min(7, seg || 1));
+    return 152 - (clamped - 1) * 22;
+  }
+
+  claseEstadoIc(estado: string): string {
+    switch (estado) {
+      case 'Acierto': return 'ic-ok-x';
+      case 'Error': return 'ic-error';
+      case 'Omisión': return 'ic-omision';
+      default: return 'ic-ok-empty';
+    }
+  }
+
+  textoEstadoIc(estado: string): string {
+    switch (estado) {
+      case 'Acierto': return '✓ Acierto (X)';
+      case 'Error': return '✗ Error (marcó)';
+      case 'Omisión': return '⚠ Omisión (faltó X)';
+      default: return '· Sin marca';
+    }
+  }
+
+  getDominosRespondidosCount(): number {
+    return this.getDominosAnswers().filter(a => a.superior !== null && a.superior !== undefined && a.inferior !== null && a.inferior !== undefined).length;
+  }
+
+  getTextRespondidasCount(): number {
+    return this.getTextAnswers().filter(a => typeof a.respuesta === 'string' && a.respuesta.trim().length > 0).length;
   }
 
   indiceEvaluacion(): number {

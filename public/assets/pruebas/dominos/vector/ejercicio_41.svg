@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 396" role="img" aria-label="Ejercicio 41 de dominó">
+<rect width="436" height="396" fill="#ffffff"/>
+<g transform="translate(194.0 81.6) rotate(-90.0)">
+  <rect x="-27.0" y="-49.1" width="54.0" height="98.3" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-27.0" y1="0" x2="27.0" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="0.0" cy="-24.6" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="24.6" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(311.0 131.1) rotate(-30.4)">
+  <rect x="-29.6" y="-55.4" width="59.1" height="110.8" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-29.6" y1="0" x2="29.6" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-14.2" cy="13.5" r="4.3" fill="#111111"/>
+  <circle cx="14.2" cy="41.9" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(96.9 129.7) rotate(28.6)">
+  <rect x="-22.7" y="-42.8" width="45.5" height="85.5" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+  <line x1="-22.7" y1="0" x2="22.7" y2="0" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="-10.9" cy="10.4" r="4.0" fill="#111111"/>
+  <circle cx="10.9" cy="10.4" r="4.0" fill="#111111"/>
+  <circle cx="-10.9" cy="21.4" r="4.0" fill="#111111"/>
+  <circle cx="10.9" cy="21.4" r="4.0" fill="#111111"/>
+  <circle cx="-10.9" cy="32.3" r="4.0" fill="#111111"/>
+  <circle cx="10.9" cy="32.3" r="4.0" fill="#111111"/>
+</g>
+<g transform="translate(226.8 172.2)">
+  <rect x="-16.6" y="-32.5" width="33.2" height="65.1" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+  <line x1="-16.6" y1="0" x2="16.6" y2="0" stroke="#111111" stroke-width="1.8"/>
+  <circle cx="-8.3" cy="-24.6" r="2.9" fill="#111111"/>
+  <circle cx="0.0" cy="-16.3" r="2.9" fill="#111111"/>
+  <circle cx="8.3" cy="-7.9" r="2.9" fill="#111111"/>
+  <circle cx="-8.3" cy="7.9" r="2.9" fill="#111111"/>
+  <circle cx="8.3" cy="7.9" r="2.9" fill="#111111"/>
+  <circle cx="-8.3" cy="24.6" r="2.9" fill="#111111"/>
+  <circle cx="8.3" cy="24.6" r="2.9" fill="#111111"/>
+</g>
+<g transform="translate(98.9 224.1) rotate(-30.6)">
+  <rect x="-21.0" y="-37.8" width="42.0" height="75.5" fill="#ffffff" stroke="#111111" stroke-width="2.3"/>
+  <line x1="-21.0" y1="0" x2="21.0" y2="0" stroke="#111111" stroke-width="2.3"/>
+  <circle cx="-9.7" cy="-28.6" r="3.7" fill="#111111"/>
+  <circle cx="9.7" cy="-28.6" r="3.7" fill="#111111"/>
+  <circle cx="-9.7" cy="-18.9" r="3.7" fill="#111111"/>
+  <circle cx="9.7" cy="-18.9" r="3.7" fill="#111111"/>
+  <circle cx="-9.7" cy="-9.2" r="3.7" fill="#111111"/>
+  <circle cx="9.7" cy="-9.2" r="3.7" fill="#111111"/>
+  <circle cx="-9.7" cy="9.2" r="3.7" fill="#111111"/>
+  <circle cx="9.7" cy="9.2" r="3.7" fill="#111111"/>
+  <circle cx="-9.7" cy="28.6" r="3.7" fill="#111111"/>
+  <circle cx="9.7" cy="28.6" r="3.7" fill="#111111"/>
+</g>
+<g transform="translate(185.4 245.9) rotate(58.8)">
+  <rect x="-19.1" y="-35.8" width="38.1" height="71.6" fill="#ffffff" stroke="#111111" stroke-width="2.1"/>
+  <line x1="-19.1" y1="0" x2="19.1" y2="0" stroke="#111111" stroke-width="2.1"/>
+  <circle cx="-9.2" cy="-27.1" r="3.3" fill="#111111"/>
+  <circle cx="9.2" cy="-27.1" r="3.3" fill="#111111"/>
+  <circle cx="0.0" cy="-17.9" r="3.3" fill="#111111"/>
+  <circle cx="-9.2" cy="-8.7" r="3.3" fill="#111111"/>
+  <circle cx="9.2" cy="-8.7" r="3.3" fill="#111111"/>
+  <circle cx="-9.2" cy="8.7" r="3.3" fill="#111111"/>
+  <circle cx="9.2" cy="8.7" r="3.3" fill="#111111"/>
+  <circle cx="0.0" cy="17.9" r="3.3" fill="#111111"/>
+  <circle cx="-9.2" cy="27.1" r="3.3" fill="#111111"/>
+  <circle cx="9.2" cy="27.1" r="3.3" fill="#111111"/>
+</g>
+<g fill="none" stroke="#111111" stroke-width="2.6" stroke-dasharray="9 6">
+  <rect x="302.5" y="218.5" width="69.0" height="108.0"/>
+  <line x1="302.5" y1="272.5" x2="371.5" y2="272.5"/>
+</g>
+<g>
+  <path d="M246.0 77.0 Q262.9 79.2 272.7 83.2" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="277.0,85.0 269.1,85.2 271.6,79.3" fill="#111111"/>
+  <path d="M121.0 91.0 Q134.3 86.5 139.0 85.2" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="143.0,84.0 137.7,88.9 135.9,82.7" fill="#111111"/>
+  <path d="M76.0 190.0 Q75.2 178.7 75.1 173.6" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="75.0,170.0 78.3,175.5 71.9,175.7" fill="#111111"/>
+  <path d="M334.0 184.0 Q337.8 194.7 338.5 199.5" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="339.0,203.0 335.0,198.0 341.4,197.1" fill="#111111"/>
+  <path d="M229.0 207.0 Q224.1 217.9 220.9 224.2" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="219.0,228.0 219.1,220.7 224.8,223.7" fill="#111111"/>
+  <path d="M153.0 265.0 Q134.8 265.5 123.3 260.8" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="119.0,259.0 126.9,258.8 124.5,264.7" fill="#111111"/>
+</g>
+</svg>

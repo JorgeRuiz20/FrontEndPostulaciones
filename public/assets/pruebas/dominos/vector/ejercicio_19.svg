@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 394" role="img" aria-label="Ejercicio 19 de dominó">
+<rect width="440" height="394" fill="#ffffff"/>
+<g transform="translate(232.2 93.6)">
+  <rect x="-24.5" y="-47.9" width="49.0" height="95.9" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.5" y1="0" x2="24.5" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.3" cy="-36.2" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="-24.0" r="4.3" fill="#111111"/>
+  <circle cx="12.3" cy="-11.7" r="4.3" fill="#111111"/>
+  <circle cx="-12.3" cy="11.7" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="24.0" r="4.3" fill="#111111"/>
+  <circle cx="12.3" cy="36.2" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(147.9 141.5) rotate(-60.2)">
+  <rect x="-24.7" y="-47.8" width="49.4" height="95.6" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.7" y1="0" x2="24.7" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.2" cy="-36.1" r="4.3" fill="#111111"/>
+  <circle cx="12.2" cy="-11.7" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="23.9" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(317.6 141.0) rotate(60.0)">
+  <rect x="-24.5" y="-48.2" width="49.0" height="96.5" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.5" y1="0" x2="24.5" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="0.0" cy="-24.1" r="4.3" fill="#111111"/>
+  <circle cx="-12.3" cy="11.8" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="24.1" r="4.3" fill="#111111"/>
+  <circle cx="12.3" cy="36.5" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(148.2 239.7) rotate(59.7)">
+  <rect x="-24.5" y="-47.9" width="49.1" height="95.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.5" y1="0" x2="24.5" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="0.0" cy="-23.9" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="23.9" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(317.6 239.9) rotate(-60.3)">
+  <rect x="-24.2" y="-47.7" width="48.3" height="95.4" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-24.2" y1="0" x2="24.2" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-12.2" cy="-36.1" r="4.2" fill="#111111"/>
+  <circle cx="12.2" cy="-11.6" r="4.2" fill="#111111"/>
+  <circle cx="-12.2" cy="11.6" r="4.2" fill="#111111"/>
+  <circle cx="12.2" cy="36.1" r="4.2" fill="#111111"/>
+</g>
+<g fill="none" stroke="#111111" stroke-width="2.6" stroke-dasharray="9 6">
+  <rect x="205.5" y="234.5" width="58.0" height="110.0"/>
+  <line x1="205.5" y1="289.5" x2="263.5" y2="289.5"/>
+</g>
+</svg>

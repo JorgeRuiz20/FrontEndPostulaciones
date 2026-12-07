@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 306" role="img" aria-label="Ejercicio 36 de dominó">
+<rect width="450" height="306" fill="#ffffff"/>
+<g transform="translate(201.1 36.8) rotate(-90.0)">
+  <rect x="-27.3" y="-52.7" width="54.6" height="105.3" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-27.3" y1="0" x2="27.3" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-13.5" cy="-39.8" r="4.3" fill="#111111"/>
+  <circle cx="0.0" cy="-26.3" r="4.3" fill="#111111"/>
+  <circle cx="13.5" cy="-12.9" r="4.3" fill="#111111"/>
+  <circle cx="-13.5" cy="12.9" r="4.3" fill="#111111"/>
+  <circle cx="13.5" cy="12.9" r="4.3" fill="#111111"/>
+  <circle cx="-13.5" cy="39.8" r="4.3" fill="#111111"/>
+  <circle cx="13.5" cy="39.8" r="4.3" fill="#111111"/>
+</g>
+<g transform="translate(319.6 91.3) rotate(-29.6)">
+  <rect x="-29.6" y="-56.8" width="59.1" height="113.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-29.6" y1="0" x2="29.6" y2="0" stroke="#111111" stroke-width="2.6"/>
+</g>
+<g transform="translate(99.2 82.7) rotate(29.2)">
+  <rect x="-23.6" y="-43.2" width="47.2" height="86.4" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+  <line x1="-23.6" y1="0" x2="23.6" y2="0" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="-11.1" cy="-32.6" r="4.1" fill="#111111"/>
+  <circle cx="0.0" cy="-21.6" r="4.1" fill="#111111"/>
+  <circle cx="11.1" cy="-10.5" r="4.1" fill="#111111"/>
+  <circle cx="-11.1" cy="10.5" r="4.1" fill="#111111"/>
+  <circle cx="11.1" cy="10.5" r="4.1" fill="#111111"/>
+  <circle cx="-11.1" cy="32.6" r="4.1" fill="#111111"/>
+  <circle cx="11.1" cy="32.6" r="4.1" fill="#111111"/>
+</g>
+<g transform="translate(233.4 129.1)">
+  <rect x="-17.1" y="-33.2" width="34.2" height="66.3" fill="#ffffff" stroke="#111111" stroke-width="1.8"/>
+  <line x1="-17.1" y1="0" x2="17.1" y2="0" stroke="#111111" stroke-width="1.8"/>
+  <circle cx="-8.5" cy="-25.1" r="3.0" fill="#111111"/>
+  <circle cx="8.5" cy="-25.1" r="3.0" fill="#111111"/>
+  <circle cx="-8.5" cy="-16.6" r="3.0" fill="#111111"/>
+  <circle cx="8.5" cy="-16.6" r="3.0" fill="#111111"/>
+  <circle cx="-8.5" cy="-8.1" r="3.0" fill="#111111"/>
+  <circle cx="8.5" cy="-8.1" r="3.0" fill="#111111"/>
+  <circle cx="0.0" cy="16.6" r="3.0" fill="#111111"/>
+</g>
+<g transform="translate(99.9 182.1) rotate(-28.8)">
+  <rect x="-22.1" y="-38.8" width="44.3" height="77.6" fill="#ffffff" stroke="#111111" stroke-width="2.4"/>
+  <line x1="-22.1" y1="0" x2="22.1" y2="0" stroke="#111111" stroke-width="2.4"/>
+</g>
+<g transform="translate(188.0 204.3) rotate(60.3)">
+  <rect x="-18.9" y="-36.6" width="37.8" height="73.1" fill="#ffffff" stroke="#111111" stroke-width="2.0"/>
+  <line x1="-18.9" y1="0" x2="18.9" y2="0" stroke="#111111" stroke-width="2.0"/>
+  <circle cx="-9.4" cy="-27.6" r="3.3" fill="#111111"/>
+  <circle cx="9.4" cy="-27.6" r="3.3" fill="#111111"/>
+  <circle cx="0.0" cy="-18.3" r="3.3" fill="#111111"/>
+  <circle cx="-9.4" cy="-8.9" r="3.3" fill="#111111"/>
+  <circle cx="9.4" cy="-8.9" r="3.3" fill="#111111"/>
+  <circle cx="-9.4" cy="8.9" r="3.3" fill="#111111"/>
+  <circle cx="9.4" cy="27.6" r="3.3" fill="#111111"/>
+</g>
+<g fill="none" stroke="#111111" stroke-width="2.6" stroke-dasharray="9 6">
+  <rect x="322.5" y="167.5" width="58.0" height="107.0"/>
+  <line x1="322.5" y1="221.0" x2="380.5" y2="221.0"/>
+</g>
+<g>
+  <path d="M258.0 32.0 Q274.0 37.3 280.1 41.4" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="284.0,44.0 276.2,42.6 279.8,37.3" fill="#111111"/>
+  <path d="M124.0 44.0 Q135.5 39.8 142.0 37.4" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="146.0,36.0 140.9,41.2 138.8,35.2" fill="#111111"/>
+  <path d="M79.0 146.0 Q79.7 132.5 80.4 128.0" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="81.0,124.0 83.2,130.6 76.9,129.6" fill="#111111"/>
+  <path d="M344.0 145.0 Q345.7 155.9 347.4 159.0" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="349.0,162.0 343.7,158.9 349.4,155.9" fill="#111111"/>
+  <path d="M234.0 164.0 Q226.4 175.6 223.8 181.8" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="222.0,186.0 221.8,178.3 227.7,180.8" fill="#111111"/>
+  <path d="M153.0 222.0 Q136.5 222.4 125.4 218.5" fill="none" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="121.0,217.0 128.9,216.3 126.7,222.4" fill="#111111"/>
+</g>
+</svg>

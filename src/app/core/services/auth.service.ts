@@ -12,6 +12,17 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private apiUrl = `${environment.apiUrl}/auth`;
+  private avanceActual: { evaluacionId: string; respuestasJson: string } | null = null;
+  guardandoAvance = false;
+  cerrandoSesion = false;
+
+  actualizarAvance(evaluacionId: string, respuestasJson: string): void {
+    this.avanceActual = { evaluacionId, respuestasJson };
+  }
+
+  limpiarAvance(evaluacionId: string): void {
+    if (this.avanceActual?.evaluacionId === evaluacionId) this.avanceActual = null;
+  }
 
   // Estado con Signals
   private currentUserSignal = signal<AuthResponse | null>(this.obtenerSesionGuardada());
@@ -73,11 +84,30 @@ export class AuthService {
   }
 
   logout(): void {
+    if (this.guardandoAvance || this.cerrandoSesion) {
+      window.alert('Espera a que termine el guardado antes de cerrar sesión.');
+      return;
+    }
     const esPostulante = this.isPostulante();
     if (esPostulante && this.currentUserSignal()?.token) {
-      this.http.post(`${this.apiUrl}/cerrar-sesion`, {}).subscribe({
-        next: () => this.limpiarYRedirigir(),
-        error: () => this.limpiarYRedirigir()
+      const id = this.currentUserSignal()?.postulanteId;
+      const activa = id ? sessionStorage.getItem(`hialpesa_activa_${id}`) : null;
+      const clave = activa && id ? `hialpesa_borrador_${id}_${activa}` : null;
+      const respuestas = clave ? sessionStorage.getItem(clave) : null;
+      const avance = this.avanceActual ?? { evaluacionId: activa, respuestasJson: respuestas };
+      this.cerrandoSesion = true;
+      this.http.post(`${this.apiUrl}/cerrar-sesion`, avance).subscribe({
+        next: () => {
+          this.cerrandoSesion = false;
+          if (clave) sessionStorage.removeItem(clave);
+          if (id) sessionStorage.removeItem(`hialpesa_activa_${id}`);
+          this.avanceActual = null;
+          this.limpiarYRedirigir();
+        },
+        error: () => {
+          this.cerrandoSesion = false;
+          window.alert('No se pudo cerrar la sesión. Comprueba la conexión e inténtalo nuevamente.');
+        }
       });
     } else {
       this.limpiarYRedirigir();

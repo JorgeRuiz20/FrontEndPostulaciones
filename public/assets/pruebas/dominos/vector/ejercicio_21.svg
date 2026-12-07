@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 298" role="img" aria-label="Ejercicio 21 de dominó">
+<rect width="430" height="298" fill="#ffffff"/>
+<g transform="translate(219.0 56.0)">
+  <rect x="-23.0" y="-45.0" width="46.0" height="90.0" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>
+  <line x1="-23.0" y1="0" x2="23.0" y2="0" stroke="#111111" stroke-width="2.5"/>
+  <circle cx="-11.5" cy="-34.0" r="4.0" fill="#111111"/>
+  <circle cx="0.0" cy="-22.5" r="4.0" fill="#111111"/>
+  <circle cx="11.5" cy="-11.0" r="4.0" fill="#111111"/>
+  <circle cx="-11.5" cy="11.0" r="4.0" fill="#111111"/>
+  <circle cx="11.5" cy="11.0" r="4.0" fill="#111111"/>
+  <circle cx="-11.5" cy="22.5" r="4.0" fill="#111111"/>
+  <circle cx="11.5" cy="22.5" r="4.0" fill="#111111"/>
+  <circle cx="-11.5" cy="34.0" r="4.0" fill="#111111"/>
+  <circle cx="11.5" cy="34.0" r="4.0" fill="#111111"/>
+</g>
+<g transform="translate(142.8 98.7) rotate(-58.8)">
+  <rect x="-23.7" y="-45.3" width="47.4" height="90.7" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-23.7" y1="0" x2="23.7" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-11.6" cy="-34.3" r="4.1" fill="#111111"/>
+  <circle cx="0.0" cy="-22.7" r="4.1" fill="#111111"/>
+  <circle cx="11.6" cy="-11.1" r="4.1" fill="#111111"/>
+  <circle cx="-11.6" cy="11.1" r="4.1" fill="#111111"/>
+  <circle cx="11.6" cy="34.3" r="4.1" fill="#111111"/>
+</g>
+<g transform="translate(295.3 99.4) rotate(59.9)">
+  <rect x="-22.3" y="-45.1" width="44.6" height="90.1" fill="#ffffff" stroke="#111111" stroke-width="2.4"/>
+  <line x1="-22.3" y1="0" x2="22.3" y2="0" stroke="#111111" stroke-width="2.4"/>
+  <circle cx="-11.4" cy="-33.9" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="-33.9" r="3.9" fill="#111111"/>
+  <circle cx="0.0" cy="-22.5" r="3.9" fill="#111111"/>
+  <circle cx="-11.4" cy="-11.2" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="-11.2" r="3.9" fill="#111111"/>
+  <circle cx="-11.4" cy="11.2" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="11.2" r="3.9" fill="#111111"/>
+  <circle cx="-11.4" cy="22.5" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="22.5" r="3.9" fill="#111111"/>
+  <circle cx="-11.4" cy="33.9" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="33.9" r="3.9" fill="#111111"/>
+</g>
+<g transform="translate(142.1 187.1) rotate(60.0)">
+  <rect x="-22.4" y="-45.1" width="44.8" height="90.1" fill="#ffffff" stroke="#111111" stroke-width="2.4"/>
+  <line x1="-22.4" y1="0" x2="22.4" y2="0" stroke="#111111" stroke-width="2.4"/>
+  <circle cx="-11.4" cy="-33.9" r="3.9" fill="#111111"/>
+  <circle cx="11.4" cy="-11.1" r="3.9" fill="#111111"/>
+  <circle cx="0.0" cy="22.5" r="3.9" fill="#111111"/>
+</g>
+<g transform="translate(295.7 191.1) rotate(-58.5)">
+  <rect x="-23.8" y="-46.3" width="47.6" height="92.6" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
+  <line x1="-23.8" y1="0" x2="23.8" y2="0" stroke="#111111" stroke-width="2.6"/>
+  <circle cx="-11.9" cy="-35.0" r="4.1" fill="#111111"/>
+  <circle cx="11.9" cy="-35.0" r="4.1" fill="#111111"/>
+  <circle cx="-11.9" cy="-11.3" r="4.1" fill="#111111"/>
+  <circle cx="11.9" cy="-11.3" r="4.1" fill="#111111"/>
+  <circle cx="-11.9" cy="11.3" r="4.1" fill="#111111"/>
+  <circle cx="11.9" cy="11.3" r="4.1" fill="#111111"/>
+  <circle cx="0.0" cy="23.2" r="4.1" fill="#111111"/>
+  <circle cx="-11.9" cy="35.0" r="4.1" fill="#111111"/>
+  <circle cx="11.9" cy="35.0" r="4.1" fill="#111111"/>
+</g>
+<g fill="none" stroke="#111111" stroke-width="2.6" stroke-dasharray="9 6">
+  <rect x="190.5" y="189.5" width="54.0" height="97.0"/>
+  <line x1="190.5" y1="238.0" x2="244.5" y2="238.0"/>
+</g>
+</svg>

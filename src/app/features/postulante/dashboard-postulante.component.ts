@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EvaluacionesService } from '../../core/services/evaluaciones.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -9,7 +10,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
 @Component({
   selector: 'app-dashboard-postulante',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="dashboard-wrapper fade-in">
       <div class="dashboard-header">
@@ -47,8 +48,46 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
         <p>Cargando tus evaluaciones asignadas...</p>
       </div>
 
+      <!-- Ficha Personal Obligatoria antes de iniciar -->
+      <div *ngIf="!loading() && !fichaCompleta() && !datos()?.procesoFinalizado" class="evaluacion-card" style="flex-direction:column;align-items:stretch;gap:1rem;">
+        <div>
+          <h3 class="eval-title" style="margin-bottom:0.25rem;">Completa tus datos personales antes de comenzar</h3>
+          <p class="eval-desc">Esta información es necesaria para generar tu informe psicolaboral. Una vez guardada, se habilitarán tus evaluaciones.</p>
+        </div>
+        <div *ngIf="errorFicha()" style="background:#fef2f2;color:#b91c1c;padding:0.65rem 0.9rem;border-radius:6px;font-size:0.9rem;">
+          {{ errorFicha() }}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+          <div>
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Fecha de nacimiento *</label>
+            <input type="date" [(ngModel)]="fechaNacimiento" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+          </div>
+          <div>
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Formación académica *</label>
+            <select [(ngModel)]="formacionAcademica" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
+              <option value="">Seleccione nivel</option>
+              <option value="Secundaria completa">Secundaria completa</option>
+              <option value="Técnico en curso / egresado">Técnico en curso / egresado</option>
+              <option value="Técnico titulado">Técnico titulado</option>
+              <option value="Universitario en curso / egresado">Universitario en curso / egresado</option>
+              <option value="Universitario titulado / Bachiller">Universitario titulado / Bachiller</option>
+              <option value="Posgrado / Maestría">Posgrado / Maestría</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Especialidad / Carrera *</label>
+            <input type="text" [(ngModel)]="especialidad" maxlength="150" placeholder="Ej: Ingeniería Industrial, Administración..." style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn-primary" [disabled]="guardandoFicha()" (click)="guardarFicha()">
+            {{ guardandoFicha() ? 'Guardando...' : 'Guardar datos y continuar' }}
+          </button>
+        </div>
+      </div>
+
       <!-- Listado de Pruebas (Figura 2) -->
-      <div *ngIf="!loading() && datos()" class="evaluaciones-list">
+      <div *ngIf="!loading() && datos() && (fichaCompleta() || datos()?.procesoFinalizado)" class="evaluaciones-list">
         <div 
           *ngFor="let ev of datos()?.evaluaciones; let i = index" 
           class="evaluacion-card"
@@ -300,6 +339,12 @@ export class DashboardPostulanteComponent implements OnInit {
 
   datos = signal<EstadoGeneralPostulanteDto | null>(null);
   loading = signal(true);
+  fichaCompleta = signal(true);
+  guardandoFicha = signal(false);
+  errorFicha = signal<string | null>(null);
+  fechaNacimiento = '';
+  formacionAcademica = '';
+  especialidad = '';
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -307,7 +352,41 @@ export class DashboardPostulanteComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
+    this.evaluacionesService.obtenerMiFicha(user.postulanteId).subscribe({
+      next: (f) => {
+        this.fichaCompleta.set(f.fichaCompleta);
+        this.fechaNacimiento = f.fechaNacimiento ?? '';
+        this.formacionAcademica = f.formacionAcademica ?? '';
+        this.especialidad = f.especialidad ?? '';
+      },
+      error: () => this.fichaCompleta.set(true)
+    });
     this.cargarEvaluaciones(user.postulanteId);
+  }
+
+  guardarFicha(): void {
+    const user = this.authService.currentUser();
+    if (!user?.postulanteId || this.guardandoFicha()) return;
+    if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim()) {
+      this.errorFicha.set('Por favor completa todos los campos obligatorios.');
+      return;
+    }
+    this.guardandoFicha.set(true);
+    this.errorFicha.set(null);
+    this.evaluacionesService.guardarMiFicha(user.postulanteId, {
+      fechaNacimiento: this.fechaNacimiento,
+      formacionAcademica: this.formacionAcademica,
+      especialidad: this.especialidad.trim()
+    }).subscribe({
+      next: () => {
+        this.guardandoFicha.set(false);
+        this.fichaCompleta.set(true);
+      },
+      error: (err) => {
+        this.guardandoFicha.set(false);
+        this.errorFicha.set(err?.error?.mensaje || 'No se pudieron guardar tus datos. Verifica la fecha ingresada.');
+      }
+    });
   }
 
   cargarEvaluaciones(postulanteId: string): void {

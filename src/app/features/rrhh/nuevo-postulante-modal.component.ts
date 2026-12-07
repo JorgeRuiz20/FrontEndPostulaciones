@@ -286,6 +286,9 @@ export class NuevoPostulanteModalComponent implements OnInit {
   puesto = '';
   areaTrabajo = '';
   fuenteReclutamiento = '';
+  fechaNacimiento = '';
+  formacionAcademica = '';
+  especialidad = '';
   readonly fuentes = ['Computrabajo', 'LinkedIn', 'Facebook', 'TikTok', 'Instagram', 'Agencias de empleo', 'Avisos en el mercado', 'Avisos en la fábrica'];
   tipoPostulante: 'Administrativo' | 'Operativo' | 'Personalizado' = 'Administrativo';
   enviarCorreoInmediato = true;
@@ -349,6 +352,9 @@ export class NuevoPostulanteModalComponent implements OnInit {
       tipoPostulante: this.tipoPostulante,
       areaTrabajo: this.areaTrabajo.trim(),
       fuenteReclutamiento: this.fuenteReclutamiento,
+      fechaNacimiento: this.fechaNacimiento ? this.fechaNacimiento : null,
+      formacionAcademica: this.formacionAcademica.trim() || null,
+      especialidad: this.especialidad.trim() || null,
       procesoId: 'PROC-2026-01',
       pruebas: pruebasSel,
       enviarCorreoInmediato: this.enviarCorreoInmediato
