@@ -56,6 +56,9 @@ export interface PostulanteResumenDto {
   fechaNacimiento?: string | null;
   formacionAcademica?: string | null;
   especialidad?: string | null;
+  celular?: string | null;
+  encargado?: string | null;
+  fechaInicioEvaluacion?: string | null;
   id: string;
   dni: string;
   nombreCompleto: string;
@@ -102,6 +105,9 @@ export interface DetallePostulanteDto {
   fechaNacimiento?: string | null;
   formacionAcademica?: string | null;
   especialidad?: string | null;
+  celular?: string | null;
+  encargado?: string | null;
+  fechaInicioEvaluacion?: string | null;
   id: string;
   dni: string;
   nombres: string;

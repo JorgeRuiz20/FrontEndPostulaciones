@@ -79,6 +79,22 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
         </div>
 
         <div class="filter-select-group">
+          <label>Fuente:</label>
+          <select [(ngModel)]="fuenteFiltro" (ngModelChange)="filtrar()">
+            <option value="Todas">Todas</option>
+            <option *ngFor="let f of fuentesDisponibles()" [value]="f">{{ f }}</option>
+          </select>
+        </div>
+
+        <div class="filter-select-group">
+          <label>Área:</label>
+          <select [(ngModel)]="areaFiltro" (ngModelChange)="filtrar()">
+            <option value="Todas">Todas</option>
+            <option *ngFor="let a of areasDisponibles()" [value]="a">{{ a }}</option>
+          </select>
+        </div>
+
+        <div class="filter-select-group">
           <label for="fecha-desde">Registro desde:</label>
           <input id="fecha-desde" type="date" [(ngModel)]="fechaDesde" (ngModelChange)="filtrar()" />
         </div>
@@ -484,8 +500,12 @@ export class DashboardRRHHComponent implements OnInit {
 
   busqueda = '';
   estadoFiltro = 'Todos';
+  fuenteFiltro = 'Todas';
+  areaFiltro = 'Todas';
   fechaDesde = '';
   fechaHasta = '';
+  fuentesDisponibles = signal<string[]>([]);
+  areasDisponibles = signal<string[]>([]);
 
   mostrarModalNuevo = signal(false);
   postulanteDetalleSeleccionado = signal<DetallePostulanteDto | null>(null);
@@ -509,6 +529,8 @@ export class DashboardRRHHComponent implements OnInit {
     this.rrhhService.obtenerPostulantes().subscribe({
       next: (data) => {
         this.postulantes.set(data);
+        this.fuentesDisponibles.set([...new Set(data.map(p => p.fuenteReclutamiento).filter((x): x is string => !!x))].sort());
+        this.areasDisponibles.set([...new Set(data.map(p => p.areaTrabajo).filter((x): x is string => !!x))].sort());
         this.actualizarMetricas(data);
         this.filtrar();
         this.loading.set(false);
@@ -541,6 +563,14 @@ export class DashboardRRHHComponent implements OnInit {
 
     if (this.estadoFiltro !== 'Todos') {
       lista = lista.filter(p => p.estadoGeneral.toLowerCase() === this.estadoFiltro.toLowerCase());
+    }
+
+    if (this.fuenteFiltro !== 'Todas') {
+      lista = lista.filter(p => (p.fuenteReclutamiento ?? '') === this.fuenteFiltro);
+    }
+
+    if (this.areaFiltro !== 'Todas') {
+      lista = lista.filter(p => (p.areaTrabajo ?? '') === this.areaFiltro);
     }
 
     if (this.fechaDesde) {
@@ -644,31 +674,57 @@ export class DashboardRRHHComponent implements OnInit {
     const buscarRes = (dni: string, tipo: string): string =>
       filasPorDni.get(dni)?.find(x => x.tipoPrueba === tipo)?.resultado ?? 'No asignada';
 
-    const resumen = libro.addWorksheet('Postulantes', { views: [{ state: 'frozen', ySplit: 1 }] });
+    const calcEdad = (fechaNac?: string | null): string | number => {
+      if (!fechaNac) return '';
+      const nac = new Date(fechaNac);
+      if (Number.isNaN(nac.getTime())) return '';
+      const hoy = new Date();
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    };
+
+    const resumen = libro.addWorksheet('Reporte General', { views: [{ state: 'frozen', ySplit: 1 }] });
     resumen.columns = [
-      { header: 'DNI', key: 'dni', width: 16 }, { header: 'Postulante', key: 'nombre', width: 32 },
-      { header: 'Puesto', key: 'puesto', width: 30 }, { header: 'Área de trabajo', key: 'area', width: 25 },
-      { header: 'Tipo de postulante', key: 'tipo', width: 20 }, { header: 'Fuente de reclutamiento', key: 'fuente', width: 27 },
-      { header: 'Proceso', key: 'proceso', width: 25 }, { header: 'Estado general', key: 'estado', width: 20 },
-      { header: 'Completadas', key: 'completadas', width: 16 }, { header: 'Total de pruebas', key: 'total', width: 18 },
-      { header: 'Resultado DISC', key: 'resDisc', width: 42 },
-      { header: 'Resultado Inst. Complejas', key: 'resIc', width: 42 },
-      { header: 'Resultado Dominós TIG-2', key: 'resDominos', width: 38 },
-      { header: 'Resultado WAIS Semejanzas', key: 'resAnalogias', width: 40 },
-      { header: 'Resultado WAIS Comprensión', key: 'resComprension', width: 40 },
-      { header: 'Fecha de registro', key: 'fecha', width: 22 }, { header: 'Correo', key: 'correo', width: 32 }
+      { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 22 },
+      { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 26 },
+      { header: 'POSTULANTE', key: 'nombre', width: 32 },
+      { header: 'DNI', key: 'dni', width: 14 },
+      { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 21 },
+      { header: 'EDAD', key: 'edad', width: 10 },
+      { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
+      { header: 'PUESTO APLICADO', key: 'puesto', width: 28 },
+      { header: 'ÁREA', key: 'area', width: 22 },
+      { header: 'STATUS', key: 'status', width: 20 },
+      { header: 'COMENTARIOS', key: 'comentarios', width: 46 },
+      { header: 'ENCARGADO', key: 'encargado', width: 26 }
     ];
     for (const p of postulantes) {
+      const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
+      const fechaPostStr = fechaBase ? new Date(fechaBase).toLocaleDateString('es-PE') : '';
+      const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
+      const statusTexto = p.estadoGeneral === 'Completado'
+        ? 'COMPLETÓ EVALUACIÓN'
+        : p.estadoGeneral === 'En proceso'
+          ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
+          : 'NO INICIADO';
+      const comentarios = p.pruebasCompletadas > 0
+        ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
+        : 'Pendiente de rendir evaluaciones';
       resumen.addRow({
-        dni: p.dni, nombre: p.nombreCompleto, puesto: p.puesto, area: p.areaTrabajo ?? '',
-        tipo: p.tipoPostulante ?? '', fuente: p.fuenteReclutamiento ?? '', proceso: p.procesoId,
-        estado: p.estadoGeneral, completadas: p.pruebasCompletadas, total: p.totalPruebas,
-        resDisc: buscarRes(p.dni, 'DISC'),
-        resIc: buscarRes(p.dni, 'InstruccionesComplejas'),
-        resDominos: buscarRes(p.dni, 'DominosTIG'),
-        resAnalogias: buscarRes(p.dni, 'AnalogiasWAIS'),
-        resComprension: buscarRes(p.dni, 'ComprensionWAIS'),
-        fecha: p.fechaCreacion ? p.fechaCreacion.slice(0, 10) : '', correo: p.email
+        fechaPost: fechaPostStr,
+        fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
+        nombre: p.nombreCompleto.toUpperCase(),
+        dni: p.dni,
+        fechaNac: fechaNacStr,
+        edad: calcEdad(p.fechaNacimiento),
+        celular: p.celular ?? '',
+        puesto: (p.puesto ?? '').toUpperCase(),
+        area: (p.areaTrabajo ?? '-').toUpperCase(),
+        status: statusTexto,
+        comentarios,
+        encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
       });
     }
     const evaluaciones = libro.addWorksheet('Evaluaciones', { views: [{ state: 'frozen', ySplit: 1 }] });

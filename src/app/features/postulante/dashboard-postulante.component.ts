@@ -63,6 +63,10 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
             <input type="date" [(ngModel)]="fechaNacimiento" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
           <div>
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Número celular *</label>
+            <input type="tel" [(ngModel)]="celular" maxlength="20" placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+          </div>
+          <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Formación académica *</label>
             <select [(ngModel)]="formacionAcademica" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
               <option value="">Seleccione nivel</option>
@@ -345,6 +349,7 @@ export class DashboardPostulanteComponent implements OnInit {
   fechaNacimiento = '';
   formacionAcademica = '';
   especialidad = '';
+  celular = '';
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -358,6 +363,7 @@ export class DashboardPostulanteComponent implements OnInit {
         this.fechaNacimiento = f.fechaNacimiento ?? '';
         this.formacionAcademica = f.formacionAcademica ?? '';
         this.especialidad = f.especialidad ?? '';
+        this.celular = f.celular ?? '';
       },
       error: () => this.fichaCompleta.set(true)
     });
@@ -367,7 +373,7 @@ export class DashboardPostulanteComponent implements OnInit {
   guardarFicha(): void {
     const user = this.authService.currentUser();
     if (!user?.postulanteId || this.guardandoFicha()) return;
-    if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim()) {
+    if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim() || !this.celular.trim()) {
       this.errorFicha.set('Por favor completa todos los campos obligatorios.');
       return;
     }
@@ -376,7 +382,8 @@ export class DashboardPostulanteComponent implements OnInit {
     this.evaluacionesService.guardarMiFicha(user.postulanteId, {
       fechaNacimiento: this.fechaNacimiento,
       formacionAcademica: this.formacionAcademica,
-      especialidad: this.especialidad.trim()
+      especialidad: this.especialidad.trim(),
+      celular: this.celular.trim()
     }).subscribe({
       next: () => {
         this.guardandoFicha.set(false);
