@@ -1,7 +1,7 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -218,22 +218,15 @@ import { AuthService } from '../../core/services/auth.service';
     }
   `]
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
 
   modo = signal<'postulante' | 'rrhh'>('postulante');
   usuario = '';
   password = '';
   loading = signal(false);
   errorMessage = signal<string | null>(null);
-
-  ngOnInit(): void {
-    if (this.route.snapshot.queryParamMap.get('motivo') === 'cambio-pestana') {
-      this.errorMessage.set('Tu sesión se cerró automáticamente porque cambiaste de pestaña o saliste de la ventana durante una evaluación.');
-    }
-  }
 
   setModo(modo: 'postulante' | 'rrhh'): void {
     this.modo.set(modo);
