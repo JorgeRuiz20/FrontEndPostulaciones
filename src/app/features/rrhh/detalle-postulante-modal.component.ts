@@ -1088,8 +1088,15 @@ export class DetallePostulanteModalComponent implements OnInit {
   }
 
   async descargarInformeExcel(): Promise<void> {
-    const ExcelJS = await import('exceljs');
-    const libro = new ExcelJS.Workbook();
+    this.errorPdf.set(null);
+    try {
+      const excelMod = await import('exceljs') as unknown as {
+        Workbook?: new () => import('exceljs').Workbook;
+        default?: { Workbook?: new () => import('exceljs').Workbook };
+      };
+      const WorkbookCtor = excelMod.Workbook ?? excelMod.default?.Workbook;
+      if (!WorkbookCtor) throw new Error('No se pudo inicializar ExcelJS.');
+      const libro = new WorkbookCtor();
     libro.creator = 'HIALPESA - Recursos Humanos';
     libro.created = new Date();
 
@@ -1275,6 +1282,9 @@ export class DetallePostulanteModalComponent implements OnInit {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    } catch {
+      this.errorPdf.set('No se pudo generar el Informe Excel. Intenta nuevamente.');
+    }
   }
 
   async descargarPdf(): Promise<void> {

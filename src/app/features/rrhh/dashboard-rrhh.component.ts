@@ -624,8 +624,13 @@ export class DashboardRRHHComponent implements OnInit {
   }
 
   private async generarArchivoExcel(postulantes: PostulanteResumenDto[], filas: ReporteFilaExcelDto[]): Promise<void> {
-    const ExcelJS = await import('exceljs');
-    const libro = new ExcelJS.Workbook();
+    const excelMod = await import('exceljs') as unknown as {
+      Workbook?: new () => import('exceljs').Workbook;
+      default?: { Workbook?: new () => import('exceljs').Workbook };
+    };
+    const WorkbookCtor = excelMod.Workbook ?? excelMod.default?.Workbook;
+    if (!WorkbookCtor) throw new Error('No se pudo inicializar ExcelJS.');
+    const libro = new WorkbookCtor();
     libro.creator = 'HIALPESA - Recursos Humanos';
     libro.created = new Date();
     const dnis = new Set(postulantes.map(p => p.dni));
