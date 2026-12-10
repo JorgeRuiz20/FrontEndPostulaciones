@@ -114,6 +114,25 @@ export class AuthService {
     }
   }
 
+  logoutForzado(motivo: string): void {
+    const esPostulante = this.isPostulante();
+    const id = this.currentUserSignal()?.postulanteId;
+    const activa = id ? sessionStorage.getItem(`hialpesa_activa_${id}`) : null;
+    const clave = activa && id ? `hialpesa_borrador_${id}_${activa}` : null;
+    const respuestas = clave ? sessionStorage.getItem(clave) : null;
+    const avance = this.avanceActual ?? (activa ? { evaluacionId: activa, respuestasJson: respuestas } : null);
+
+    if (esPostulante && this.currentUserSignal()?.token && avance?.evaluacionId) {
+      this.http.post(`${this.apiUrl}/cerrar-sesion`, avance).subscribe({ next: () => {}, error: () => {} });
+    }
+    if (clave) sessionStorage.removeItem(clave);
+    if (id) sessionStorage.removeItem(`hialpesa_activa_${id}`);
+    this.avanceActual = null;
+    this.currentUserSignal.set(null);
+    localStorage.removeItem('hialpesa_session');
+    this.router.navigate(['/login'], { queryParams: { motivo } });
+  }
+
   private limpiarYRedirigir(): void {
     this.currentUserSignal.set(null);
     localStorage.removeItem('hialpesa_session');

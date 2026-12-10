@@ -50,6 +50,7 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
           <span *ngIf="!guardando() && ultimoGuardado()">Guardado automáticamente: {{ ultimoGuardado() }}</span>
           <span *ngIf="guardando()">Guardando respuestas...</span>
           <span *ngIf="errorGuardado()" role="alert">{{ errorGuardado() }}</span>
+          <span style="color:#b45309;font-weight:600;margin-left:0.5rem;">🔒 No cambies de pestaña ni salgas de esta ventana (se cerrará tu sesión).</span>
         </div>
 
         <button type="button" class="btn-secondary btn-sm" (click)="guardarAvanceManual()">
@@ -369,6 +370,49 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   private autoSaveInterval: any = null;
   private postulanteId = '';
   private limiteTiempo = 0;
+  private proctoringActivo = false;
+
+  private readonly onVisibilityChange = (): void => {
+    if (document.hidden && this.proctoringActivo) {
+      this.dispararCierrePorSalida();
+    }
+  };
+
+  private readonly onWindowBlur = (): void => {
+    if (this.proctoringActivo) {
+      this.dispararCierrePorSalida();
+    }
+  };
+
+  private readonly bloquearAccion = (e: Event): void => {
+    if (this.proctoringActivo) e.preventDefault();
+  };
+
+  private activarProctoring(): void {
+    if (this.proctoringActivo) return;
+    this.proctoringActivo = true;
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    window.addEventListener('blur', this.onWindowBlur);
+    document.addEventListener('copy', this.bloquearAccion);
+    document.addEventListener('paste', this.bloquearAccion);
+    document.addEventListener('contextmenu', this.bloquearAccion);
+  }
+
+  private desactivarProctoring(): void {
+    this.proctoringActivo = false;
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    window.removeEventListener('blur', this.onWindowBlur);
+    document.removeEventListener('copy', this.bloquearAccion);
+    document.removeEventListener('paste', this.bloquearAccion);
+    document.removeEventListener('contextmenu', this.bloquearAccion);
+  }
+
+  private dispararCierrePorSalida(): void {
+    this.desactivarProctoring();
+    this.desactivarProctoring();
+    this.limpiarIntervalos();
+    this.authService.logoutForzado('cambio-pestana');
+  }
 
   private claveBorrador(id: string): string {
     return `hialpesa_borrador_${this.postulanteId}_${id}`;
@@ -392,6 +436,8 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.desactivarProctoring();
+    this.desactivarProctoring();
     this.limpiarIntervalos();
   }
 
@@ -443,6 +489,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
         this.loading.set(false);
         this.iniciarTemporizador();
         this.iniciarAutoGuardado();
+        this.activarProctoring();
       },
       error: () => {
         this.loading.set(false);
@@ -451,13 +498,15 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   }
 
   private iniciarTemporizador(): void {
+    this.desactivarProctoring();
     this.limpiarIntervalos();
     this.limiteTiempo = Date.now() + this.segundosRestantes() * 1000;
     this.timerInterval = setInterval(() => {
       const segs = Math.max(0, Math.ceil((this.limiteTiempo - Date.now()) / 1000));
       if (segs <= 0) {
         this.segundosRestantes.set(0);
-        this.limpiarIntervalos();
+        this.desactivarProctoring();
+    this.limpiarIntervalos();
         // Cierre automático por vencimiento (RB-06)
         this.confirmarFinalizacion(true);
       } else {
@@ -583,6 +632,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
     const ev = this.evaluacion();
     if (!ev) return;
 
+    this.desactivarProctoring();
     this.limpiarIntervalos();
     this.mostrarConfirmacion.set(false);
     this.loading.set(true);
