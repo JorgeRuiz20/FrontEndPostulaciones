@@ -328,21 +328,66 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
 
               <!-- 4. Si es Dominós TIG-2 -->
               <div *ngIf="evaluacionActiva()?.tipoPrueba === 'DominosTIG' && evaluacionActiva()?.respuestasJson" class="dominos-report">
-                <div class="info-note" *ngIf="evaluacionActiva()?.analisisDominos as analisis">
-                  <strong>Puntaje: {{ analisis.aciertos }} puntos ({{ analisis.rangoCategorico || '-' }})</strong> · Correctos: {{ analisis.aciertos }} · Incorrectos: {{ analisis.incorrectos }} · Sin responder: {{ analisis.incompletos }}.
-                  <div *ngFor="let item of analisis.ejercicios">Ejercicio {{ item.numero }}: respondió {{ item.superior ?? '—' }}/{{ item.inferior ?? '—' }} · esperado {{ item.esperadaSuperior }}/{{ item.esperadaInferior }} · {{ item.estado }}</div>
+                <div *ngIf="evaluacionActiva()?.analisisDominos as analisis"
+                     class="criterio-banner"
+                     [ngClass]="analisis.aciertos >= 9 ? 'banner-ok' : (analisis.aciertos >= 5 ? 'banner-warn' : 'banner-err')">
+                  <div class="banner-top">
+                    <span class="banner-eyebrow">Evaluación Automática Validada — Dominós TIG-2 (Baremo 50 ítems)</span>
+                    <span class="badge-validacion"
+                          [ngClass]="analisis.aciertos >= 9 ? '' : (analisis.aciertos >= 5 ? 'badge-warn' : 'badge-err')">
+                      {{ analisis.rangoCategorico || '-' }}
+                    </span>
+                  </div>
+                  <div class="ic-kpi-grid">
+                    <div class="ic-kpi">
+                      <span class="kpi-lbl">Puntaje Total</span>
+                      <strong class="kpi-num">{{ analisis.aciertos }} {{ analisis.aciertos === 1 ? 'punto' : 'puntos' }}</strong>
+                      <small>Sobre 50 ejercicios</small>
+                    </div>
+                    <div class="ic-kpi">
+                      <span class="kpi-lbl">Rango Categórico</span>
+                      <strong class="kpi-num" style="font-size:1.05rem">{{ analisis.rangoCategorico || '-' }}</strong>
+                      <small>Baremo TIG-2</small>
+                    </div>
+                    <div class="ic-kpi">
+                      <span class="kpi-lbl">Correctos / Incorrectos</span>
+                      <strong class="kpi-num">{{ analisis.aciertos }} / {{ analisis.incorrectos }}</strong>
+                      <small>Aciertos vs Errores</small>
+                    </div>
+                    <div class="ic-kpi">
+                      <span class="kpi-lbl">Sin responder</span>
+                      <strong class="kpi-num">{{ analisis.incompletos }}</strong>
+                      <small>Ítems en blanco</small>
+                    </div>
+                  </div>
                 </div>
-                <h4>Respuestas Fichas Dominós:</h4>
-                <div class="dominos-answers-grid">
-                  <div *ngFor="let item of getDominosAnswers()" class="domino-res-box">
-                    <span class="domino-ej-num">Ej. {{ item.ejercicio }}</span>
+
+                <h4>Detalle Visual de Fichas Respondidas:</h4>
+                <div class="dominos-answers-grid" *ngIf="evaluacionActiva()?.analisisDominos as analisis; else dominosLegacy">
+                  <div *ngFor="let item of analisis.ejercicios"
+                       class="domino-res-box"
+                       [ngClass]="item.estado === 'Correcto' ? 'domino-ok' : (item.estado === 'Incorrecto' ? 'domino-err' : 'domino-empty')">
+                    <span class="domino-ej-num">Ej. {{ item.numero }}</span>
                     <div class="domino-mini-ficha">
                       <span class="sup">{{ item.superior !== null ? item.superior : '-' }}</span>
                       <div class="sep"></div>
                       <span class="inf">{{ item.inferior !== null ? item.inferior : '-' }}</span>
                     </div>
+                    <small *ngIf="item.estado === 'Incorrecto'" class="domino-esp">Esp: {{ item.esperadaSuperior }}/{{ item.esperadaInferior }}</small>
                   </div>
                 </div>
+                <ng-template #dominosLegacy>
+                  <div class="dominos-answers-grid">
+                    <div *ngFor="let item of getDominosAnswers()" class="domino-res-box">
+                      <span class="domino-ej-num">Ej. {{ item.ejercicio }}</span>
+                      <div class="domino-mini-ficha">
+                        <span class="sup">{{ item.superior !== null ? item.superior : '-' }}</span>
+                        <div class="sep"></div>
+                        <span class="inf">{{ item.inferior !== null ? item.inferior : '-' }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </ng-template>
               </div>
 
               <!-- 5. Si es WAIS Analogías o Comprensión -->
@@ -979,12 +1024,31 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
     }
     .domino-res-box {
       border: 1px solid var(--color-border);
-      border-radius: 4px;
-      padding: 4px 8px;
+      border-radius: 6px;
+      padding: 6px 8px;
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 0.85rem;
+      background: #ffffff;
+    }
+    .domino-res-box.domino-ok {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .domino-res-box.domino-err {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .domino-res-box.domino-empty {
+      border-color: #e2e8f0;
+      background: #f8fafc;
+      opacity: 0.8;
+    }
+    .domino-esp {
+      font-size: 0.7rem;
+      color: #b91c1c;
+      font-weight: 600;
     }
     .domino-ej-num {
       font-weight: 700;
