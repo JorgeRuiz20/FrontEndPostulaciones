@@ -1104,7 +1104,7 @@ export class DetallePostulanteModalComponent implements OnInit {
     const ws = libro.addWorksheet('Informe Psicolaboral', {
       pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
     });
-    ws.columns = [{ width: 32 }, { width: 42 }, { width: 16 }, { width: 58 }];
+    ws.columns = [{ width: 32 }, { width: 42 }, { width: 22 }, { width: 58 }];
 
     const fillTitulo = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFD9D9D9' } };
     const fillSeccion = { type: 'pattern' as const, pattern: 'solid' as const, fgColor: { argb: 'FFEDEDED' } };
@@ -1166,8 +1166,8 @@ export class DetallePostulanteModalComponent implements OnInit {
         edadTxt = `${edad} años`;
       }
     }
-    addPair('Apellidos y Nombres:', `${p.apellidos} ${p.nombres}`.trim(), 'DNI / Edad:', `${p.dni} / ${edadTxt}`);
-    addPair('Fecha de nacimiento:', fechaNacTxt, 'Fecha de Evaluación:', fechaEval);
+    addPair('Apellidos y Nombres:', `${p.apellidos} ${p.nombres}`.trim(), 'DNI:', p.dni);
+    addPair('Fecha de nacimiento / Edad:', `${fechaNacTxt} / ${edadTxt}`, 'Fecha de Evaluación:', fechaEval);
     addPair('Puesto:', p.puesto || '-', 'Área:', p.areaTrabajo || '-');
     addPair('Motivo de Evaluación:', `${p.procesoId}${p.tipoPostulante ? ' (' + p.tipoPostulante + ')' : ''}`, 'Fuente:', p.fuenteReclutamiento || '-');
     ws.addRow([]);
@@ -1207,11 +1207,11 @@ export class DetallePostulanteModalComponent implements OnInit {
       } else if (ev.analisisInstrucciones) {
         const ic = ev.analisisInstrucciones;
         resultadoClaro = `Puntaje Bruto: ${ic.puntajeBruto} (Errores: ${ic.errores}, Omisiones: ${ic.omisiones})`;
-        detalle = `Categoría: ${ic.categoria} | ${ic.interpretacionBaremo} (Aciertos: ${ic.aciertos}/${ic.totalEsperadas}, P.S. Univ: ${ic.percentilUniversitarios}, Esc. Media: ${ic.percentilEscuelaMedia})`;
+        detalle = `Categoría: ${ic.categoria} | ${ic.interpretacionBaremo}`;
         resumenBullets.push(`• Instrucciones Complejas: ${ic.categoria} — Errores: ${ic.errores}, Omisiones: ${ic.omisiones} (Bruto: ${ic.puntajeBruto})`);
       } else if (ev.analisisDominos) {
         const dm = ev.analisisDominos;
-        resultadoClaro = `${dm.aciertos} puntos`;
+        resultadoClaro = `${dm.aciertos} ${dm.aciertos === 1 ? 'punto' : 'puntos'}`;
         detalle = `Rango: ${dm.rangoCategorico || '-'} | Correctos: ${dm.aciertos} | Incorrectos: ${dm.incorrectos} | Sin responder: ${dm.incompletos}`;
         resumenBullets.push(`• Dominós: ${dm.aciertos} puntos (${dm.rangoCategorico || '-'})`);
       } else if (ev.analisisWais) {
