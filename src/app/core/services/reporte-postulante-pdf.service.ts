@@ -264,7 +264,7 @@ export class ReportePostulantePdfService {
         }
       } else if (ev.tipoPrueba === 'DominosTIG') {
         const analisis = ev.analisisDominos;
-        line('Criterio', analisis ? `Aciertos: ${analisis.aciertos}/50. Incorrectos: ${analisis.incorrectos}. Incompletos: ${analisis.incompletos}. Baremo TIG-2 pendiente.` : 'La corrección estará disponible al finalizar la prueba.');
+        line('Criterio', analisis ? `Puntaje: ${analisis.aciertos} puntos (Rango: ${analisis.rangoCategorico || '-'}). Correctos: ${analisis.aciertos} | Incorrectos: ${analisis.incorrectos} | Sin responder: ${analisis.incompletos}.` : 'La corrección estará disponible al finalizar la prueba.');
         const domMap = new Map((analisis?.ejercicios ?? []).map(e => [String(e.numero), e]));
         const paginas = [...new Set(items.map(x => Number(x['paginaCuadernillo'])))].filter(Number.isFinite).sort((a, b) => a - b);
         for (const pagina of paginas) {
@@ -311,6 +311,7 @@ export class ReportePostulantePdfService {
         if (wais) {
           line('Subtest y Baremo', `${wais.subtest} — ${wais.baremoEdad}`);
           line('Puntaje Directo / Escalar', `PD: ${wais.puntajeDirecto}/${wais.puntajeDirectoMaximo} | PE: ${wais.puntajeEscalar} (1-19) | Categoría: ${wais.categoria} | Respondidas: ${wais.itemsRespondidos}/${wais.totalItems}`);
+          if (wais.descripcion) line('Interpretación', wais.descripcion);
           for (const d of wais.detalleItems) {
             pdf.setFontSize(10);
             const prompts = pdf.splitTextToSize(`${d.numero}. ${d.enunciado} [${d.respondido ? '+' + d.puntosObtenidos + ' pts' : '0 pts'}]`, 162) as string[];

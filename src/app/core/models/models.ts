@@ -233,6 +233,7 @@ export interface WaisAnalisisDto {
   puntajeDirectoMaximo: number;
   puntajeEscalar: number;
   categoria: string;
+  descripcion?: string;
   detalleItems: WaisItemDetalleDto[];
 }
 
@@ -251,7 +252,7 @@ export interface DetalleEvaluacionPostulanteDto {
   resultadoResumen?: string;
   puntajeTotal?: number;
   analisisDisc?: DiscAnalisisDto | null;
-  analisisDominos?: { aciertos: number; incorrectos: number; incompletos: number; ejercicios: Array<{ numero: number; superior: number | null; inferior: number | null; esperadaSuperior: number; esperadaInferior: number; estado: string }> } | null;
+  analisisDominos?: { aciertos: number; incorrectos: number; incompletos: number; rangoCategorico?: string; ejercicios: Array<{ numero: number; superior: number | null; inferior: number | null; esperadaSuperior: number; esperadaInferior: number; estado: string }> } | null;
   analisisInstrucciones?: InstruccionesAnalisisDto | null;
   analisisWais?: WaisAnalisisDto | null;
 }

@@ -329,7 +329,7 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
               <!-- 4. Si es Dominós TIG-2 -->
               <div *ngIf="evaluacionActiva()?.tipoPrueba === 'DominosTIG' && evaluacionActiva()?.respuestasJson" class="dominos-report">
                 <div class="info-note" *ngIf="evaluacionActiva()?.analisisDominos as analisis">
-                  <strong>Puntaje: {{ analisis.aciertos }} / 50</strong> · Incorrectos: {{ analisis.incorrectos }} · Incompletos: {{ analisis.incompletos }}. Categoría pendiente de baremo TIG-2.
+                  <strong>Puntaje: {{ analisis.aciertos }} puntos ({{ analisis.rangoCategorico || '-' }})</strong> · Correctos: {{ analisis.aciertos }} · Incorrectos: {{ analisis.incorrectos }} · Sin responder: {{ analisis.incompletos }}.
                   <div *ngFor="let item of analisis.ejercicios">Ejercicio {{ item.numero }}: respondió {{ item.superior ?? '—' }}/{{ item.inferior ?? '—' }} · esperado {{ item.esperadaSuperior }}/{{ item.esperadaInferior }} · {{ item.estado }}</div>
                 </div>
                 <h4>Respuestas Fichas Dominós:</h4>
@@ -375,6 +375,7 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
                         <small>Según puntaje escalar</small>
                       </div>
                     </div>
+                    <p *ngIf="wais.descripcion" class="banner-sub"><strong>Interpretación:</strong> {{ wais.descripcion }}</p>
                   </div>
                   <h4>Desglose por Ítem (Alternativa seleccionada y puntaje):</h4>
                   <div class="text-answers-list">
@@ -1205,20 +1206,19 @@ export class DetallePostulanteModalComponent implements OnInit {
         }
       } else if (ev.analisisInstrucciones) {
         const ic = ev.analisisInstrucciones;
-        resultadoClaro = `${ic.categoria} (${ic.aciertos}/${ic.totalEsperadas} aciertos)`;
-        detalle = `${ic.interpretacionBaremo} (Errores: ${ic.errores}, Omisiones: ${ic.omisiones}, Univ: P${ic.percentilUniversitarios})`;
-        resumenBullets.push(`• Instrucciones Complejas: ${ic.categoria} — ${ic.interpretacionBaremo}`);
+        resultadoClaro = `Puntaje Bruto: ${ic.puntajeBruto} (Errores: ${ic.errores}, Omisiones: ${ic.omisiones})`;
+        detalle = `Categoría: ${ic.categoria} | ${ic.interpretacionBaremo} (Aciertos: ${ic.aciertos}/${ic.totalEsperadas}, P.S. Univ: ${ic.percentilUniversitarios}, Esc. Media: ${ic.percentilEscuelaMedia})`;
+        resumenBullets.push(`• Instrucciones Complejas: ${ic.categoria} — Errores: ${ic.errores}, Omisiones: ${ic.omisiones} (Bruto: ${ic.puntajeBruto})`);
       } else if (ev.analisisDominos) {
         const dm = ev.analisisDominos;
-        const pct = Math.round((dm.aciertos / 50) * 100);
-        resultadoClaro = `${dm.aciertos} de 50 aciertos (${pct}%)`;
-        detalle = `Correctos: ${dm.aciertos} | Incorrectos: ${dm.incorrectos} | Sin responder: ${dm.incompletos}`;
-        resumenBullets.push(`• Dominós TIG-2: ${dm.aciertos}/50 aciertos (${pct}%)`);
+        resultadoClaro = `${dm.aciertos} puntos`;
+        detalle = `Rango: ${dm.rangoCategorico || '-'} | Correctos: ${dm.aciertos} | Incorrectos: ${dm.incorrectos} | Sin responder: ${dm.incompletos}`;
+        resumenBullets.push(`• Dominós: ${dm.aciertos} puntos (${dm.rangoCategorico || '-'})`);
       } else if (ev.analisisWais) {
         const w = ev.analisisWais;
-        resultadoClaro = `${w.categoria} (Puntaje Escalar: ${w.puntajeEscalar}/19)`;
-        detalle = `Puntaje Directo: ${w.puntajeDirecto}/${w.puntajeDirectoMaximo} (${w.itemsRespondidos}/${w.totalItems} ítems) — ${w.baremoEdad}`;
-        resumenBullets.push(`• ${w.subtest}: ${w.categoria} (PE ${w.puntajeEscalar}/19, PD ${w.puntajeDirecto}/36)`);
+        resultadoClaro = `${w.puntajeEscalar} puntos (PD: ${w.puntajeDirecto}/${w.puntajeDirectoMaximo})`;
+        detalle = `Categoría: ${w.categoria} — ${w.descripcion || ''}`.trim();
+        resumenBullets.push(`• ${w.subtest}: ${w.puntajeEscalar} puntos (${w.categoria}) — ${w.descripcion || ''}`);
       }
 
       const rEv = ws.addRow([
