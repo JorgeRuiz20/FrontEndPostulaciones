@@ -1216,9 +1216,9 @@ export class DetallePostulanteModalComponent implements OnInit {
         resumenBullets.push(`• Dominós: ${dm.aciertos} puntos (${dm.rangoCategorico || '-'})`);
       } else if (ev.analisisWais) {
         const w = ev.analisisWais;
-        resultadoClaro = `${w.puntajeEscalar} puntos (PD: ${w.puntajeDirecto}/${w.puntajeDirectoMaximo})`;
-        detalle = `Categoría: ${w.categoria} — ${w.descripcion || ''}`.trim();
-        resumenBullets.push(`• ${w.subtest}: ${w.puntajeEscalar} puntos (${w.categoria}) — ${w.descripcion || ''}`);
+        resultadoClaro = `Puntaje Escalar: ${w.puntajeEscalar}`;
+        detalle = `Puntaje Total: ${w.puntajeDirecto}/${w.puntajeDirectoMaximo} | Categoría: ${w.categoria} — ${w.descripcion || ''}`.trim();
+        resumenBullets.push(`• ${w.subtest}: Escalar ${w.puntajeEscalar} (Total ${w.puntajeDirecto}/${w.puntajeDirectoMaximo}) — ${w.categoria}`);
       }
 
       const rEv = ws.addRow([
