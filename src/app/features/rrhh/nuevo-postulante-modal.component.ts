@@ -58,6 +58,7 @@ interface PruebaSeleccionada {
                   (ngModelChange)="alEscribirArea($event)"
                   (focus)="abrirComboArea()"
                   (blur)="cerrarComboAreaDiferido()"
+                  (keydown.enter)="confirmarAreaConEnter($event)"
                   name="areaTrabajo"
                   placeholder="Buscar o seleccionar área..."
                   autocomplete="off"
@@ -78,6 +79,7 @@ interface PruebaSeleccionada {
                         (ngModelChange)="areaFiltro.set($event)"
                         (mousedown)="$event.stopPropagation()"
                         (blur)="cerrarComboAreaDiferido()"
+                        (keydown.enter)="confirmarAreaConEnter($event)"
                         name="areaFiltroInput"
                         placeholder="Filtrar área ({{ areasCatalogo().length }})..."
                         autocomplete="off"
@@ -147,6 +149,7 @@ interface PruebaSeleccionada {
                   (ngModelChange)="alEscribirPuesto($event)"
                   (focus)="abrirComboPuesto()"
                   (blur)="cerrarComboPuestoDiferido()"
+                  (keydown.enter)="confirmarPuestoConEnter($event)"
                   name="puesto"
                   placeholder="Buscar o seleccionar puesto..."
                   autocomplete="off"
@@ -167,6 +170,7 @@ interface PruebaSeleccionada {
                         (ngModelChange)="puestoFiltro.set($event)"
                         (mousedown)="$event.stopPropagation()"
                         (blur)="cerrarComboPuestoDiferido()"
+                        (keydown.enter)="confirmarPuestoConEnter($event)"
                         name="puestoFiltroInput"
                         placeholder="Filtrar puesto ({{ puestosBaseActual().length }})..."
                         autocomplete="off"
@@ -762,6 +766,47 @@ export class NuevoPostulanteModalComponent implements OnInit {
     this.mostrarTodosPuestos.update(v => !v);
   }
 
+  confirmarAreaConEnter(event: Event): void {
+    event.preventDefault();
+    const raw = (this.areaFiltro().trim() || this.areaTrabajo().trim());
+    if (!raw) return;
+    const norm = this.normalizarTexto(raw);
+    const exacta = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === norm);
+    if (exacta) {
+      this.seleccionarArea(exacta.nombre);
+      return;
+    }
+    const filtradas = this.areasFiltradas();
+    if (filtradas.length > 0) {
+      this.seleccionarArea(filtradas[0].nombre);
+      return;
+    }
+    this.seleccionarArea(raw);
+  }
+
+  confirmarPuestoConEnter(event: Event): void {
+    event.preventDefault();
+    const raw = (this.puestoFiltro().trim() || this.puesto().trim());
+    if (!raw) return;
+    const norm = this.normalizarTexto(raw);
+    const exactoScope = this.puestosBaseActual().find(p => this.normalizarTexto(p) === norm);
+    if (exactoScope) {
+      this.seleccionarPuesto(exactoScope);
+      return;
+    }
+    const exactoGlobal = this.todosLosPuestos().find(p => this.normalizarTexto(p) === norm);
+    if (exactoGlobal) {
+      this.seleccionarPuesto(exactoGlobal);
+      return;
+    }
+    const filtrados = this.puestosFiltrados();
+    if (filtrados.length > 0) {
+      this.seleccionarPuesto(filtrados[0]);
+      return;
+    }
+    this.seleccionarPuesto(raw);
+  }
+
   cerrar(): void {
     this.onCerrar.emit();
   }
@@ -794,14 +839,19 @@ export class NuevoPostulanteModalComponent implements OnInit {
     this.loading.set(true);
     this.errorMsg.set(null);
 
+    const areaNorm = this.normalizarTexto(this.areaTrabajo());
+    const areaCanonica = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaNorm)?.nombre ?? this.areaTrabajo().trim();
+    const puestoNorm = this.normalizarTexto(this.puesto());
+    const puestoCanonico = this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoNorm) ?? this.puesto().trim();
+
     const req: CrearPostulanteRequest = {
       dni: this.dni,
       nombres: this.nombres,
       apellidos: this.apellidos,
       email: this.email,
-      puesto: this.puesto().trim(),
+      puesto: puestoCanonico,
       tipoPostulante: this.tipoPostulante,
-      areaTrabajo: this.areaTrabajo().trim(),
+      areaTrabajo: areaCanonica,
       fuenteReclutamiento: this.fuenteReclutamiento,
       fechaNacimiento: this.fechaNacimiento ? this.fechaNacimiento : null,
       formacionAcademica: this.formacionAcademica.trim() || null,
