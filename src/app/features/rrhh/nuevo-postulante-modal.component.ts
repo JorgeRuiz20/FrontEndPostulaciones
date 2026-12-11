@@ -97,7 +97,16 @@ interface PruebaSeleccionada {
                           }
                         </button>
                       } @empty {
-                        <div class="combo-empty">Sin coincidencias. Puede usar el texto ingresado.</div>
+                        <div class="combo-empty">Sin coincidencias en catálogo.</div>
+                      }
+                      @if (textoNuevaArea()) {
+                        <button
+                          type="button"
+                          class="combo-add-new"
+                          (mousedown)="$event.preventDefault(); seleccionarArea(textoNuevaArea()!)"
+                        >
+                          + Usar y guardar nueva área: "{{ textoNuevaArea() }}"
+                        </button>
                       }
                     </div>
                   </div>
@@ -183,7 +192,16 @@ interface PruebaSeleccionada {
                           <span>{{ item }}</span>
                         </button>
                       } @empty {
-                        <div class="combo-empty">Sin coincidencias. Puede usar el texto ingresado.</div>
+                        <div class="combo-empty">Sin coincidencias en catálogo.</div>
+                      }
+                      @if (textoNuevoPuesto()) {
+                        <button
+                          type="button"
+                          class="combo-add-new"
+                          (mousedown)="$event.preventDefault(); seleccionarPuesto(textoNuevoPuesto()!)"
+                        >
+                          + Usar y guardar nuevo puesto: "{{ textoNuevoPuesto() }}"
+                        </button>
                       }
                       @if (puestosFiltradosTotal() > puestosFiltrados().length) {
                         <div class="combo-more-hint">
@@ -527,6 +545,21 @@ interface PruebaSeleccionada {
       text-align: center;
       background: #f8fafc;
     }
+    .combo-add-new {
+      width: 100%;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border: none;
+      border-top: 1px dashed #cbd5e1;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .combo-add-new:hover {
+      background: #dcfce7;
+    }
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -609,6 +642,22 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
   puestosFiltradosTotal = computed(() => this.puestosCoincidentes().length);
   puestosFiltrados = computed(() => this.puestosCoincidentes().slice(0, 120));
+
+  textoNuevaArea = computed(() => {
+    const raw = (this.areaFiltro().trim() || this.areaTrabajo().trim());
+    if (!raw) return null;
+    const norm = this.normalizarTexto(raw);
+    const existe = this.areasCatalogo().some(a => this.normalizarTexto(a.nombre) === norm);
+    return existe ? null : raw;
+  });
+
+  textoNuevoPuesto = computed(() => {
+    const raw = (this.puestoFiltro().trim() || this.puesto().trim());
+    if (!raw) return null;
+    const norm = this.normalizarTexto(raw);
+    const existe = this.todosLosPuestos().some(p => this.normalizarTexto(p) === norm);
+    return existe ? null : raw;
+  });
 
   pruebasDisponibles: PruebaSeleccionada[] = [];
   loading = signal(false);
