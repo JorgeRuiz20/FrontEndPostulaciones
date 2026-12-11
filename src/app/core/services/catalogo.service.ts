@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PruebaCatalogoDto } from '../models/models';
+import { PruebaCatalogoDto, CatalogoAreasPuestosDto } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -17,5 +17,9 @@ export class CatalogoService {
 
   obtenerPrueba(codigo: string): Observable<PruebaCatalogoDto> {
     return this.http.get<PruebaCatalogoDto>(`${this.apiUrl}/pruebas/${codigo}`);
+  }
+
+  obtenerAreasYPuestos(): Observable<CatalogoAreasPuestosDto> {
+    return this.http.get<CatalogoAreasPuestosDto>(`${this.apiUrl}/areas-puestos`);
   }
 }

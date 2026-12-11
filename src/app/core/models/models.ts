@@ -268,6 +268,16 @@ export interface PruebaCatalogoDto {
   contenido?: any;
 }
 
+export interface AreaConPuestosDto {
+  nombre: string;
+  puestos: string[];
+}
+
+export interface CatalogoAreasPuestosDto {
+  areas: AreaConPuestosDto[];
+  todosLosPuestos: string[];
+}
+
 export interface ItemAnalogiaWais {
   numero: number;
   concepto1: string;
