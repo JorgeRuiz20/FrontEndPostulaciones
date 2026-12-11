@@ -81,7 +81,7 @@ interface PruebaSeleccionada {
                         (blur)="cerrarComboAreaDiferido()"
                         (keydown.enter)="confirmarAreaConEnter($event)"
                         name="areaFiltroInput"
-                        placeholder="Filtrar área ({{ areasCatalogo().length }})..."
+                        placeholder="Buscar área..."
                         autocomplete="off"
                       />
                     </div>
@@ -94,9 +94,6 @@ interface PruebaSeleccionada {
                           (mousedown)="$event.preventDefault(); seleccionarArea(area.nombre)"
                         >
                           <span>{{ area.nombre }}</span>
-                          @if (area.puestos.length > 0) {
-                            <small class="combo-badge">{{ area.puestos.length }}</small>
-                          }
                         </button>
                       } @empty {
                         <div class="combo-empty">Sin coincidencias en catálogo.</div>
@@ -134,11 +131,11 @@ interface PruebaSeleccionada {
                     (click)="alternarAlcancePuestos()"
                   >
                     {{ mostrarTodosPuestos()
-                      ? 'Viendo todos (' + todosLosPuestos().length + ') · Filtrar por área'
-                      : 'Del área (' + puestosDelAreaActual().length + ') · Ver todos (' + todosLosPuestos().length + ')' }}
+                      ? 'Viendo todos · Filtrar por área'
+                      : 'Del área · Ver todos los puestos' }}
                   </button>
                 } @else if (todosLosPuestos().length > 0) {
-                  <span class="scope-hint">Catálogo completo ({{ todosLosPuestos().length }} puestos)</span>
+                  <span class="scope-hint">Catálogo completo</span>
                 }
               </div>
               <div class="combobox-wrapper">
@@ -172,7 +169,7 @@ interface PruebaSeleccionada {
                         (blur)="cerrarComboPuestoDiferido()"
                         (keydown.enter)="confirmarPuestoConEnter($event)"
                         name="puestoFiltroInput"
-                        placeholder="Filtrar puesto ({{ puestosBaseActual().length }})..."
+                        placeholder="Buscar puesto..."
                         autocomplete="off"
                       />
                       @if (areaTienePuestosMapeados()) {
