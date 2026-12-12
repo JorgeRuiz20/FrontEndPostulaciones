@@ -64,7 +64,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           </div>
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Número celular *</label>
-            <input type="tel" [(ngModel)]="celular" maxlength="20" placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="tel" [ngModel]="celular" (ngModelChange)="celular = ($event || '').replace(/\D/g, '').slice(0, 9)" inputmode="numeric" maxlength="9" placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Formación académica *</label>
@@ -375,6 +375,14 @@ export class DashboardPostulanteComponent implements OnInit {
     if (!user?.postulanteId || this.guardandoFicha()) return;
     if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim() || !this.celular.trim()) {
       this.errorFicha.set('Por favor completa todos los campos obligatorios.');
+      return;
+    }
+    if (!/^9\d{8}$/.test(this.celular.trim())) {
+      this.errorFicha.set('El número de celular debe tener 9 dígitos y empezar con 9.');
+      return;
+    }
+    if (this.especialidad.trim().length < 2 || /[<>]/.test(this.especialidad)) {
+      this.errorFicha.set('Ingresa una especialidad válida.');
       return;
     }
     this.guardandoFicha.set(true);

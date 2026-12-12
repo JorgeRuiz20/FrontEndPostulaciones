@@ -30,7 +30,7 @@ interface PruebaSeleccionada {
             
             <div class="form-group">
               <label>DNI del Postulante *</label>
-              <input type="text" [(ngModel)]="dni" name="dni" placeholder="Ej. 72839401" required maxlength="12" />
+              <input type="text" [ngModel]="dni" (ngModelChange)="dni = ($event || '').replace(/\D/g, '').slice(0, 8)" name="dni" placeholder="Ej. 72839401" inputmode="numeric" pattern="[0-9]{8}" required minlength="8" maxlength="8" />
             </div>
 
             <div class="form-group">
@@ -819,6 +819,18 @@ export class NuevoPostulanteModalComponent implements OnInit {
     if (this.loading()) return;
     if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || !this.fuenteReclutamiento) {
       this.errorMsg.set('Por favor complete todos los campos obligatorios (*).');
+      return;
+    }
+    if (!/^\d{8}$/.test(this.dni.trim())) {
+      this.errorMsg.set('El DNI debe tener exactamente 8 dígitos numéricos.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(this.email.trim())) {
+      this.errorMsg.set('Ingrese un correo electrónico válido.');
+      return;
+    }
+    if ([this.nombres, this.apellidos, this.puesto(), this.areaTrabajo()].some(v => /[<>]/.test(v))) {
+      this.errorMsg.set('Los campos de texto no pueden contener caracteres < o >.');
       return;
     }
 

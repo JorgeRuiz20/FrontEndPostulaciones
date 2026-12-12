@@ -44,8 +44,11 @@ import { AuthService } from '../../core/services/auth.service';
               id="usuario"
               type="text"
               name="usuario"
-              [(ngModel)]="usuario"
+              [ngModel]="usuario"
+              (ngModelChange)="usuario = modo() === 'postulante' ? ($event || '').replace(/\D/g, '').slice(0, 8) : $event"
               [placeholder]="modo() === 'postulante' ? 'Ejemplo: 12345678' : 'Usuario RR. HH.'"
+              [attr.maxlength]="modo() === 'postulante' ? 8 : 60"
+              [attr.inputmode]="modo() === 'postulante' ? 'numeric' : 'text'"
               required
               autocomplete="username"
             />
@@ -237,6 +240,10 @@ export class LoginComponent {
 
   iniciarSesion(): void {
     if (!this.usuario) return;
+    if (this.modo() === 'postulante' && !/^\d{8}$/.test(this.usuario.trim())) {
+      this.errorMessage.set('El DNI debe tener exactamente 8 dígitos numéricos.');
+      return;
+    }
     this.loading.set(true);
     this.errorMessage.set(null);
 
