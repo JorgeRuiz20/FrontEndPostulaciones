@@ -120,6 +120,24 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
         </button>
       </div>
 
+      <!-- Modal de Advertencia por Cambio de Pestaña (Intentos 1 y 2) -->
+      <div *ngIf="avisoPestana() && !sesionBloqueadaPestana()" class="modal-overlay">
+        <div class="modal-card">
+          <h3>⚠️ Advertencia de Seguridad ({{ cambiosPestana() }} de {{ maxCambiosPestana }})</h3>
+          <div class="modal-warning-box" role="alert">
+            {{ avisoPestana() }}
+          </div>
+          <p>
+            Durante la evaluación no está permitido cambiar de pestaña o salir de la ventana del navegador.
+          </p>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" (click)="avisoPestana.set(null)">
+              Entendido, continuar evaluación
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Modal de Confirmación para Finalizar -->
       <div *ngIf="mostrarConfirmacion()" class="modal-overlay">
         <div class="modal-card">
@@ -143,8 +161,26 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
 
     </div>
 
+    <!-- Estado de bloqueo por cambio de pestaña -->
+    <div *ngIf="sesionBloqueadaPestana()" class="modal-overlay">
+      <div class="modal-card">
+        <h3 style="color:#b91c1c;">🚫 Sesión cerrada y bloqueada por seguridad</h3>
+        <div class="modal-warning-box" role="alert" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
+          Se detectaron {{ maxCambiosPestana }} cambios de pestaña o ventana durante la evaluación.
+        </div>
+        <p>
+          Por políticas de seguridad de <strong>HIALPESA</strong>, tu avance fue guardado, la sesión se ha cerrado automáticamente y tu acceso quedó bloqueado. No podrás volver a ingresar salvo que Recursos Humanos restablezca tus credenciales.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" (click)="irALogin()">
+            Ir al inicio de sesión
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Estado de carga inicial -->
-    <div *ngIf="loading()" class="loading-wrapper">
+    <div *ngIf="loading() && !sesionBloqueadaPestana()" class="loading-wrapper">
       <div class="spinner"></div>
       <p>Cargando la evaluación...</p>
     </div>
@@ -363,12 +399,27 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   errorGuardado = signal<string | null>(null);
   conflictoGuardado = signal(false);
   mostrarConfirmacion = signal(false);
+  readonly maxCambiosPestana = 3;
+  cambiosPestana = signal(0);
+  avisoPestana = signal<string | null>(null);
+  sesionBloqueadaPestana = signal(false);
 
   respuestasActuales = '';
   private timerInterval: any = null;
   private autoSaveInterval: any = null;
   private postulanteId = '';
   private limiteTiempo = 0;
+  private ultimoCambioPestanaMs = 0;
+  private blurCheckTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly onVisibilityChangeBound = () => {
+    if (document.hidden) this.registrarSalidaDeVentana();
+  };
+  private readonly onWindowBlurBound = () => {
+    if (this.blurCheckTimer) clearTimeout(this.blurCheckTimer);
+    this.blurCheckTimer = setTimeout(() => {
+      if (!document.hasFocus()) this.registrarSalidaDeVentana();
+    }, 180);
+  };
 
   private claveBorrador(id: string): string {
     return `hialpesa_borrador_${this.postulanteId}_${id}`;
@@ -392,6 +443,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.detenerVigilanciaPestana();
     this.limpiarIntervalos();
   }
 
@@ -443,11 +495,68 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
         this.loading.set(false);
         this.iniciarTemporizador();
         this.iniciarAutoGuardado();
+        this.iniciarVigilanciaPestana(ev.id);
       },
       error: () => {
         this.loading.set(false);
       }
     });
+  }
+
+  private claveIntentosPestana(id: string): string {
+    return `hialpesa_tab_strikes_${this.postulanteId}_${id}`;
+  }
+
+  private iniciarVigilanciaPestana(evaluacionId: string): void {
+    const previos = Number(sessionStorage.getItem(this.claveIntentosPestana(evaluacionId)) || '0');
+    if (Number.isFinite(previos) && previos > 0) {
+      this.cambiosPestana.set(previos);
+    }
+    document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
+    window.addEventListener('blur', this.onWindowBlurBound);
+  }
+
+  private detenerVigilanciaPestana(): void {
+    document.removeEventListener('visibilitychange', this.onVisibilityChangeBound);
+    window.removeEventListener('blur', this.onWindowBlurBound);
+    if (this.blurCheckTimer) {
+      clearTimeout(this.blurCheckTimer);
+      this.blurCheckTimer = null;
+    }
+  }
+
+  private registrarSalidaDeVentana(): void {
+    const ev = this.evaluacion();
+    if (this.loading() || !ev || this.sesionBloqueadaPestana()) return;
+
+    const ahora = Date.now();
+    if (ahora - this.ultimoCambioPestanaMs < 1500) return;
+    this.ultimoCambioPestanaMs = ahora;
+
+    const nuevosIntentos = this.cambiosPestana() + 1;
+    this.cambiosPestana.set(nuevosIntentos);
+    sessionStorage.setItem(this.claveIntentosPestana(ev.id), String(nuevosIntentos));
+
+    if (nuevosIntentos >= this.maxCambiosPestana) {
+      this.detenerVigilanciaPestana();
+      this.limpiarIntervalos();
+      this.avisoPestana.set(null);
+      this.mostrarConfirmacion.set(false);
+      this.sesionBloqueadaPestana.set(true);
+      sessionStorage.removeItem(this.claveIntentosPestana(ev.id));
+      this.authService.cerrarSesionPorInfraccion(ev.id, this.respuestasActuales).subscribe();
+      return;
+    }
+
+    if (nuevosIntentos === 1) {
+      this.avisoPestana.set('Se detectó que saliste de la ventana de evaluación (intento 1 de 3). Si alcanzas 3 intentos, tu sesión se cerrará y bloqueará automáticamente.');
+    } else {
+      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu evaluación se cerrará y tu acceso quedará bloqueado.');
+    }
+  }
+
+  irALogin(): void {
+    this.router.navigate(['/login']);
   }
 
   private iniciarTemporizador(): void {
@@ -583,6 +692,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
     const ev = this.evaluacion();
     if (!ev) return;
 
+    this.detenerVigilanciaPestana();
     this.limpiarIntervalos();
     this.mostrarConfirmacion.set(false);
     this.loading.set(true);
@@ -596,6 +706,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.authService.limpiarAvance(ev.id);
         sessionStorage.removeItem(this.claveBorrador(ev.id));
+        sessionStorage.removeItem(this.claveIntentosPestana(ev.id));
         sessionStorage.removeItem(`hialpesa_activa_${this.postulanteId}`);
         this.router.navigate([res.procesoFinalizado ? '/proceso-completado' : '/postulante']);
       },

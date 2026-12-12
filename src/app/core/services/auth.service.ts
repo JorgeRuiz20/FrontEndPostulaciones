@@ -119,4 +119,28 @@ export class AuthService {
     localStorage.removeItem('hialpesa_session');
     this.router.navigate(['/login']);
   }
+
+  cerrarSesionPorInfraccion(evaluacionId?: string, respuestasJson?: string): Observable<unknown> {
+    const id = this.currentUserSignal()?.postulanteId;
+    const clave = evaluacionId && id ? `hialpesa_borrador_${id}_${evaluacionId}` : null;
+    return this.http.post(`${this.apiUrl}/cerrar-sesion`, {
+      evaluacionId: evaluacionId || null,
+      respuestasJson: respuestasJson || null
+    }).pipe(
+      tap({
+        next: () => {
+          if (clave) sessionStorage.removeItem(clave);
+          if (id) sessionStorage.removeItem(`hialpesa_activa_${id}`);
+          this.avanceActual = null;
+          this.currentUserSignal.set(null);
+          localStorage.removeItem('hialpesa_session');
+        },
+        error: () => {
+          this.avanceActual = null;
+          this.currentUserSignal.set(null);
+          localStorage.removeItem('hialpesa_session');
+        }
+      })
+    );
+  }
 }
