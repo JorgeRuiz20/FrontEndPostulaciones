@@ -75,6 +75,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
             <option value="No iniciado">No iniciado</option>
             <option value="En proceso">En proceso</option>
             <option value="Completado">Completado</option>
+            <option value="Bloqueado">Bloqueado</option>
           </select>
         </div>
 
@@ -163,7 +164,8 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   [ngClass]="{
                     'badge-completado': p.estadoGeneral === 'Completado',
                     'badge-en-curso': p.estadoGeneral === 'En proceso',
-                    'badge-pendiente': p.estadoGeneral === 'No iniciado'
+                    'badge-pendiente': p.estadoGeneral === 'No iniciado',
+                    'badge-bloqueado': p.estadoGeneral === 'Bloqueado'
                   }">
                   {{ p.estadoGeneral }}
                 </span>
@@ -322,6 +324,11 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     }
     .search-input-group input:focus {
       border-color: var(--color-primary);
+    }
+    .badge-bloqueado {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
     }
     .filter-select-group {
       display: flex;
@@ -706,9 +713,11 @@ export class DashboardRRHHComponent implements OnInit {
       const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
       const statusTexto = p.estadoGeneral === 'Completado'
         ? 'COMPLETÓ EVALUACIÓN'
-        : p.estadoGeneral === 'En proceso'
-          ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
-          : 'NO INICIADO';
+        : p.estadoGeneral === 'Bloqueado'
+          ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
+          : p.estadoGeneral === 'En proceso'
+            ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
+            : 'NO INICIADO';
       const comentarios = p.pruebasCompletadas > 0
         ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
         : 'Pendiente de rendir evaluaciones';
