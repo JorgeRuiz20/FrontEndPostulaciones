@@ -80,22 +80,6 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
         </div>
 
         <div class="filter-select-group">
-          <label>Fuente:</label>
-          <select [(ngModel)]="fuenteFiltro" (ngModelChange)="filtrar()">
-            <option value="Todas">Todas</option>
-            <option *ngFor="let f of fuentesDisponibles()" [value]="f">{{ f }}</option>
-          </select>
-        </div>
-
-        <div class="filter-select-group">
-          <label>Área:</label>
-          <select [(ngModel)]="areaFiltro" (ngModelChange)="filtrar()">
-            <option value="Todas">Todas</option>
-            <option *ngFor="let a of areasDisponibles()" [value]="a">{{ a }}</option>
-          </select>
-        </div>
-
-        <div class="filter-select-group">
           <label for="fecha-desde">Registro desde:</label>
           <input id="fecha-desde" type="date" [(ngModel)]="fechaDesde" (ngModelChange)="filtrar()" />
         </div>
@@ -570,14 +554,6 @@ export class DashboardRRHHComponent implements OnInit {
 
     if (this.estadoFiltro !== 'Todos') {
       lista = lista.filter(p => p.estadoGeneral.toLowerCase() === this.estadoFiltro.toLowerCase());
-    }
-
-    if (this.fuenteFiltro !== 'Todas') {
-      lista = lista.filter(p => (p.fuenteReclutamiento ?? '') === this.fuenteFiltro);
-    }
-
-    if (this.areaFiltro !== 'Todas') {
-      lista = lista.filter(p => (p.areaTrabajo ?? '') === this.areaFiltro);
     }
 
     if (this.fechaDesde) {
