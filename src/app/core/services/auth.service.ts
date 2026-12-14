@@ -122,8 +122,15 @@ export class AuthService {
           this.avanceActual = null;
           this.limpiarYRedirigir();
         },
-        error: () => {
+        error: (err) => {
           this.cerrandoSesion = false;
+          if (err?.status === 401 || err?.status === 403) {
+            if (clave) sessionStorage.removeItem(clave);
+            if (id) sessionStorage.removeItem(`hialpesa_activa_${id}`);
+            this.avanceActual = null;
+            this.limpiarYRedirigir();
+            return;
+          }
           window.alert('No se pudo cerrar la sesión. Comprueba la conexión e inténtalo nuevamente.');
         }
       });

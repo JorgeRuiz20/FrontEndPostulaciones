@@ -90,21 +90,77 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
         </div>
       </div>
 
-      <!-- Reglamento e Instrucciones Generales antes de empezar -->
-      <div *ngIf="!loading() && datos() && fichaCompleta() && !datos()?.procesoFinalizado" class="reglas-banner">
-        <div class="reglas-header">
-          <strong>📋 Reglas e Instrucciones Generales antes de comenzar</strong>
+      <!-- Pantalla dedicada de Reglas e Instrucciones Generales (después de Ficha, antes de mostrar pruebas) -->
+      <div *ngIf="!loading() && datos() && fichaCompleta() && !reglasAceptadas() && !datos()?.procesoFinalizado" class="reglas-screen fade-in">
+        <div class="reglas-screen-header">
+          <span class="reglas-eyebrow">INDICACIONES IMPORTANTES ANTES DE INICIAR</span>
+          <h2>Reglas Generales de Evaluación</h2>
+          <p>Hola <strong>{{ datos()?.nombreCompleto }}</strong>, lee atentamente cada punto antes de pasar a tus evaluaciones asignadas.</p>
         </div>
-        <ul class="reglas-list">
-          <li><strong>⏱️ Tiempo límite:</strong> Cada prueba cuenta con un temporizador regresivo. Al agotarse el tiempo, la prueba se enviará automáticamente.</li>
-          <li><strong>🚫 Prohibido cambiar de pestaña o ventana:</strong> El sistema detecta salidas de pantalla. Tienes un máximo de <strong>3 intentos</strong>; al 3er cambio tu sesión se cerrará y bloqueará automáticamente.</li>
-          <li><strong>💾 Guardado automático:</strong> Tus respuestas se guardan automáticamente. Completa las evaluaciones en orden secuencial sin cerrar el navegador.</li>
-          <li><strong>🔒 Acceso personal y de un solo uso:</strong> Al finalizar todas tus evaluaciones o cerrar sesión, tu acceso quedará bloqueado por seguridad.</li>
-        </ul>
+
+        <div class="reglas-cards-grid">
+          <div class="regla-card">
+            <span class="regla-icon">⏱️</span>
+            <div>
+              <strong>Tiempo Límite Estricto</strong>
+              <p>Cada prueba tiene un temporizador regresivo. Al agotarse el tiempo, tus respuestas se enviarán automáticamente.</p>
+            </div>
+          </div>
+          <div class="regla-card">
+            <span class="regla-icon">🚫</span>
+            <div>
+              <strong>No Cambiar de Pestaña o Ventana</strong>
+              <p>El sistema detecta salidas de pantalla. Al <strong>3er intento</strong> de cambiar de pestaña o ventana, la sesión se cerrará y bloqueará.</p>
+            </div>
+          </div>
+          <div class="regla-card">
+            <span class="regla-icon">🔄</span>
+            <div>
+              <strong>Orden Secuencial</strong>
+              <p>Las evaluaciones se habilitan una por una. Debes finalizar la prueba actual para desbloquear la siguiente.</p>
+            </div>
+          </div>
+          <div class="regla-card">
+            <span class="regla-icon">💾</span>
+            <div>
+              <strong>Guardado Automático</strong>
+              <p>Tu avance se guarda automáticamente. Evita cerrar, actualizar o retroceder en el navegador durante una evaluación.</p>
+            </div>
+          </div>
+          <div class="regla-card">
+            <span class="regla-icon">🤫</span>
+            <div>
+              <strong>Ambiente Sin Interrupciones</strong>
+              <p>Ubícate en un espacio tranquilo, con buena conexión a internet y responde de forma personal sin ayuda externa.</p>
+            </div>
+          </div>
+          <div class="regla-card">
+            <span class="regla-icon">🔒</span>
+            <div>
+              <strong>Acceso Único y Confidencial</strong>
+              <p>Tu acceso tiene vigencia de 24 horas y es de un solo uso; al completar todas las pruebas o cerrar sesión quedará bloqueado.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="reglas-footer">
+          <label class="reglas-chk">
+            <input type="checkbox" [(ngModel)]="aceptaReglasCheck" />
+            <span>He leído y acepto las reglas e indicaciones de evaluación.</span>
+          </label>
+          <button
+            type="button"
+            class="btn-primary btn-comenzar-reglas"
+            [disabled]="!aceptaReglasCheck"
+            (click)="aceptarReglasYContinuar()"
+          >
+            COMENZAR EVALUACIONES →
+          </button>
+        </div>
       </div>
 
       <!-- Listado de Pruebas (Figura 2) -->
-      <div *ngIf="!loading() && datos() && (fichaCompleta() || datos()?.procesoFinalizado)" class="evaluaciones-list">
+      <div *ngIf="!loading() && datos() && ((fichaCompleta() && reglasAceptadas()) || datos()?.procesoFinalizado)" class="evaluaciones-list">
         <div 
           *ngFor="let ev of datos()?.evaluaciones; let i = index" 
           class="evaluacion-card"
@@ -192,28 +248,98 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
     .intro-card { background: white; border-radius: 12px; padding: 2rem; max-width: 650px; max-height: 90vh; overflow: auto; }
     .intro-card p { margin: 1rem 0; line-height: 1.5; }
     .intro-actions { display: flex; justify-content: flex-end; gap: 1rem; }
-    .reglas-banner {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-left: 4px solid var(--color-primary);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.25rem;
+    .reglas-screen {
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.25rem;
+      box-shadow: var(--shadow-md);
     }
-    .reglas-header {
-      font-size: 0.98rem;
+    .reglas-screen-header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .reglas-eyebrow {
+      display: inline-block;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      padding: 0.25rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.65rem;
+    }
+    .reglas-screen-header h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
       color: var(--color-text-main);
-      margin-bottom: 0.5rem;
+      margin: 0 0 0.4rem;
     }
-    .reglas-list {
+    .reglas-screen-header p {
+      color: var(--color-text-muted);
+      font-size: 0.98rem;
       margin: 0;
-      padding-left: 1.2rem;
+    }
+    .reglas-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .regla-card {
       display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.88rem;
+      gap: 0.85rem;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+    }
+    .regla-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .regla-card strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--color-text-main);
+      margin-bottom: 0.25rem;
+    }
+    .regla-card p {
+      margin: 0;
+      font-size: 0.85rem;
       color: var(--color-text-muted);
       line-height: 1.45;
+    }
+    .reglas-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-border);
+    }
+    .reglas-chk {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .reglas-chk input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primary);
+    }
+    .btn-comenzar-reglas {
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 700;
     }
     .dashboard-wrapper {
       max-width: 900px;
@@ -428,6 +554,8 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   datos = signal<EstadoGeneralPostulanteDto | null>(null);
   loading = signal(true);
   fichaCompleta = signal(true);
+  reglasAceptadas = signal(false);
+  aceptaReglasCheck = false;
   guardandoFicha = signal(false);
   errorFicha = signal<string | null>(null);
   fechaNacimiento = '';
@@ -442,6 +570,9 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
       return;
     }
     this.postulanteId = user.postulanteId;
+    if (sessionStorage.getItem(`hialpesa_reglas_${this.postulanteId}`) === '1') {
+      this.reglasAceptadas.set(true);
+    }
     const previos = Number(sessionStorage.getItem(`hialpesa_tab_strikes_${this.postulanteId}`) || '0');
     if (Number.isFinite(previos) && previos > 0) this.cambiosPestana.set(previos);
     document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
@@ -537,11 +668,20 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     });
   }
 
+  aceptarReglasYContinuar(): void {
+    if (!this.aceptaReglasCheck) return;
+    sessionStorage.setItem(`hialpesa_reglas_${this.postulanteId}`, '1');
+    this.reglasAceptadas.set(true);
+  }
+
   cargarEvaluaciones(postulanteId: string): void {
     this.loading.set(true);
     this.evaluacionesService.obtenerMisEvaluaciones(postulanteId).subscribe({
       next: (data) => {
         this.datos.set(data);
+        if (data.procesoFinalizado || data.totalCompletadas > 0 || data.evaluaciones.some(e => e.estado !== 'Pendiente')) {
+          this.reglasAceptadas.set(true);
+        }
         this.loading.set(false);
         // Si ya completó todo y aún no ha visto la pantalla final
         if (data.procesoFinalizado) {
