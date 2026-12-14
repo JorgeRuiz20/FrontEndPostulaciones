@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, NgZone, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -138,6 +138,33 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           <div class="intro-actions">
             <button type="button" class="btn-secondary" (click)="introduccion.set(null)">Volver</button>
             <button type="button" class="btn-primary" [disabled]="!instruccionesIntro() || errorIntro()" (click)="comenzarPrueba(intro)">Comenzar prueba</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advertencia por cambio de pestaña -->
+      <div *ngIf="avisoPestana() && !sesionBloqueadaPestana()" class="intro-backdrop">
+        <div class="intro-card">
+          <h3>⚠️ Advertencia de Seguridad ({{ cambiosPestana() }} de {{ maxCambiosPestana }})</h3>
+          <p style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:0.85rem;border-radius:6px;">
+            {{ avisoPestana() }}
+          </p>
+          <div class="intro-actions">
+            <button type="button" class="btn-primary" (click)="avisoPestana.set(null)">Entendido, continuar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bloqueo por cambio de pestaña -->
+      <div *ngIf="sesionBloqueadaPestana()" class="intro-backdrop">
+        <div class="intro-card">
+          <h3 style="color:#b91c1c;">🚫 Sesión cerrada y bloqueada por seguridad</h3>
+          <p style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:0.85rem;border-radius:6px;">
+            Se detectaron {{ maxCambiosPestana }} cambios de pestaña o ventana durante tu sesión de evaluación. Por seguridad, tu sesión se ha cerrado y tu acceso quedó bloqueado.
+          </p>
+          <p>Comunícate con Recursos Humanos si necesitas restablecer tus credenciales.</p>
+          <div class="intro-actions">
+            <button type="button" class="btn-primary" (click)="irALogin()">Ir al inicio de sesión</button>
           </div>
         </div>
       </div>
@@ -331,11 +358,29 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
     }
   `]
 })
-export class DashboardPostulanteComponent implements OnInit {
+export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   private evaluacionesService = inject(EvaluacionesService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private catalogo = inject(CatalogoService);
+  private ngZone = inject(NgZone);
+
+  readonly maxCambiosPestana = 3;
+  cambiosPestana = signal(0);
+  avisoPestana = signal<string | null>(null);
+  sesionBloqueadaPestana = signal(false);
+  private postulanteId = '';
+  private ultimoCambioPestanaMs = 0;
+  private blurCheckTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly onVisibilityChangeBound = () => {
+    if (document.hidden) this.ngZone.run(() => this.registrarSalidaDeVentana());
+  };
+  private readonly onWindowBlurBound = () => {
+    if (this.blurCheckTimer) clearTimeout(this.blurCheckTimer);
+    this.blurCheckTimer = setTimeout(() => {
+      if (!document.hasFocus()) this.ngZone.run(() => this.registrarSalidaDeVentana());
+    }, 150);
+  };
 
   introduccion = signal<EvaluacionResumenDto | null>(null);
   instruccionesIntro = signal('');
@@ -357,6 +402,11 @@ export class DashboardPostulanteComponent implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
+    this.postulanteId = user.postulanteId;
+    const previos = Number(sessionStorage.getItem(`hialpesa_tab_strikes_${this.postulanteId}`) || '0');
+    if (Number.isFinite(previos) && previos > 0) this.cambiosPestana.set(previos);
+    document.addEventListener('visibilitychange', this.onVisibilityChangeBound);
+    window.addEventListener('blur', this.onWindowBlurBound);
     this.evaluacionesService.obtenerMiFicha(user.postulanteId).subscribe({
       next: (f) => {
         this.fichaCompleta.set(f.fichaCompleta);
@@ -368,6 +418,50 @@ export class DashboardPostulanteComponent implements OnInit {
       error: () => this.fichaCompleta.set(true)
     });
     this.cargarEvaluaciones(user.postulanteId);
+  }
+
+  ngOnDestroy(): void {
+    this.detenerVigilanciaPestana();
+  }
+
+  private detenerVigilanciaPestana(): void {
+    document.removeEventListener('visibilitychange', this.onVisibilityChangeBound);
+    window.removeEventListener('blur', this.onWindowBlurBound);
+    if (this.blurCheckTimer) {
+      clearTimeout(this.blurCheckTimer);
+      this.blurCheckTimer = null;
+    }
+  }
+
+  private registrarSalidaDeVentana(): void {
+    if (this.loading() || !this.fichaCompleta() || this.datos()?.procesoFinalizado || this.sesionBloqueadaPestana()) return;
+    const ahora = Date.now();
+    if (ahora - this.ultimoCambioPestanaMs < 450) return;
+    this.ultimoCambioPestanaMs = ahora;
+
+    const nuevosIntentos = this.cambiosPestana() + 1;
+    this.cambiosPestana.set(nuevosIntentos);
+    sessionStorage.setItem(`hialpesa_tab_strikes_${this.postulanteId}`, String(nuevosIntentos));
+
+    if (nuevosIntentos >= this.maxCambiosPestana) {
+      this.detenerVigilanciaPestana();
+      this.avisoPestana.set(null);
+      this.introduccion.set(null);
+      this.sesionBloqueadaPestana.set(true);
+      sessionStorage.removeItem(`hialpesa_tab_strikes_${this.postulanteId}`);
+      this.authService.cerrarSesionPorInfraccion().subscribe();
+      return;
+    }
+
+    if (nuevosIntentos === 1) {
+      this.avisoPestana.set('Se detectó que saliste de la ventana del portal (intento 1 de 3). Si alcanzas 3 intentos, tu sesión se cerrará y bloqueará automáticamente.');
+    } else {
+      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu sesión se cerrará y tu acceso quedará bloqueado.');
+    }
+  }
+
+  irALogin(): void {
+    this.router.navigate(['/login']);
   }
 
   guardarFicha(): void {

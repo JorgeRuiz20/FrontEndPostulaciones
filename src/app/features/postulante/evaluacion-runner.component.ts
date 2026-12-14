@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, NgZone, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EvaluacionesService } from '../../core/services/evaluaciones.service';
@@ -389,6 +389,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   private evaluacionesService = inject(EvaluacionesService);
   private catalogoService = inject(CatalogoService);
   private authService = inject(AuthService);
+  private ngZone = inject(NgZone);
 
   evaluacion = signal<EvaluacionResumenDto | null>(null);
   pruebaCatalogo = signal<PruebaCatalogoDto | null>(null);
@@ -412,13 +413,13 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
   private ultimoCambioPestanaMs = 0;
   private blurCheckTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onVisibilityChangeBound = () => {
-    if (document.hidden) this.registrarSalidaDeVentana();
+    if (document.hidden) this.ngZone.run(() => this.registrarSalidaDeVentana());
   };
   private readonly onWindowBlurBound = () => {
     if (this.blurCheckTimer) clearTimeout(this.blurCheckTimer);
     this.blurCheckTimer = setTimeout(() => {
-      if (!document.hasFocus()) this.registrarSalidaDeVentana();
-    }, 180);
+      if (!document.hasFocus()) this.ngZone.run(() => this.registrarSalidaDeVentana());
+    }, 150);
   };
 
   private claveBorrador(id: string): string {
@@ -530,7 +531,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
     if (this.loading() || !ev || this.sesionBloqueadaPestana()) return;
 
     const ahora = Date.now();
-    if (ahora - this.ultimoCambioPestanaMs < 1500) return;
+    if (ahora - this.ultimoCambioPestanaMs < 450) return;
     this.ultimoCambioPestanaMs = ahora;
 
     const nuevosIntentos = this.cambiosPestana() + 1;
