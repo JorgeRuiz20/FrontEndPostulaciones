@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../core/services/admin.service';
 import { RRHHService } from '../../core/services/rrhh.service';
+import { AuthService } from '../../core/services/auth.service';
 import {
   UsuarioInternoDto,
   PostulanteResumenDto,
@@ -329,8 +330,8 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   <td>{{ u.nombres }}</td>
                   <td>{{ u.email || 'Sin correo' }}</td>
                   <td>
-                    <span class="badge-rol" [class.rol-admin]="u.rol === 'Administrador'">
-                      {{ u.rol === 'Administrador' ? 'Administrador' : 'Recursos Humanos' }}
+                    <span class="badge-rol" [class.rol-admin]="u.rol === 'Administrador' || u.rol === 'SuperAdmin'">
+                      {{ u.rol === 'SuperAdmin' ? 'Super Admin' : (u.rol === 'Administrador' ? 'Administrador' : 'Recursos Humanos') }}
                     </span>
                   </td>
                   <td>
@@ -340,13 +341,31 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   </td>
                   <td class="text-right">
                     <div class="actions-group">
-                      <button type="button" class="btn-action" (click)="abrirEditarUsuario(u)" title="Editar usuario">
+                      <button
+                        type="button"
+                        class="btn-action"
+                        [disabled]="!puedeGestionarUsuario(u)"
+                        (click)="abrirEditarUsuario(u)"
+                        [title]="puedeGestionarUsuario(u) ? 'Editar usuario' : 'Solo el Super Administrador puede editar administradores'"
+                      >
                         ✏️ Editar
                       </button>
-                      <button type="button" class="btn-action" (click)="restablecerUsuario(u)" title="Generar nueva contraseña y enviar por correo">
+                      <button
+                        type="button"
+                        class="btn-action"
+                        [disabled]="!puedeGestionarUsuario(u)"
+                        (click)="restablecerUsuario(u)"
+                        [title]="puedeGestionarUsuario(u) ? 'Generar nueva contraseña y enviar por correo' : 'Solo el Super Administrador puede restablecer administradores'"
+                      >
                         🔑 Restablecer / Enviar
                       </button>
-                      <button type="button" class="btn-action btn-danger" (click)="eliminarUsuario(u)" title="Eliminar usuario">
+                      <button
+                        type="button"
+                        class="btn-action btn-danger"
+                        [disabled]="!puedeGestionarUsuario(u)"
+                        (click)="eliminarUsuario(u)"
+                        [title]="puedeGestionarUsuario(u) ? 'Eliminar usuario' : 'Solo el Super Administrador puede eliminar administradores'"
+                      >
                         🗑️ Eliminar
                       </button>
                     </div>
@@ -488,7 +507,9 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   <label>Rol *</label>
                   <select [(ngModel)]="formUsuario.rol" name="uRol" required>
                     <option value="RecursosHumanos">Recursos Humanos</option>
-                    <option value="Administrador">Administrador</option>
+                    @if (esSuperAdmin()) {
+                      <option value="Administrador">Administrador</option>
+                    }
                   </select>
                 </div>
                 @if (editandoUsuarioId()) {
@@ -636,9 +657,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .badge-bloqueado { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .actions-group { display: flex; justify-content: flex-end; gap: 0.4rem; flex-wrap: nowrap; white-space: nowrap; }
     .btn-action { padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--color-border); background: #fff; border-radius: 6px; cursor: pointer; }
-    .btn-action:hover { background: #f8fafc; }
+    .btn-action:hover:not(:disabled) { background: #f8fafc; }
     .btn-action.btn-danger { color: #b91c1c; border-color: #fecaca; }
-    .btn-action.btn-danger:hover { background: #fef2f2; }
+    .btn-action.btn-danger:hover:not(:disabled) { background: #fef2f2; }
+    .btn-action:disabled { opacity: 0.42; cursor: not-allowed; background: #f1f5f9; color: #94a3b8; border-color: #e2e8f0; }
     .empty-cell { text-align: center !important; padding: 2rem !important; color: var(--color-text-muted); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 120; padding: 1rem; }
     .modal-window { background: #fff; border-radius: var(--radius-md); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 1.5rem; box-shadow: 0 20px 45px rgba(15,23,42,0.2); }
@@ -693,6 +715,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
 export class AdminPanelComponent implements OnInit {
   private adminService = inject(AdminService);
   private rrhhService = inject(RRHHService);
+  private authService = inject(AuthService);
+
+  esSuperAdmin = this.authService.isSuperAdmin;
+  private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes'>('dashboard');
   usuarios = signal<UsuarioInternoDto[]>([]);
@@ -900,8 +926,17 @@ export class AdminPanelComponent implements OnInit {
   }
 
   private mostrarMensaje(msg: string, esError = false): void {
+    if (this.feedbackTimer) clearTimeout(this.feedbackTimer);
     this.mensajeFeedback.set(msg);
     this.esErrorFeedback.set(esError);
+    this.feedbackTimer = setTimeout(() => {
+      this.mensajeFeedback.set(null);
+    }, 5000);
+  }
+
+  puedeGestionarUsuario(u: UsuarioInternoDto): boolean {
+    if (this.esSuperAdmin()) return true;
+    return u.rol === 'RecursosHumanos';
   }
 
   abrirModalNuevoUsuario(): void {

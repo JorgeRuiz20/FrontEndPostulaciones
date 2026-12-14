@@ -212,7 +212,7 @@ export class LoginComponent {
           this.errorMessage.set(res.mensaje);
           return;
         }
-        if (res.rol === 'Administrador') {
+        if (res.rol === 'Administrador' || res.rol === 'SuperAdmin') {
           this.router.navigate(['/admin']);
         } else if (res.rol === 'RecursosHumanos') {
           this.router.navigate(['/rrhh']);

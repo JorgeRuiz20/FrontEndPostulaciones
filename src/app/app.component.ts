@@ -19,14 +19,20 @@ import { AuthService } from './core/services/auth.service';
         <div class="header-user-info">
           <span class="header-user-name">{{ authService.currentUser()?.nombreCompleto }}</span>
           <span class="header-user-role">
-            {{ authService.isAdmin() ? 'Administrador' : (authService.isRRHH() ? 'Recursos Humanos' : (authService.currentUser()?.puesto || 'Postulante')) }}
+            {{ authService.isSuperAdmin()
+              ? 'Super Administrador'
+              : authService.isAdmin()
+                ? 'Administrador'
+                : authService.isRRHH()
+                  ? 'Recursos Humanos'
+                  : (authService.currentUser()?.puesto || 'Postulante') }}
           </span>
         </div>
 
         <a *ngIf="authService.isAdmin()" routerLink="/admin" class="btn-header-logout" style="text-decoration: none;">
           Panel Admin
         </a>
-        <a *ngIf="authService.isRRHH() || authService.isAdmin()" routerLink="/rrhh" class="btn-header-logout" style="text-decoration: none;">
+        <a *ngIf="authService.isRRHH()" routerLink="/rrhh" class="btn-header-logout" style="text-decoration: none;">
           Panel RR. HH.
         </a>
 

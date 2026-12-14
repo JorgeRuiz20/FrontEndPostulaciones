@@ -31,7 +31,11 @@ export class AuthService {
   readonly isAuthenticated = computed(() => !!this.currentUserSignal()?.token);
   readonly isPostulante = computed(() => this.currentUserSignal()?.rol === 'Postulante');
   readonly isRRHH = computed(() => this.currentUserSignal()?.rol === 'RecursosHumanos');
-  readonly isAdmin = computed(() => this.currentUserSignal()?.rol === 'Administrador');
+  readonly isSuperAdmin = computed(() => this.currentUserSignal()?.rol === 'SuperAdmin');
+  readonly isAdmin = computed(() => {
+    const r = this.currentUserSignal()?.rol;
+    return r === 'Administrador' || r === 'SuperAdmin';
+  });
 
   private obtenerSesionGuardada(): AuthResponse | null {
     const raw = localStorage.getItem('hialpesa_session');

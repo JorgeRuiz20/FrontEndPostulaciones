@@ -15,7 +15,7 @@ export const routes: Routes = [
   { path: 'postulante', component: DashboardPostulanteComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
   { path: 'evaluacion/:id', component: EvaluacionRunnerComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
   { path: 'proceso-completado', component: ProcesoCompletadoComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
-  { path: 'rrhh', component: DashboardRRHHComponent, canActivate: [sessionGuard], data: { roles: ['RecursosHumanos', 'Administrador'] } },
-  { path: 'admin', component: AdminPanelComponent, canActivate: [sessionGuard], data: { roles: ['Administrador'] } },
+  { path: 'rrhh', component: DashboardRRHHComponent, canActivate: [sessionGuard], data: { roles: ['RecursosHumanos', 'Administrador', 'SuperAdmin'] } },
+  { path: 'admin', component: AdminPanelComponent, canActivate: [sessionGuard], data: { roles: ['Administrador', 'SuperAdmin'] } },
   { path: '**', redirectTo: 'login' }
 ];

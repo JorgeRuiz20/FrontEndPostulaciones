@@ -6,7 +6,7 @@ export interface AuthResponse {
   exitoso: boolean;
   mensaje: string;
   token: string;
-  rol: 'Postulante' | 'RecursosHumanos' | 'Administrador' | '';
+  rol: 'Postulante' | 'RecursosHumanos' | 'Administrador' | 'SuperAdmin' | '';
   postulanteId?: string;
   dni: string;
   nombreCompleto: string;
@@ -262,7 +262,7 @@ export interface UsuarioInternoDto {
   username: string;
   nombres: string;
   email?: string | null;
-  rol: 'RecursosHumanos' | 'Administrador' | string;
+  rol: 'RecursosHumanos' | 'Administrador' | 'SuperAdmin' | string;
   activo: boolean;
 }
 
@@ -385,7 +385,7 @@ export interface UsuarioInternoDto {
   username: string;
   nombres: string;
   email?: string | null;
-  rol: 'RecursosHumanos' | 'Administrador' | string;
+  rol: 'RecursosHumanos' | 'Administrador' | 'SuperAdmin' | string;
   activo: boolean;
 }
 
