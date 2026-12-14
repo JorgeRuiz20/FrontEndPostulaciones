@@ -6,17 +6,19 @@ import { RRHHService } from '../../core/services/rrhh.service';
 import {
   UsuarioInternoDto,
   PostulanteResumenDto,
+  DetallePostulanteDto,
   ReporteFilaExcelDto,
   CrearUsuarioInternoRequest,
   ActualizarUsuarioInternoRequest,
   ActualizarPostulanteAdminRequest
 } from '../../core/models/models';
 import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.component';
+import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-modal.component';
 
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent],
+  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent],
   template: `
     <div class="admin-wrapper fade-in">
       <div class="top-header">
@@ -382,6 +384,9 @@ import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.co
               <option value="Bloqueado">Bloqueado</option>
             </select>
           </div>
+          <button type="button" class="btn-secondary" (click)="exportarExcelAdmin()" title="Descargar Reporte General en Excel">
+            📊 Exportar Reporte Excel
+          </button>
         </div>
 
         <div class="table-container">
@@ -427,6 +432,9 @@ import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.co
                   </td>
                   <td class="text-right">
                     <div class="actions-group">
+                      <button type="button" class="btn-action" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
+                        📋 Expediente
+                      </button>
                       <button type="button" class="btn-action" (click)="abrirEditarPostulante(p)">
                         ✏️ Editar
                       </button>
@@ -577,10 +585,19 @@ import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.co
           (onCreado)="onPostulanteCreado($event)"
         ></app-nuevo-postulante-modal>
       }
+
+      <!-- MODAL: EXPEDIENTE / REPORTES INDIVIDUALES -->
+      @if (postulanteExpedienteDetalle()) {
+        <app-detalle-postulante-modal
+          [postulante]="postulanteExpedienteDetalle()!"
+          (onCerrar)="postulanteExpedienteDetalle.set(null)"
+          (onAsignadas)="recargarExpediente()"
+        ></app-detalle-postulante-modal>
+      }
     </div>
   `,
   styles: [`
-    .admin-wrapper { max-width: 1200px; margin: 0 auto; width: 100%; }
+    .admin-wrapper { max-width: 1320px; margin: 0 auto; width: 100%; }
     .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .top-header h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.25rem; }
     .subtitle { color: var(--color-text-muted); font-size: 0.95rem; }
@@ -611,12 +628,13 @@ import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.co
     .text-right { text-align: right !important; }
     .cand-name { font-weight: 700; }
     .cand-sub { font-size: 0.8rem; color: var(--color-text-muted); }
-    .badge-rol { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .badge-rol { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
     .badge-rol.rol-admin { background: #eff6ff; color: #1e3a8a; border-color: #bfdbfe; }
-    .badge-estado { padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #dcfce7; color: #166534; }
+    .badge-estado { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: #dcfce7; color: #166534; }
     .badge-estado.inactivo { background: #f1f5f9; color: #475569; }
+    .badge-status { display: inline-flex; align-items: center; white-space: nowrap; }
     .badge-bloqueado { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .actions-group { display: flex; justify-content: flex-end; gap: 0.4rem; flex-wrap: wrap; }
+    .actions-group { display: flex; justify-content: flex-end; gap: 0.4rem; flex-wrap: nowrap; white-space: nowrap; }
     .btn-action { padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 600; border: 1px solid var(--color-border); background: #fff; border-radius: 6px; cursor: pointer; }
     .btn-action:hover { background: #f8fafc; }
     .btn-action.btn-danger { color: #b91c1c; border-color: #fecaca; }
@@ -692,6 +710,7 @@ export class AdminPanelComponent implements OnInit {
   modalUsuarioAbierto = signal(false);
   editandoUsuarioId = signal<string | null>(null);
   editandoPostulanteId = signal<string | null>(null);
+  postulanteExpedienteDetalle = signal<DetallePostulanteDto | null>(null);
   mostrarModalNuevoPostulante = signal(false);
   guardandoModal = signal(false);
   errorModal = signal<string | null>(null);
@@ -1077,5 +1096,119 @@ export class AdminPanelComponent implements OnInit {
     this.mostrarModalNuevoPostulante.set(false);
     this.cargarTodo();
     this.mostrarMensaje(mensaje);
+  }
+
+  abrirExpediente(p: PostulanteResumenDto): void {
+    this.rrhhService.obtenerDetalle(p.id).subscribe({
+      next: (det) => this.postulanteExpedienteDetalle.set(det),
+      error: (err) => this.mostrarMensaje(err?.error?.mensaje || 'No se pudo cargar el expediente del postulante.', true)
+    });
+  }
+
+  recargarExpediente(): void {
+    this.cargarTodo();
+    const actual = this.postulanteExpedienteDetalle();
+    if (!actual) return;
+    this.rrhhService.obtenerDetalle(actual.id).subscribe({
+      next: (det) => this.postulanteExpedienteDetalle.set(det)
+    });
+  }
+
+  async exportarExcelAdmin(): Promise<void> {
+    const postulantes = this.postulantesFiltrados();
+    if (postulantes.length === 0) {
+      this.mostrarMensaje('No hay postulantes en el filtro actual para exportar.', true);
+      return;
+    }
+
+    const filas = this.reporteFilas();
+    const calcEdad = (fecha?: string | null) => {
+      if (!fecha) return '';
+      const nac = new Date(fecha);
+      if (isNaN(nac.getTime())) return '';
+      const hoy = new Date();
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad;
+    };
+    const buscarRes = (dni: string, tipo: string) => {
+      const f = filas.find(x => x.dni === dni && x.tipoPrueba === tipo && x.estadoPrueba === 'Completado');
+      return f ? f.resultado : 'Pendiente';
+    };
+
+    const ExcelJS = await import('exceljs');
+    const libro = new ExcelJS.Workbook();
+    const resumen = libro.addWorksheet('Reporte General');
+    resumen.columns = [
+      { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 20 },
+      { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 24 },
+      { header: 'POSTULANTE', key: 'nombre', width: 34 },
+      { header: 'DNI', key: 'dni', width: 14 },
+      { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
+      { header: 'EDAD', key: 'edad', width: 10 },
+      { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
+      { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
+      { header: 'ÁREA', key: 'area', width: 24 },
+      { header: 'STATUS', key: 'status', width: 24 },
+      { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+      { header: 'ENCARGADO', key: 'encargado', width: 30 }
+    ];
+
+    for (const p of postulantes) {
+      const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
+      const fechaPostStr = fechaBase ? new Date(fechaBase).toLocaleDateString('es-PE') : '';
+      const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
+      const statusTexto = p.estadoGeneral === 'Completado'
+        ? 'COMPLETÓ EVALUACIÓN'
+        : p.estadoGeneral === 'Bloqueado'
+          ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
+          : p.estadoGeneral === 'En proceso'
+            ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
+            : 'NO INICIADO';
+      const comentarios = p.pruebasCompletadas > 0
+        ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
+        : 'Pendiente de rendir evaluaciones';
+      resumen.addRow({
+        fechaPost: fechaPostStr,
+        fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
+        nombre: p.nombreCompleto.toUpperCase(),
+        dni: p.dni,
+        fechaNac: fechaNacStr,
+        edad: calcEdad(p.fechaNacimiento),
+        celular: p.celular ?? '',
+        puesto: (p.puesto ?? '').toUpperCase(),
+        area: (p.areaTrabajo ?? '-').toUpperCase(),
+        status: statusTexto,
+        comentarios,
+        encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
+      });
+    }
+
+    resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
+    resumen.getRow(1).height = 32;
+    resumen.getRow(1).eachCell(cell => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    });
+    resumen.eachRow((row, number) => {
+      if (number > 1) {
+        row.eachCell((cell, colNumber) => {
+          cell.alignment = { vertical: 'middle', horizontal: colNumber === 11 ? 'left' : 'center', wrapText: true };
+          if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        });
+      }
+    });
+    const contenido = await libro.xlsx.writeBuffer();
+    const blob = new Blob([contenido], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `Reporte_Evaluaciones_HIALPESA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 }

@@ -90,6 +90,19 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
         </div>
       </div>
 
+      <!-- Reglamento e Instrucciones Generales antes de empezar -->
+      <div *ngIf="!loading() && datos() && fichaCompleta() && !datos()?.procesoFinalizado" class="reglas-banner">
+        <div class="reglas-header">
+          <strong>📋 Reglas e Instrucciones Generales antes de comenzar</strong>
+        </div>
+        <ul class="reglas-list">
+          <li><strong>⏱️ Tiempo límite:</strong> Cada prueba cuenta con un temporizador regresivo. Al agotarse el tiempo, la prueba se enviará automáticamente.</li>
+          <li><strong>🚫 Prohibido cambiar de pestaña o ventana:</strong> El sistema detecta salidas de pantalla. Tienes un máximo de <strong>3 intentos</strong>; al 3er cambio tu sesión se cerrará y bloqueará automáticamente.</li>
+          <li><strong>💾 Guardado automático:</strong> Tus respuestas se guardan automáticamente. Completa las evaluaciones en orden secuencial sin cerrar el navegador.</li>
+          <li><strong>🔒 Acceso personal y de un solo uso:</strong> Al finalizar todas tus evaluaciones o cerrar sesión, tu acceso quedará bloqueado por seguridad.</li>
+        </ul>
+      </div>
+
       <!-- Listado de Pruebas (Figura 2) -->
       <div *ngIf="!loading() && datos() && (fichaCompleta() || datos()?.procesoFinalizado)" class="evaluaciones-list">
         <div 
@@ -135,6 +148,9 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           <p>{{ intro.descripcionPrueba }}</p>
           <p><strong>Instrucciones:</strong> {{ instruccionesIntro() || 'Cargando instrucciones...' }}</p>
           <p><strong>Tiempo asignado:</strong> {{ intro.minutosDuracion }} minutos. El tiempo empezará al pulsar «Comenzar prueba».</p>
+          <p style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:0.75rem 0.9rem;border-radius:6px;font-size:0.88rem;">
+            ⚠️ <strong>Importante:</strong> Durante la prueba no está permitido cambiar de pestaña o salir de la ventana (al 3er intento se cerrará y bloqueará tu acceso).
+          </p>
           <div class="intro-actions">
             <button type="button" class="btn-secondary" (click)="introduccion.set(null)">Volver</button>
             <button type="button" class="btn-primary" [disabled]="!instruccionesIntro() || errorIntro()" (click)="comenzarPrueba(intro)">Comenzar prueba</button>
@@ -176,6 +192,29 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
     .intro-card { background: white; border-radius: 12px; padding: 2rem; max-width: 650px; max-height: 90vh; overflow: auto; }
     .intro-card p { margin: 1rem 0; line-height: 1.5; }
     .intro-actions { display: flex; justify-content: flex-end; gap: 1rem; }
+    .reglas-banner {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .reglas-header {
+      font-size: 0.98rem;
+      color: var(--color-text-main);
+      margin-bottom: 0.5rem;
+    }
+    .reglas-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--color-text-muted);
+      line-height: 1.45;
+    }
     .dashboard-wrapper {
       max-width: 900px;
       margin: 1.5rem auto;
