@@ -6,14 +6,16 @@ import { DashboardPostulanteComponent } from './features/postulante/dashboard-po
 import { EvaluacionRunnerComponent } from './features/postulante/evaluacion-runner.component';
 import { ProcesoCompletadoComponent } from './features/postulante/proceso-completado.component';
 import { DashboardRRHHComponent } from './features/rrhh/dashboard-rrhh.component';
+import { AdminPanelComponent } from './features/admin/admin-panel.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
   { path: 'acceso/:token', component: TokenRedirectComponent },
-  { path: 'postulante', component: DashboardPostulanteComponent, canActivate: [sessionGuard], data: { rol: 'Postulante' } },
-  { path: 'evaluacion/:id', component: EvaluacionRunnerComponent, canActivate: [sessionGuard], data: { rol: 'Postulante' } },
-  { path: 'proceso-completado', component: ProcesoCompletadoComponent, canActivate: [sessionGuard], data: { rol: 'Postulante' } },
-  { path: 'rrhh', component: DashboardRRHHComponent, canActivate: [sessionGuard], data: { rol: 'RecursosHumanos' } },
+  { path: 'postulante', component: DashboardPostulanteComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
+  { path: 'evaluacion/:id', component: EvaluacionRunnerComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
+  { path: 'proceso-completado', component: ProcesoCompletadoComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
+  { path: 'rrhh', component: DashboardRRHHComponent, canActivate: [sessionGuard], data: { roles: ['RecursosHumanos', 'Administrador'] } },
+  { path: 'admin', component: AdminPanelComponent, canActivate: [sessionGuard], data: { roles: ['Administrador'] } },
   { path: '**', redirectTo: 'login' }
 ];

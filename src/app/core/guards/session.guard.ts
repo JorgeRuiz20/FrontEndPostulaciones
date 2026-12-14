@@ -6,7 +6,8 @@ export const sessionGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const session = auth.currentUser();
-  if (!session?.token || session.rol !== route.data['rol']) return router.createUrlTree(['/login']);
+  const rolesPermitidos: string[] = route.data['roles'] ?? (route.data['rol'] ? [route.data['rol']] : []);
+  if (!session?.token || !rolesPermitidos.includes(session.rol)) return router.createUrlTree(['/login']);
   try {
     const encoded = session.token.split('.')[1];
     const payload = JSON.parse(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')));

@@ -11,25 +11,9 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="login-wrapper fade-in">
       <div class="login-card">
-        
-        <div class="login-type-switch">
-          <button 
-            type="button"
-            [class.active]="modo() === 'postulante'" 
-            (click)="setModo('postulante')">
-            Postulante
-          </button>
-          <button 
-            type="button"
-            [class.active]="modo() === 'rrhh'" 
-            (click)="setModo('rrhh')">
-            Recursos Humanos
-          </button>
-        </div>
-
         <div class="login-header">
-          <h2>{{ modo() === 'postulante' ? 'Bienvenido(a), postulante' : 'Módulo de Recursos Humanos' }}</h2>
-          <p>{{ modo() === 'postulante' ? 'Ingresa con tus credenciales para iniciar' : 'Acceso autorizado para gestión de evaluaciones' }}</p>
+          <h2>Iniciar Sesión</h2>
+          <p>Ingresa tu usuario o DNI y contraseña para acceder al portal</p>
         </div>
 
         <!-- Alerta de Error -->
@@ -39,16 +23,14 @@ import { AuthService } from '../../core/services/auth.service';
 
         <form (ngSubmit)="iniciarSesion()" class="login-form">
           <div class="form-group">
-            <label for="usuario">{{ modo() === 'postulante' ? 'Usuario (DNI)' : 'Usuario RR. HH.' }}</label>
+            <label for="usuario">Usuario o DNI</label>
             <input
               id="usuario"
               type="text"
               name="usuario"
-              [ngModel]="usuario"
-              (ngModelChange)="usuario = modo() === 'postulante' ? ($event || '').replace(/\D/g, '').slice(0, 8) : $event"
-              [placeholder]="modo() === 'postulante' ? 'Ejemplo: 12345678' : 'Usuario RR. HH.'"
-              [attr.maxlength]="modo() === 'postulante' ? 8 : 60"
-              [attr.inputmode]="modo() === 'postulante' ? 'numeric' : 'text'"
+              [(ngModel)]="usuario"
+              placeholder="Ej. 12345678 o usuario"
+              maxlength="60"
               required
               autocomplete="username"
             />
@@ -70,25 +52,11 @@ import { AuthService } from '../../core/services/auth.service';
           <button 
             type="submit" 
             class="btn-primary btn-submit"
-            [disabled]="loading() || !usuario">
+            [disabled]="loading() || !usuario || !password">
             <span *ngIf="!loading()">INGRESAR</span>
             <span *ngIf="loading()">VALIDANDO...</span>
           </button>
         </form>
-
-        <!-- Accesos rápidos para prueba guiada -->
-        <div class="demo-helpers">
-          <p class="demo-title">Accesos de demostración:</p>
-          <div class="demo-btns">
-            <button type="button" (click)="cargarDemoPostulante()" class="btn-demo">
-              👤 Postulante Demo (DNI: 12345678)
-            </button>
-            <button type="button" (click)="cargarDemoRRHH()" class="btn-demo">
-              🏢 Administrador RR. HH.
-            </button>
-          </div>
-        </div>
-
       </div>
     </div>
   `,
@@ -225,72 +193,37 @@ export class LoginComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  modo = signal<'postulante' | 'rrhh'>('postulante');
   usuario = '';
   password = '';
   loading = signal(false);
   errorMessage = signal<string | null>(null);
 
-  setModo(modo: 'postulante' | 'rrhh'): void {
-    this.modo.set(modo);
-    this.errorMessage.set(null);
-    this.usuario = '';
-    this.password = '';
-  }
-
   iniciarSesion(): void {
-    if (!this.usuario) return;
-    if (this.modo() === 'postulante' && !/^\d{8}$/.test(this.usuario.trim())) {
-      this.errorMessage.set('El DNI debe tener exactamente 8 dígitos numéricos.');
-      return;
-    }
+    const userTrim = this.usuario.trim();
+    if (!userTrim || !this.password) return;
+
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    if (this.modo() === 'postulante') {
-      this.authService.loginPostulante(this.usuario, this.password || this.usuario).subscribe({
-        next: (res) => {
-          this.loading.set(false);
-          if (res.exitoso) {
-            this.router.navigate(['/postulante']);
-          } else {
-            this.errorMessage.set(res.mensaje);
-          }
-        },
-        error: (err) => {
-          this.loading.set(false);
-          this.errorMessage.set(err.error?.mensaje || 'Error al conectar con el servidor.');
+    this.authService.loginUnificado(userTrim, this.password).subscribe({
+      next: (res) => {
+        this.loading.set(false);
+        if (!res.exitoso) {
+          this.errorMessage.set(res.mensaje);
+          return;
         }
-      });
-    } else {
-      this.authService.loginRRHH(this.usuario, this.password).subscribe({
-        next: (res) => {
-          this.loading.set(false);
-          if (res.exitoso) {
-            this.router.navigate(['/rrhh']);
-          } else {
-            this.errorMessage.set(res.mensaje);
-          }
-        },
-        error: (err) => {
-          this.loading.set(false);
-          this.errorMessage.set(err.error?.mensaje || 'Credenciales inválidas.');
+        if (res.rol === 'Administrador') {
+          this.router.navigate(['/admin']);
+        } else if (res.rol === 'RecursosHumanos') {
+          this.router.navigate(['/rrhh']);
+        } else {
+          this.router.navigate(['/postulante']);
         }
-      });
-    }
-  }
-
-  cargarDemoPostulante(): void {
-    this.modo.set('postulante');
-    this.usuario = '12345678';
-    this.password = '12345678';
-    this.iniciarSesion();
-  }
-
-  cargarDemoRRHH(): void {
-    this.modo.set('rrhh');
-    this.usuario = 'rrhh';
-    this.password = 'admin123';
-    this.iniciarSesion();
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMessage.set(err.error?.mensaje || 'Credenciales de acceso no válidas.');
+      }
+    });
   }
 }

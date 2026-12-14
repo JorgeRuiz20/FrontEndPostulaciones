@@ -6,7 +6,7 @@ export interface AuthResponse {
   exitoso: boolean;
   mensaje: string;
   token: string;
-  rol: 'Postulante' | 'RecursosHumanos' | '';
+  rol: 'Postulante' | 'RecursosHumanos' | 'Administrador' | '';
   postulanteId?: string;
   dni: string;
   nombreCompleto: string;
@@ -257,6 +257,43 @@ export interface DetalleEvaluacionPostulanteDto {
   analisisWais?: WaisAnalisisDto | null;
 }
 
+export interface UsuarioInternoDto {
+  id: string;
+  username: string;
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador' | string;
+  activo: boolean;
+}
+
+export interface CrearUsuarioInternoRequest {
+  username: string;
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador';
+  password?: string | null;
+  enviarCorreoInmediato: boolean;
+}
+
+export interface ActualizarUsuarioInternoRequest {
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador';
+  activo: boolean;
+  password?: string | null;
+}
+
+export interface ActualizarPostulanteAdminRequest {
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  email: string;
+  puesto: string;
+  areaTrabajo?: string | null;
+  tipoPostulante?: string | null;
+  fuenteReclutamiento?: string | null;
+}
+
 export interface PruebaCatalogoDto {
   codigo: string;
   titulo: string;
@@ -341,4 +378,41 @@ export interface ReporteFilaExcelDto {
   analisisDominos?: { aciertos: number; incorrectos: number; incompletos: number } | null;
   analisisInstrucciones?: InstruccionesAnalisisDto | null;
   analisisWais?: WaisAnalisisDto | null;
+}
+
+export interface UsuarioInternoDto {
+  id: string;
+  username: string;
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador' | string;
+  activo: boolean;
+}
+
+export interface CrearUsuarioInternoRequest {
+  username: string;
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador';
+  password?: string | null;
+  enviarCorreoInmediato: boolean;
+}
+
+export interface ActualizarUsuarioInternoRequest {
+  nombres: string;
+  email?: string | null;
+  rol: 'RecursosHumanos' | 'Administrador';
+  activo: boolean;
+  password?: string | null;
+}
+
+export interface ActualizarPostulanteAdminRequest {
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  email: string;
+  puesto: string;
+  areaTrabajo?: string | null;
+  tipoPostulante?: string | null;
+  fuenteReclutamiento?: string | null;
 }

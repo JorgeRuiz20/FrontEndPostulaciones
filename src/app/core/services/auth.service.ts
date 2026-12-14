@@ -31,6 +31,7 @@ export class AuthService {
   readonly isAuthenticated = computed(() => !!this.currentUserSignal()?.token);
   readonly isPostulante = computed(() => this.currentUserSignal()?.rol === 'Postulante');
   readonly isRRHH = computed(() => this.currentUserSignal()?.rol === 'RecursosHumanos');
+  readonly isAdmin = computed(() => this.currentUserSignal()?.rol === 'Administrador');
 
   private obtenerSesionGuardada(): AuthResponse | null {
     const raw = localStorage.getItem('hialpesa_session');
@@ -45,6 +46,19 @@ export class AuthService {
   private guardarSesion(auth: AuthResponse): void {
     this.currentUserSignal.set(auth);
     localStorage.setItem('hialpesa_session', JSON.stringify(auth));
+  }
+
+  loginUnificado(usuario: string, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, {
+      usuario,
+      password
+    }).pipe(
+      tap(res => {
+        if (res.exitoso) {
+          this.guardarSesion(res);
+        }
+      })
+    );
   }
 
   loginPostulante(dni: string, password?: string): Observable<AuthResponse> {
