@@ -23,7 +23,27 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
         </div>
 
         <div class="modal-body">
-          
+
+          <section class="asignar-card" [class.asignar-card-expanded]="mostrandoAsignacion()">
+            <div class="asignar-top-bar">
+              <span class="asignar-hint">Gestión de evaluaciones asignadas</span>
+              <button type="button" class="btn-secondary" (click)="abrirAsignacion()" [disabled]="cargandoCatalogo()">
+                {{ mostrandoAsignacion() ? 'Ocultar asignación' : '+ Añadir pruebas' }}
+              </button>
+            </div>
+            <div *ngIf="mostrandoAsignacion()" class="asignar-panel">
+              <p>Seleccione las pruebas adicionales. Las pruebas ya asignadas no se repiten.</p>
+              <p *ngIf="postulante.tokenAcceso.startsWith('USADO-')">El acceso anterior está bloqueado. Para que el postulante pueda ingresar, restablécelo desde la lista de RR. HH. después de asignar.</p>
+              <p *ngIf="pruebasDisponibles.length === 0 && !cargandoCatalogo()">No hay pruebas adicionales disponibles.</p>
+              <div *ngFor="let prueba of pruebasDisponibles" class="asignar-fila">
+                <label><input type="checkbox" [(ngModel)]="prueba.seleccionada" [disabled]="asignando()" /> {{ prueba.titulo }}</label>
+                <label *ngIf="prueba.seleccionada">Minutos <input type="number" min="1" max="120" [(ngModel)]="prueba.minutos" [disabled]="asignando()" /></label>
+              </div>
+              <p *ngIf="mensajeAsignacion()" role="status">{{ mensajeAsignacion() }}</p>
+              <button type="button" class="btn-primary" (click)="asignarPruebas()" [disabled]="asignando() || !haySeleccion()">{{ asignando() ? 'Asignando...' : 'Guardar pruebas seleccionadas' }}</button>
+            </div>
+          </section>
+
           <!-- Metadatos generales -->
           <div class="postulante-meta-card">
             <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
@@ -43,37 +63,25 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
             </div>
           </div>
 
-          <section class="asignar-card">
-            <button type="button" class="btn-secondary" (click)="abrirAsignacion()" [disabled]="cargandoCatalogo()">{{ mostrandoAsignacion() ? 'Ocultar asignación' : 'Añadir pruebas' }}</button>
-            <div *ngIf="mostrandoAsignacion()">
-              <p>Seleccione las pruebas adicionales. Las pruebas ya asignadas no se repiten.</p>
-              <p *ngIf="postulante.tokenAcceso.startsWith('USADO-')">El acceso anterior está bloqueado. Para que el postulante pueda ingresar, restablécelo desde la lista de RR. HH. después de asignar.</p>
-              <p *ngIf="pruebasDisponibles.length === 0 && !cargandoCatalogo()">No hay pruebas adicionales disponibles.</p>
-              <div *ngFor="let prueba of pruebasDisponibles" class="asignar-fila">
-                <label><input type="checkbox" [(ngModel)]="prueba.seleccionada" [disabled]="asignando()" /> {{ prueba.titulo }}</label>
-                <label *ngIf="prueba.seleccionada">Minutos <input type="number" min="1" max="120" [(ngModel)]="prueba.minutos" [disabled]="asignando()" /></label>
-              </div>
-              <p *ngIf="mensajeAsignacion()" role="status">{{ mensajeAsignacion() }}</p>
-              <button type="button" class="btn-primary" (click)="asignarPruebas()" [disabled]="asignando() || !haySeleccion()">{{ asignando() ? 'Asignando...' : 'Guardar pruebas seleccionadas' }}</button>
-            </div>
-          </section>
-
-          <!-- Selector de Evaluación Asignada -->
-          <div class="evaluaciones-tabs">
+          <!-- Lista ordenada de Evaluaciones Asignadas (fila a fila) -->
+          <div class="evaluaciones-lista">
             <button 
               *ngFor="let ev of postulante.evaluaciones; let idx = index" 
               type="button"
-              class="tab-btn"
+              class="eval-row-btn"
               [class.active]="evaluacionActiva()?.id === ev.id"
               (click)="seleccionarEvaluacion(ev)">
-              {{ ev.tituloPrueba }}
+              <span class="eval-row-title">
+                <span class="eval-row-order">{{ idx + 1 }}.</span>
+                <span>{{ ev.tituloPrueba }}</span>
+              </span>
               <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
             </button>
           </div>
 
           <div class="evaluaciones-navegacion" *ngIf="postulante.evaluaciones.length > 1">
             <button type="button" class="btn-secondary" (click)="cambiarEvaluacion(-1)" [disabled]="indiceEvaluacion() <= 0">← Prueba anterior</button>
-            <span aria-live="polite">Prueba {{ indiceEvaluacion() + 1 }} de {{ postulante.evaluaciones.length }}</span>
+            <span class="nav-counter" aria-live="polite">Prueba {{ indiceEvaluacion() + 1 }} de {{ postulante.evaluaciones.length }}</span>
             <button type="button" class="btn-secondary" (click)="cambiarEvaluacion(1)" [disabled]="indiceEvaluacion() >= postulante.evaluaciones.length - 1">Prueba siguiente →</button>
           </div>
 
@@ -629,8 +637,11 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
       font-weight: 700;
       text-transform: uppercase;
     }
-    .asignar-card { margin: 1rem 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: 8px; }
-    .asignar-card p { margin: .75rem 0; }
+    .asignar-card { margin: 0; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; }
+    .asignar-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .asignar-hint { font-size: 0.85rem; font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .asignar-panel { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--color-border); }
+    .asignar-card p { margin: .5rem 0; }
     .asignar-fila { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .5rem 0; }
     .asignar-fila input[type=number] { width: 65px; }
     .meta-val {
@@ -641,33 +652,50 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
       font-family: monospace;
       color: var(--color-primary);
     }
-    .evaluaciones-tabs {
+    .evaluaciones-lista {
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      border-bottom: 2px solid var(--color-border);
-      padding-bottom: 4px;
+      flex-direction: column;
+      gap: 0.45rem;
     }
-    .tab-btn {
-      padding: 0.65rem 1rem;
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-      background: #f1f5f9;
-      font-size: 0.85rem;
+    .eval-row-btn {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      font-size: 0.9rem;
       font-weight: 600;
+      color: var(--color-text-main);
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      white-space: normal;
+      justify-content: space-between;
+      gap: 0.75rem;
       text-align: left;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
-    .tab-btn.active {
-      background: white;
-      border-color: var(--color-border) var(--color-border) white;
+    .eval-row-btn:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .eval-row-btn.active {
+      background: #fff7ed;
+      border-color: var(--color-primary);
+      color: #c2410c;
+      box-shadow: 0 1px 4px rgba(240, 90, 34, 0.12);
+    }
+    .eval-row-title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .eval-row-order {
+      font-weight: 800;
+      color: var(--color-text-muted);
+      min-width: 1.35rem;
+    }
+    .eval-row-btn.active .eval-row-order {
       color: var(--color-primary);
-      box-shadow: 0 -2px 5px rgba(0,0,0,0.03);
     }
     .evaluaciones-navegacion {
       display: flex;
@@ -675,8 +703,15 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
-      margin: 0.75rem 0;
+      padding: 0.6rem 0.85rem;
+      background: #f8fafc;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
       font-size: 0.85rem;
+    }
+    .nav-counter {
+      font-weight: 700;
+      color: var(--color-text-muted);
     }
     .evaluaciones-navegacion button:disabled { opacity: 0.45; cursor: not-allowed; }
     .tab-badge {

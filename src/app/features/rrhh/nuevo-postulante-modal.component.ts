@@ -587,7 +587,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
   fechaNacimiento = '';
   formacionAcademica = '';
   especialidad = '';
-  readonly fuentes = ['Computrabajo', 'LinkedIn', 'Facebook', 'TikTok', 'Instagram', 'Agencias de empleo', 'Avisos en el mercado', 'Avisos en la fábrica'];
+  readonly fuentes = ['Computrabajo', 'LinkedIn', 'Facebook', 'TikTok', 'Instagram', 'Agencias de empleo', 'Avisos en el mercado', 'Avisos en la fábrica', 'Referidos'];
   tipoPostulante: 'Administrativo' | 'Operativo' | 'Personalizado' = 'Administrativo';
   enviarCorreoInmediato = true;
 

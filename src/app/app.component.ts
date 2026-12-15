@@ -58,9 +58,9 @@ import { AuthService } from './core/services/auth.service';
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 1.5rem;
-      max-width: 1200px;
-      margin: 0 auto;
+      padding: 1.25rem 1.5rem;
+      max-width: none;
+      margin: 0;
       width: 100%;
     }
     @media (max-width: 768px) {

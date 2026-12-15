@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -19,205 +19,577 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
   ],
   template: `
     <div class="rrhh-dashboard-wrapper fade-in">
-      
-      <!-- Encabezado de RRHH -->
-      <div class="rrhh-header-row">
-        <div>
-          <h1>Gestión de Pruebas de Ingreso</h1>
-          <p class="subtitle">Monitoreo y administración de evaluaciones para selección de personal &mdash; HIALPESA</p>
-        </div>
-        <div class="header-action-btns">
-          <button type="button" class="btn-secondary" (click)="exportarExcel()">
-            📊 Exportar a Excel
-          </button>
-          <button type="button" class="btn-primary" (click)="abrirModalNuevo()">
-            + Registrar Postulante
-          </button>
-        </div>
-      </div>
+      <div class="rrhh-shell">
+        <aside class="rrhh-sidebar" [class.collapsed]="!sidebarAbierto()">
+          <div class="sidebar-top">
+            <button
+              type="button"
+              class="hamburger-btn"
+              (click)="sidebarAbierto.set(!sidebarAbierto())"
+              [title]="sidebarAbierto() ? 'Contraer menú' : 'Expandir menú'"
+              aria-label="Alternar menú lateral"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+            @if (sidebarAbierto()) {
+              <span class="sidebar-title">MÓDULOS</span>
+            }
+          </div>
 
-      <!-- Tarjetas de Métricas -->
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-num">{{ totalPostulantes() }}</span>
-          <span class="metric-title">Postulantes Totales</span>
-        </div>
-        <div class="metric-card metric-process">
-          <span class="metric-num">{{ totalEnProceso() }}</span>
-          <span class="metric-title">En Evaluación</span>
-        </div>
-        <div class="metric-card metric-completed">
-          <span class="metric-num">{{ totalCompletados() }}</span>
-          <span class="metric-title">Procesos Completados</span>
-        </div>
-        <div class="metric-card metric-pending">
-          <span class="metric-num">{{ totalNoIniciados() }}</span>
-          <span class="metric-title">Sin Iniciar</span>
-        </div>
-      </div>
+          <nav class="sidebar-nav">
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'resumen'"
+              (click)="tabActiva.set('resumen')"
+              title="Dashboard y Métricas"
+            >
+              <span class="nav-icon">📊</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Dashboard y Métricas</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'postulantes'"
+              (click)="tabActiva.set('postulantes')"
+              title="Postulantes"
+            >
+              <span class="nav-icon">🧑‍💼</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Postulantes</span>
+              }
+            </button>
+          </nav>
+        </aside>
 
-      <!-- Filtros y Búsqueda (Sección 7 del Requerimiento) -->
-      <div class="filter-bar-card">
-        <div class="search-input-group">
-          <span class="search-icon">🔍</span>
-          <input 
-            type="text" 
-            [(ngModel)]="busqueda" 
-            (ngModelChange)="filtrar()"
-            placeholder="Buscar por DNI, nombres, puesto o correo..."
-          />
-        </div>
+        <main class="rrhh-main">
+          <!-- Encabezado de RRHH -->
+          <div class="rrhh-header-row">
+            @if (tabActiva() === 'resumen') {
+              <div>
+                <h1>Dashboard y Métricas</h1>
+                <p class="subtitle">Indicadores generales de postulantes en proceso de selección &mdash; HIALPESA</p>
+              </div>
+            } @else {
+              <div>
+                <h1>Gestión de Pruebas de Ingreso</h1>
+                <p class="subtitle">Monitoreo y administración de evaluaciones para selección de personal &mdash; HIALPESA</p>
+              </div>
+              <div class="header-action-btns">
+                <button type="button" class="btn-secondary" (click)="exportarExcel()">
+                  📊 Exportar a Excel
+                </button>
+                <button type="button" class="btn-primary" (click)="abrirModalNuevo()">
+                  + Registrar Postulante
+                </button>
+              </div>
+            }
+          </div>
 
-        <div class="filter-select-group">
-          <label>Estado:</label>
-          <select [(ngModel)]="estadoFiltro" (ngModelChange)="filtrar()">
-            <option value="Todos">Todos los estados</option>
-            <option value="No iniciado">No iniciado</option>
-            <option value="En proceso">En proceso</option>
-            <option value="Completado">Completado</option>
-            <option value="Bloqueado">Bloqueado</option>
-          </select>
-        </div>
+          <!-- Notificación flash -->
+          <div *ngIf="flashMessage()" class="flash-alert">
+            {{ flashMessage() }}
+          </div>
 
-        <div class="filter-select-group">
-          <label for="fecha-desde">Registro desde:</label>
-          <input id="fecha-desde" type="date" [(ngModel)]="fechaDesde" (ngModelChange)="filtrar()" />
-        </div>
+          <!-- MÓDULO DASHBOARD Y MÉTRICAS -->
+          @if (tabActiva() === 'resumen') {
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-num">{{ totalPostulantes() }}</span>
+                <span class="metric-title">Postulantes Totales</span>
+              </div>
+              <div class="metric-card metric-process">
+                <span class="metric-num">{{ totalEnProceso() }}</span>
+                <span class="metric-title">En Evaluación</span>
+              </div>
+              <div class="metric-card metric-completed">
+                <span class="metric-num">{{ totalCompletados() }}</span>
+                <span class="metric-title">Procesos Completados</span>
+              </div>
+              <div class="metric-card metric-pending">
+                <span class="metric-num">{{ totalNoIniciados() }}</span>
+                <span class="metric-title">Sin Iniciar</span>
+              </div>
+              <div class="metric-card metric-blocked">
+                <span class="metric-num">{{ totalBloqueados() }}</span>
+                <span class="metric-title">Bloqueados</span>
+              </div>
+            </div>
 
-        <div class="filter-select-group">
-          <label for="fecha-hasta">Registro hasta:</label>
-          <input id="fecha-hasta" type="date" [(ngModel)]="fechaHasta" (ngModelChange)="filtrar()" />
-        </div>
+            <div class="dash-kpi-strip">
+              <div class="dash-kpi">
+                <span class="dash-kpi-lbl">Tasa de Finalización</span>
+                <div class="dash-kpi-val">{{ tasaFinalizacion() }}%</div>
+                <div class="dash-progress-track">
+                  <div class="dash-progress-fill fill-green" [style.width.%]="tasaFinalizacion()"></div>
+                </div>
+                <small>{{ totalCompletados() }} de {{ totalPostulantes() }} postulantes completaron</small>
+              </div>
+              <div class="dash-kpi">
+                <span class="dash-kpi-lbl">En Evaluación Activa</span>
+                <div class="dash-kpi-val text-blue">{{ totalEnProceso() }}</div>
+                <small>{{ totalNoIniciados() }} aún sin iniciar</small>
+              </div>
+              <div class="dash-kpi">
+                <span class="dash-kpi-lbl">Pruebas Completadas</span>
+                <div class="dash-kpi-val text-orange">{{ totalPruebasCompletadas() }}</div>
+                <small>De {{ reporteFilas().length }} evaluaciones asignadas</small>
+              </div>
+              <div class="dash-kpi">
+                <span class="dash-kpi-lbl">Tiempo Promedio / Prueba</span>
+                <div class="dash-kpi-val">{{ tiempoPromedioGlobal() }} min</div>
+                <small>En pruebas finalizadas</small>
+              </div>
+            </div>
 
-        <button type="button" class="btn-secondary btn-refresh" (click)="cargarPostulantes()" title="Actualizar datos">
-          🔄 Actualizar
-        </button>
-      </div>
-
-      <!-- Notificación flash -->
-      <div *ngIf="flashMessage()" class="flash-alert">
-        {{ flashMessage() }}
-      </div>
-
-      <!-- Tabla de Postulantes -->
-      <div class="table-container-card">
-        <div *ngIf="loading()" class="table-loading">
-          <div class="spinner"></div>
-          <p>Cargando lista de postulantes...</p>
-        </div>
-
-        <table *ngIf="!loading()" class="postulantes-table">
-          <thead>
-            <tr>
-              <th>DNI</th>
-              <th>Postulante</th>
-              <th>Puesto / Proceso</th>
-              <th>Avance de Pruebas</th>
-              <th>Estado General</th>
-              <th>Correo y Envío</th>
-              <th style="text-align: right;">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let p of postulantesFiltrados()">
-              <td class="td-dni">
-                <strong>{{ p.dni }}</strong>
-              </td>
-              <td class="td-nombre">
-                <span class="nombre-text">{{ p.nombreCompleto }}</span>
-                <span class="email-subtext">{{ p.email }}</span>
-              </td>
-              <td>
-                <span class="puesto-text">{{ p.puesto }}</span>
-                <span class="proceso-tag">{{ p.procesoId }}</span>
-              </td>
-              <td>
-                <div class="progress-cell">
-                  <span>{{ p.pruebasCompletadas }} / {{ p.totalPruebas }} listas</span>
-                  <div class="mini-progress-track">
-                    <div 
-                      class="mini-progress-fill" 
-                      [style.width.%]="p.totalPruebas > 0 ? (p.pruebasCompletadas / p.totalPruebas) * 100 : 0">
-                    </div>
+            <div class="charts-grid">
+              <!-- Donut Chart: Distribución por Estado -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Distribución por Estado</h3>
+                  <span class="chart-sub">Estado actual de postulantes</span>
+                </div>
+                <div class="donut-layout">
+                  <svg viewBox="0 0 140 140" class="donut-svg">
+                    <circle cx="70" cy="70" r="52" fill="none" stroke="#f1f5f9" stroke-width="18" />
+                    @for (seg of donutSegmentos(); track seg.label) {
+                      <circle
+                        cx="70"
+                        cy="70"
+                        r="52"
+                        fill="none"
+                        [attr.stroke]="seg.color"
+                        stroke-width="18"
+                        [attr.stroke-dasharray]="seg.dashArray"
+                        [attr.stroke-dashoffset]="seg.dashOffset"
+                        transform="rotate(-90 70 70)"
+                      />
+                    }
+                    <text x="70" y="66" text-anchor="middle" class="donut-total-num">{{ postulantes().length }}</text>
+                    <text x="70" y="83" text-anchor="middle" class="donut-total-lbl">Total</text>
+                  </svg>
+                  <div class="donut-legend">
+                    @for (seg of donutSegmentos(); track seg.label) {
+                      <div class="legend-row">
+                        <span class="legend-dot" [style.background]="seg.color"></span>
+                        <span class="legend-name">{{ seg.label }}</span>
+                        <strong class="legend-val">{{ seg.count }} ({{ seg.pct }}%)</strong>
+                      </div>
+                    } @empty {
+                      <p class="empty-muted">Sin postulantes registrados aún.</p>
+                    }
                   </div>
                 </div>
-              </td>
-              <td>
-                <span 
-                  class="badge-status" 
-                  [ngClass]="{
-                    'badge-completado': p.estadoGeneral === 'Completado',
-                    'badge-en-curso': p.estadoGeneral === 'En proceso',
-                    'badge-pendiente': p.estadoGeneral === 'No iniciado',
-                    'badge-bloqueado': p.estadoGeneral === 'Bloqueado'
-                  }">
-                  {{ p.estadoGeneral }}
-                </span>
-              </td>
-              <td>
-                <span class="envio-status" [class.envio-ok]="p.estadoEnvioCorreo === 'Enviado'">
-                  {{ p.estadoEnvioCorreo }}
-                </span>
-                <span class="fecha-envio" *ngIf="p.fechaEnvioCorreo">
-                  {{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}
-                </span>
-              </td>
-              <td class="td-actions">
-                <button 
-                  type="button" 
-                  class="btn-action btn-reenviar" 
-                  (click)="reenviarCorreo(p)"
-                  [disabled]="correoEnProceso() === p.id"
-                  title="Reenviar enlace de acceso">
-                  ✉️ Reenviar
-                </button>
-                <button 
-                  type="button" 
-                  class="btn-action btn-reenviar" 
-                  (click)="restablecerAcceso(p)"
-                  [disabled]="correoEnProceso() === p.id"
-                  title="Generar nueva contraseña y restablecer acceso">
-                  🔑 Restablecer
-                </button>
-                <button 
-                  type="button" 
-                  class="btn-action btn-ver" 
-                  (click)="verDetalle(p)"
-                  title="Ver expediente y respuestas">
-                  📋 Ver Detalle
-                </button>
-              </td>
-            </tr>
+              </div>
 
-            <tr *ngIf="postulantesFiltrados().length === 0">
-              <td colspan="7" class="td-empty">
-                No se encontraron postulantes que coincidan con la búsqueda o filtro seleccionado.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              <!-- Top Áreas -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Postulantes por Área</h3>
+                  <span class="chart-sub">Áreas con mayor demanda</span>
+                </div>
+                <div class="bars-list">
+                  @for (item of topAreas(); track item.label) {
+                    <div class="bar-row">
+                      <div class="bar-meta">
+                        <span class="bar-label" [title]="item.label">{{ item.label }}</span>
+                        <strong class="bar-count">{{ item.count }}</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill fill-blue" [style.width.%]="item.pctMax"></div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin datos de áreas.</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Fuentes de Reclutamiento -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Fuentes de Reclutamiento</h3>
+                  <span class="chart-sub">Canales de ingreso de postulantes</span>
+                </div>
+                <div class="bars-list">
+                  @for (item of topFuentes(); track item.label) {
+                    <div class="bar-row">
+                      <div class="bar-meta">
+                        <span class="bar-label">{{ item.label }}</span>
+                        <strong class="bar-count">{{ item.count }} ({{ item.pct }}%)</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill fill-orange" [style.width.%]="item.pctMax"></div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin datos de fuentes.</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Rendimiento por Prueba -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Avance por Prueba Psicolaboral</h3>
+                  <span class="chart-sub">Tasa de término y tiempo promedio</span>
+                </div>
+                <div class="bars-list">
+                  @for (pr of metricasPruebas(); track pr.nombre) {
+                    <div class="bar-row">
+                      <div class="bar-meta">
+                        <span class="bar-label" [title]="pr.nombre">{{ pr.nombre }}</span>
+                        <strong class="bar-count">{{ pr.completadas }}/{{ pr.total }} · {{ pr.avgMin }} min</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill fill-green" [style.width.%]="pr.pct"></div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin evaluaciones asignadas aún.</p>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-grid">
+              <!-- Alertas / Atención Requerida -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Atención Requerida</h3>
+                  <span class="chart-sub">Accesos bloqueados o correos pendientes</span>
+                </div>
+                <div class="alert-list">
+                  @for (p of postulantesAlerta(); track p.id) {
+                    <div class="alert-item">
+                      <div>
+                        <strong>{{ p.nombreCompleto }}</strong>
+                        <div class="cand-sub">DNI {{ p.dni }} · {{ p.estadoGeneral }} · Correo: {{ p.estadoEnvioCorreo }}</div>
+                      </div>
+                      <div class="actions-group">
+                        @if (p.estadoGeneral === 'Bloqueado') {
+                          <button type="button" class="btn-action" (click)="restablecerAcceso(p)" [disabled]="correoEnProceso() === p.id">🔑 Restablecer</button>
+                        } @else {
+                          <button type="button" class="btn-action" (click)="reenviarCorreo(p)" [disabled]="correoEnProceso() === p.id">📧 Reenviar</button>
+                        }
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Todo en orden: no hay postulantes bloqueados ni correos con error.</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Actividad por Encargado -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Gestión por Encargado (RR. HH.)</h3>
+                  <span class="chart-sub">Postulantes registrados y completados</span>
+                </div>
+                <div class="alert-list">
+                  @for (enc of actividadEncargados(); track enc.nombre) {
+                    <div class="alert-item">
+                      <div>
+                        <strong>{{ enc.nombre }}</strong>
+                        <div class="cand-sub">{{ enc.completados }} completados de {{ enc.total }} registrados</div>
+                      </div>
+                      <span class="badge-rol">{{ enc.total }} reg.</span>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin actividad registrada.</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- MÓDULO POSTULANTES -->
+          @if (tabActiva() === 'postulantes') {
+            <!-- Filtros y Búsqueda (Sección 7 del Requerimiento) -->
+            <div class="filter-bar-card">
+              <div class="search-input-group">
+                <span class="search-icon">🔍</span>
+                <input 
+                  type="text" 
+                  [(ngModel)]="busqueda" 
+                  (ngModelChange)="filtrar()"
+                  placeholder="Buscar por DNI, nombres, puesto o correo..."
+                />
+              </div>
+
+              <div class="filter-select-group">
+                <label>Estado:</label>
+                <select [(ngModel)]="estadoFiltro" (ngModelChange)="filtrar()">
+                  <option value="Todos">Todos los estados</option>
+                  <option value="No iniciado">No iniciado</option>
+                  <option value="En proceso">En proceso</option>
+                  <option value="Completado">Completado</option>
+                  <option value="Bloqueado">Bloqueado</option>
+                </select>
+              </div>
+
+              <div class="filter-select-group">
+                <label for="fecha-desde">Registro desde:</label>
+                <input id="fecha-desde" type="date" [(ngModel)]="fechaDesde" (ngModelChange)="filtrar()" />
+              </div>
+
+              <div class="filter-select-group">
+                <label for="fecha-hasta">Registro hasta:</label>
+                <input id="fecha-hasta" type="date" [(ngModel)]="fechaHasta" (ngModelChange)="filtrar()" />
+              </div>
+            </div>
+
+            <!-- Tabla de Postulantes -->
+            <div class="table-container-card">
+              <div *ngIf="loading()" class="table-loading">
+                <div class="spinner"></div>
+                <p>Cargando lista de postulantes...</p>
+              </div>
+
+              <table *ngIf="!loading()" class="postulantes-table">
+                <thead>
+                  <tr>
+                    <th>DNI</th>
+                    <th>Postulante</th>
+                    <th>Puesto / Proceso</th>
+                    <th>Avance de Pruebas</th>
+                    <th>Estado General</th>
+                    <th>Correo y Envío</th>
+                    <th style="text-align: right;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let p of postulantesFiltrados()">
+                    <td class="td-dni">
+                      <strong>{{ p.dni }}</strong>
+                    </td>
+                    <td class="td-nombre">
+                      <span class="nombre-text">{{ p.nombreCompleto }}</span>
+                      <span class="email-subtext">{{ p.email }}</span>
+                    </td>
+                    <td>
+                      <span class="puesto-text">{{ p.puesto }}</span>
+                      <span class="proceso-tag">{{ p.procesoId }}</span>
+                    </td>
+                    <td>
+                      <div class="progress-cell">
+                        <span>{{ p.pruebasCompletadas }} / {{ p.totalPruebas }} listas</span>
+                        <div class="mini-progress-track">
+                          <div 
+                            class="mini-progress-fill" 
+                            [style.width.%]="p.totalPruebas > 0 ? (p.pruebasCompletadas / p.totalPruebas) * 100 : 0">
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span 
+                        class="badge-status" 
+                        [ngClass]="{
+                          'badge-completado': p.estadoGeneral === 'Completado',
+                          'badge-en-curso': p.estadoGeneral === 'En proceso',
+                          'badge-pendiente': p.estadoGeneral === 'No iniciado',
+                          'badge-bloqueado': p.estadoGeneral === 'Bloqueado'
+                        }">
+                        {{ p.estadoGeneral }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="envio-status" [class.envio-ok]="p.estadoEnvioCorreo === 'Enviado'">
+                        {{ p.estadoEnvioCorreo }}
+                      </span>
+                      <span class="fecha-envio" *ngIf="p.fechaEnvioCorreo">
+                        {{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}
+                      </span>
+                    </td>
+                    <td class="td-actions">
+                      <button 
+                        type="button" 
+                        class="btn-action btn-reenviar" 
+                        (click)="reenviarCorreo(p)"
+                        [disabled]="correoEnProceso() === p.id"
+                        title="Reenviar enlace de acceso">
+                        ✉️ Reenviar
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn-action btn-reenviar" 
+                        (click)="restablecerAcceso(p)"
+                        [disabled]="correoEnProceso() === p.id"
+                        title="Generar nueva contraseña y restablecer acceso">
+                        🔑 Restablecer
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn-action btn-ver" 
+                        (click)="verDetalle(p)"
+                        title="Ver expediente y respuestas">
+                        📋 Ver Detalle
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="postulantesFiltrados().length === 0">
+                    <td colspan="7" class="td-empty">
+                      No se encontraron postulantes que coincidan con la búsqueda o filtro seleccionado.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <!-- Modales -->
+          <app-nuevo-postulante-modal
+            *ngIf="mostrarModalNuevo()"
+            (onCreado)="onPostulanteCreado($event)"
+            (onCerrar)="mostrarModalNuevo.set(false)">
+          </app-nuevo-postulante-modal>
+
+          <app-detalle-postulante-modal
+            *ngIf="postulanteDetalleSeleccionado()"
+            [postulante]="postulanteDetalleSeleccionado()!"
+            (onAsignadas)="actualizarDetalleTrasAsignar()"
+            (onCerrar)="postulanteDetalleSeleccionado.set(null)">
+          </app-detalle-postulante-modal>
+        </main>
       </div>
-
-      <!-- Modales -->
-      <app-nuevo-postulante-modal
-        *ngIf="mostrarModalNuevo()"
-        (onCreado)="onPostulanteCreado($event)"
-        (onCerrar)="mostrarModalNuevo.set(false)">
-      </app-nuevo-postulante-modal>
-
-      <app-detalle-postulante-modal
-        *ngIf="postulanteDetalleSeleccionado()"
-        [postulante]="postulanteDetalleSeleccionado()!"
-        (onAsignadas)="actualizarDetalleTrasAsignar()"
-        (onCerrar)="postulanteDetalleSeleccionado.set(null)">
-      </app-detalle-postulante-modal>
-
     </div>
   `,
   styles: [`
     .rrhh-dashboard-wrapper {
       width: 100%;
-      margin: 1rem 0;
+      max-width: none;
+      margin: 0;
+    }
+    .rrhh-shell {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .rrhh-sidebar {
+      width: 235px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.65rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 1.25rem;
+      transition: width 0.2s ease;
+    }
+    .rrhh-sidebar.collapsed {
+      width: 64px;
+      padding: 0.85rem 0.45rem;
+    }
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0.35rem 0.85rem;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 0.75rem;
+    }
+    .rrhh-sidebar.collapsed .sidebar-top {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .hamburger-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--color-border);
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hamburger-btn:hover {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+    .hamburger-btn span {
+      display: block;
+      width: 16px;
+      height: 2px;
+      background: var(--color-text-main);
+      border-radius: 2px;
+    }
+    .sidebar-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+    }
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .rrhh-sidebar.collapsed .sidebar-item {
+      justify-content: center;
+      padding: 0.7rem 0;
+    }
+    .sidebar-item:hover {
+      background: #f8fafc;
+      color: var(--color-text-main);
+    }
+    .sidebar-item.active {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+    .nav-icon {
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+    .nav-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rrhh-main {
+      flex: 1;
+      min-width: 0;
+    }
+    @media (max-width: 860px) {
+      .rrhh-shell {
+        flex-direction: column;
+      }
+      .rrhh-sidebar, .rrhh-sidebar.collapsed {
+        width: 100%;
+        position: static;
+      }
+      .rrhh-sidebar.collapsed .sidebar-nav {
+        flex-direction: row;
+        justify-content: space-around;
+      }
     }
     .rrhh-header-row {
       display: flex;
@@ -476,6 +848,46 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    .metric-blocked .metric-num { color: #b91c1c; }
+    .dash-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    .dash-kpi { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.35rem; }
+    .dash-kpi-lbl { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); }
+    .dash-kpi-val { font-size: 1.85rem; font-weight: 800; color: var(--color-text-main); }
+    .text-blue { color: #1d4ed8; }
+    .text-orange { color: #c2410c; }
+    .dash-progress-track { height: 7px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin: 0.15rem 0; }
+    .dash-progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
+    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; }
+    .chart-card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-sm); }
+    .chart-header { margin-bottom: 1rem; }
+    .chart-header h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.15rem; }
+    .chart-sub { font-size: 0.82rem; color: var(--color-text-muted); }
+    .donut-layout { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .donut-svg { width: 140px; height: 140px; flex-shrink: 0; }
+    .donut-total-num { font-size: 22px; font-weight: 800; fill: #0f172a; }
+    .donut-total-lbl { font-size: 11px; font-weight: 600; fill: #64748b; }
+    .donut-legend { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 0.6rem; }
+    .legend-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-name { flex: 1; color: var(--color-text-main); }
+    .legend-val { font-weight: 700; color: var(--color-text-main); }
+    .bars-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .bar-row { display: flex; flex-direction: column; gap: 0.25rem; }
+    .bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.84rem; }
+    .bar-label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
+    .bar-count { font-weight: 700; color: var(--color-text-main); white-space: nowrap; }
+    .bar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .fill-blue { background: #2563eb; }
+    .fill-orange { background: #f05a22; }
+    .fill-green { background: #16a34a; }
+    .alert-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 260px; overflow-y: auto; }
+    .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: var(--radius-sm); }
+    .cand-sub { font-size: 0.8rem; color: var(--color-text-muted); }
+    .actions-group { display: flex; justify-content: flex-end; gap: 0.4rem; flex-wrap: nowrap; white-space: nowrap; }
+    .badge-rol { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .empty-muted { color: var(--color-text-muted); font-size: 0.86rem; margin: 0.5rem 0; }
   `]
 })
 export class DashboardRRHHComponent implements OnInit {
@@ -483,7 +895,10 @@ export class DashboardRRHHComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
 
+  sidebarAbierto = signal(true);
+  tabActiva = signal<'resumen' | 'postulantes'>('resumen');
   postulantes = signal<PostulanteResumenDto[]>([]);
+  reporteFilas = signal<ReporteFilaExcelDto[]>([]);
   postulantesFiltrados = signal<PostulanteResumenDto[]>([]);
   loading = signal(true);
   flashMessage = signal<string | null>(null);
@@ -505,6 +920,119 @@ export class DashboardRRHHComponent implements OnInit {
   totalEnProceso = signal(0);
   totalCompletados = signal(0);
   totalNoIniciados = signal(0);
+  totalBloqueados = signal(0);
+
+  tasaFinalizacion = computed(() => {
+    const total = this.postulantes().length;
+    return total > 0 ? Math.round((this.totalCompletados() / total) * 100) : 0;
+  });
+
+  totalPruebasCompletadas = computed(() =>
+    this.reporteFilas().filter(r => r.estadoPrueba === 'Completado').length
+  );
+
+  tiempoPromedioGlobal = computed(() => {
+    const fin = this.reporteFilas().filter(r => r.estadoPrueba === 'Completado' && r.minutosUtilizados > 0);
+    if (fin.length === 0) return '0.0';
+    const sum = fin.reduce((acc, r) => acc + r.minutosUtilizados, 0);
+    return (sum / fin.length).toFixed(1);
+  });
+
+  donutSegmentos = computed(() => {
+    const total = this.postulantes().length;
+    if (total === 0) return [];
+    const circunferencia = 2 * Math.PI * 52;
+    const defs = [
+      { label: 'Completado', count: this.totalCompletados(), color: '#16a34a' },
+      { label: 'En proceso', count: this.totalEnProceso(), color: '#2563eb' },
+      { label: 'No iniciado', count: this.totalNoIniciados(), color: '#d97706' },
+      { label: 'Bloqueado', count: this.totalBloqueados(), color: '#dc2626' }
+    ];
+    let acumulado = 0;
+    return defs.map(d => {
+      const len = (d.count / total) * circunferencia;
+      const seg = {
+        label: d.label,
+        count: d.count,
+        pct: Math.round((d.count / total) * 100),
+        color: d.color,
+        dashArray: `${len} ${circunferencia - len}`,
+        dashOffset: `${-acumulado}`
+      };
+      acumulado += len;
+      return seg;
+    });
+  });
+
+  topAreas = computed(() => {
+    const mapa = new Map<string, number>();
+    for (const p of this.postulantes()) {
+      const area = p.areaTrabajo?.trim() || 'Sin área';
+      mapa.set(area, (mapa.get(area) ?? 0) + 1);
+    }
+    const sorted = Array.from(mapa.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+    const max = sorted[0]?.count || 1;
+    return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
+  });
+
+  topFuentes = computed(() => {
+    const total = this.postulantes().length || 1;
+    const mapa = new Map<string, number>();
+    for (const p of this.postulantes()) {
+      const fuente = p.fuenteReclutamiento?.trim() || 'No especificada';
+      mapa.set(fuente, (mapa.get(fuente) ?? 0) + 1);
+    }
+    const sorted = Array.from(mapa.entries())
+      .map(([label, count]) => ({ label, count, pct: Math.round((count / total) * 100) }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+    const max = sorted[0]?.count || 1;
+    return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
+  });
+
+  metricasPruebas = computed(() => {
+    const mapa = new Map<string, { total: number; completadas: number; sumMin: number }>();
+    for (const r of this.reporteFilas()) {
+      const nombre = r.prueba || 'Prueba';
+      const entry = mapa.get(nombre) ?? { total: 0, completadas: 0, sumMin: 0 };
+      entry.total += 1;
+      if (r.estadoPrueba === 'Completado') {
+        entry.completadas += 1;
+        entry.sumMin += r.minutosUtilizados || 0;
+      }
+      mapa.set(nombre, entry);
+    }
+    return Array.from(mapa.entries()).map(([nombre, v]) => ({
+      nombre,
+      total: v.total,
+      completadas: v.completadas,
+      pct: v.total > 0 ? Math.round((v.completadas / v.total) * 100) : 0,
+      avgMin: v.completadas > 0 ? (v.sumMin / v.completadas).toFixed(1) : '0.0'
+    }));
+  });
+
+  postulantesAlerta = computed(() =>
+    this.postulantes()
+      .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoEnvioCorreo !== 'Enviado')
+      .slice(0, 8)
+  );
+
+  actividadEncargados = computed(() => {
+    const mapa = new Map<string, { total: number; completados: number }>();
+    for (const p of this.postulantes()) {
+      const nombre = p.encargado?.trim() || 'Administrador RR. HH.';
+      const entry = mapa.get(nombre) ?? { total: 0, completados: 0 };
+      entry.total += 1;
+      if (p.estadoGeneral === 'Completado') entry.completados += 1;
+      mapa.set(nombre, entry);
+    }
+    return Array.from(mapa.entries())
+      .map(([nombre, v]) => ({ nombre, ...v }))
+      .sort((a, b) => b.total - a.total);
+  });
 
   ngOnInit(): void {
     if (!this.authService.isAuthenticated() || !this.authService.isRRHH()) {
@@ -530,6 +1058,9 @@ export class DashboardRRHHComponent implements OnInit {
         this.loading.set(false);
       }
     });
+    this.rrhhService.obtenerReporteExportar().subscribe({
+      next: (filas) => this.reporteFilas.set(filas)
+    });
   }
 
   private actualizarMetricas(lista: PostulanteResumenDto[]): void {
@@ -537,6 +1068,7 @@ export class DashboardRRHHComponent implements OnInit {
     this.totalEnProceso.set(lista.filter(p => p.estadoGeneral === 'En proceso').length);
     this.totalCompletados.set(lista.filter(p => p.estadoGeneral === 'Completado').length);
     this.totalNoIniciados.set(lista.filter(p => p.estadoGeneral === 'No iniciado').length);
+    this.totalBloqueados.set(lista.filter(p => p.estadoGeneral === 'Bloqueado').length);
   }
 
   filtrar(): void {

@@ -22,87 +22,130 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
   imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent],
   template: `
     <div class="admin-wrapper fade-in">
-      <div class="top-header">
-        <div>
-          <h1>Panel de Administración</h1>
-          <p class="subtitle">Gestión integral de usuarios internos (RR. HH. / Administrador), roles, postulantes y credenciales</p>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="btn-secondary" (click)="cargarTodo()" title="Actualizar métricas y tablas">
-            🔄 Actualizar
-          </button>
-          <button type="button" class="btn-secondary" (click)="abrirModalNuevoUsuario()">
-            + Nuevo Usuario RR. HH. / Admin
-          </button>
-          <button type="button" class="btn-primary" (click)="mostrarModalNuevoPostulante.set(true)">
-            + Nuevo Postulante
-          </button>
-        </div>
-      </div>
+      <div class="admin-shell">
+        <aside class="admin-sidebar" [class.collapsed]="!sidebarAbierto()">
+          <div class="sidebar-top">
+            <button
+              type="button"
+              class="hamburger-btn"
+              (click)="sidebarAbierto.set(!sidebarAbierto())"
+              [title]="sidebarAbierto() ? 'Contraer menú' : 'Expandir menú'"
+              aria-label="Alternar menú lateral"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+            @if (sidebarAbierto()) {
+              <span class="sidebar-title">MÓDULOS</span>
+            }
+          </div>
 
-      <!-- Tarjetas resumen -->
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-num">{{ usuarios().length }}</span>
-          <span class="metric-title">Usuarios Internos</span>
-        </div>
-        <div class="metric-card accent-blue">
-          <span class="metric-num">{{ totalAdmins() }}</span>
-          <span class="metric-title">Administradores</span>
-        </div>
-        <div class="metric-card accent-orange">
-          <span class="metric-num">{{ totalRRHH() }}</span>
-          <span class="metric-title">Recursos Humanos</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-num">{{ postulantes().length }}</span>
-          <span class="metric-title">Postulantes</span>
-        </div>
-        <div class="metric-card accent-red">
-          <span class="metric-num">{{ totalBloqueados() }}</span>
-          <span class="metric-title">Bloqueados</span>
-        </div>
-      </div>
+          <nav class="sidebar-nav">
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'dashboard'"
+              (click)="tabActiva.set('dashboard')"
+              title="Dashboard y Métricas"
+            >
+              <span class="nav-icon">📊</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Dashboard y Métricas</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'usuarios'"
+              (click)="tabActiva.set('usuarios')"
+              title="Usuarios Internos"
+            >
+              <span class="nav-icon">👥</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Usuarios Internos</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'postulantes'"
+              (click)="tabActiva.set('postulantes')"
+              title="Postulantes"
+            >
+              <span class="nav-icon">🧑‍💼</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Postulantes</span>
+              }
+            </button>
+          </nav>
+        </aside>
 
-      <!-- Mensaje de operación -->
-      @if (mensajeFeedback()) {
-        <div class="feedback-banner" [class.feedback-error]="esErrorFeedback()">
-          <span>{{ mensajeFeedback() }}</span>
-          <button type="button" class="btn-close-banner" (click)="mensajeFeedback.set(null)">✕</button>
-        </div>
-      }
+        <main class="admin-main">
+          <div class="top-header">
+            @if (tabActiva() === 'dashboard') {
+              <div>
+                <h1>Dashboard y Métricas</h1>
+                <p class="subtitle">Resumen general del sistema, indicadores de evaluaciones y alertas</p>
+              </div>
+            } @else if (tabActiva() === 'usuarios') {
+              <div>
+                <h1>Usuarios Internos</h1>
+                <p class="subtitle">Gestión de cuentas de Recursos Humanos y Administradores</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn-primary" (click)="abrirModalNuevoUsuario()">
+                  + Nuevo Usuario RR. HH. / Admin
+                </button>
+              </div>
+            } @else {
+              <div>
+                <h1>Postulantes</h1>
+                <p class="subtitle">Registro de candidatos, seguimiento de pruebas, credenciales y reportes</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn-primary" (click)="mostrarModalNuevoPostulante.set(true)">
+                  + Nuevo Postulante
+                </button>
+              </div>
+            }
+          </div>
 
-      <!-- Pestañas -->
-      <div class="tabs-bar">
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="tabActiva() === 'dashboard'"
-          (click)="tabActiva.set('dashboard')"
-        >
-          📊 Dashboard y Métricas
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="tabActiva() === 'usuarios'"
-          (click)="tabActiva.set('usuarios')"
-        >
-          👥 Usuarios Internos (RR. HH. y Admin)
-        </button>
-        <button
-          type="button"
-          class="tab-btn"
-          [class.active]="tabActiva() === 'postulantes'"
-          (click)="tabActiva.set('postulantes')"
-        >
-          🧑‍💼 Postulantes
-        </button>
-      </div>
+          <!-- Mensaje de operación -->
+          @if (mensajeFeedback()) {
+            <div class="feedback-banner" [class.feedback-error]="esErrorFeedback()">
+              <span>{{ mensajeFeedback() }}</span>
+              <button type="button" class="btn-close-banner" (click)="mensajeFeedback.set(null)">✕</button>
+            </div>
+          }
 
-      <!-- TAB 0: DASHBOARD Y MÉTRICAS -->
-      @if (tabActiva() === 'dashboard') {
-        <div class="dash-kpi-strip">
+          <!-- TAB 0: DASHBOARD Y MÉTRICAS -->
+          @if (tabActiva() === 'dashboard') {
+            <!-- Tarjetas resumen -->
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-num">{{ usuarios().length }}</span>
+                <span class="metric-title">Usuarios Internos</span>
+              </div>
+              <div class="metric-card accent-blue">
+                <span class="metric-num">{{ totalAdmins() }}</span>
+                <span class="metric-title">Administradores</span>
+              </div>
+              <div class="metric-card accent-orange">
+                <span class="metric-num">{{ totalRRHH() }}</span>
+                <span class="metric-title">Recursos Humanos</span>
+              </div>
+              <div class="metric-card">
+                <span class="metric-num">{{ postulantes().length }}</span>
+                <span class="metric-title">Postulantes</span>
+              </div>
+              <div class="metric-card accent-red">
+                <span class="metric-num">{{ totalBloqueados() }}</span>
+                <span class="metric-title">Bloqueados</span>
+              </div>
+            </div>
+
+            <div class="dash-kpi-strip">
           <div class="dash-kpi">
             <span class="dash-kpi-lbl">Tasa de Finalización</span>
             <div class="dash-kpi-val">{{ tasaFinalizacion() }}%</div>
@@ -403,6 +446,24 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               <option value="Bloqueado">Bloqueado</option>
             </select>
           </div>
+          <div class="filter-select-group">
+            <label for="admin-fecha-desde">Registro desde:</label>
+            <input
+              id="admin-fecha-desde"
+              type="date"
+              [ngModel]="fechaDesdePostulante()"
+              (ngModelChange)="fechaDesdePostulante.set($event)"
+            />
+          </div>
+          <div class="filter-select-group">
+            <label for="admin-fecha-hasta">Registro hasta:</label>
+            <input
+              id="admin-fecha-hasta"
+              type="date"
+              [ngModel]="fechaHastaPostulante()"
+              (ngModelChange)="fechaHastaPostulante.set($event)"
+            />
+          </div>
           <button type="button" class="btn-secondary" (click)="exportarExcelAdmin()" title="Descargar Reporte General en Excel">
             📊 Exportar Reporte Excel
           </button>
@@ -615,10 +676,73 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
           (onAsignadas)="recargarExpediente()"
         ></app-detalle-postulante-modal>
       }
+        </main>
+      </div>
     </div>
   `,
   styles: [`
-    .admin-wrapper { max-width: 1320px; margin: 0 auto; width: 100%; }
+    .admin-wrapper { max-width: none; margin: 0; width: 100%; }
+    .admin-shell { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .admin-sidebar {
+      width: 245px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.65rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 1.25rem;
+      transition: width 0.2s ease;
+    }
+    .admin-sidebar.collapsed { width: 64px; padding: 0.85rem 0.45rem; }
+    .sidebar-top { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.35rem 0.85rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.75rem; }
+    .admin-sidebar.collapsed .sidebar-top { justify-content: center; padding-left: 0; padding-right: 0; }
+    .hamburger-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--color-border);
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hamburger-btn:hover { background: #fff7ed; border-color: #fed7aa; }
+    .hamburger-btn span { display: block; width: 16px; height: 2px; background: var(--color-text-main); border-radius: 2px; }
+    .sidebar-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; color: var(--color-text-muted); }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.35rem; }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.7rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-text-muted);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .admin-sidebar.collapsed .sidebar-item { justify-content: center; padding: 0.7rem 0; }
+    .sidebar-item:hover { background: #f8fafc; color: var(--color-text-main); }
+    .sidebar-item.active { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .nav-icon { font-size: 1.05rem; flex-shrink: 0; }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-main { flex: 1; min-width: 0; }
+    @media (max-width: 860px) {
+      .admin-shell { flex-direction: column; }
+      .admin-sidebar, .admin-sidebar.collapsed { width: 100%; position: static; }
+      .admin-sidebar.collapsed .sidebar-nav { flex-direction: row; justify-content: space-around; }
+    }
     .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .top-header h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.25rem; }
     .subtitle { color: var(--color-text-muted); font-size: 0.95rem; }
@@ -633,15 +757,12 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .feedback-banner { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; margin-bottom: 1.25rem; font-weight: 600; }
     .feedback-banner.feedback-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
     .btn-close-banner { background: transparent; border: none; cursor: pointer; font-size: 1rem; color: inherit; }
-    .tabs-bar { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 2px solid var(--color-border); padding-bottom: 0.5rem; }
-    .tab-btn { background: transparent; border: none; padding: 0.65rem 1.1rem; font-weight: 700; font-size: 0.95rem; color: var(--color-text-muted); cursor: pointer; border-radius: var(--radius-sm); }
-    .tab-btn.active { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
     .filters-bar { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; background: #fff; padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); margin-bottom: 1.25rem; }
     .search-input-group { flex: 1; min-width: 240px; position: relative; display: flex; align-items: center; }
     .search-icon { position: absolute; left: 10px; opacity: 0.6; }
     .search-input-group input { width: 100%; padding: 0.65rem 0.85rem 0.65rem 2.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
     .filter-select-group { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
-    .filter-select-group select { padding: 0.6rem 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+    .filter-select-group select, .filter-select-group input[type="date"] { padding: 0.6rem 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; font-size: 0.9rem; }
     .table-container { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow-x: auto; box-shadow: var(--shadow-sm); }
     .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     .data-table th, .data-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-border); text-align: left; }
@@ -720,6 +841,7 @@ export class AdminPanelComponent implements OnInit {
   esSuperAdmin = this.authService.isSuperAdmin;
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
+  sidebarAbierto = signal(true);
   tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes'>('dashboard');
   usuarios = signal<UsuarioInternoDto[]>([]);
   postulantes = signal<PostulanteResumenDto[]>([]);
@@ -729,6 +851,8 @@ export class AdminPanelComponent implements OnInit {
   rolFiltro = signal('Todos');
   busquedaPostulante = signal('');
   estadoPostulanteFiltro = signal('Todos');
+  fechaDesdePostulante = signal('');
+  fechaHastaPostulante = signal('');
 
   mensajeFeedback = signal<string | null>(null);
   esErrorFeedback = signal(false);
@@ -896,8 +1020,13 @@ export class AdminPanelComponent implements OnInit {
   postulantesFiltrados = computed(() => {
     const q = this.busquedaPostulante().toLowerCase().trim();
     const est = this.estadoPostulanteFiltro();
+    const desde = this.fechaDesdePostulante();
+    const hasta = this.fechaHastaPostulante();
     return this.postulantes().filter(p => {
       if (est !== 'Todos' && p.estadoGeneral !== est) return false;
+      const fechaReg = (p.fechaCreacion ?? '').slice(0, 10);
+      if (desde && (!fechaReg || fechaReg < desde)) return false;
+      if (hasta && (!fechaReg || fechaReg > hasta)) return false;
       if (!q) return true;
       return p.dni.toLowerCase().includes(q) ||
         p.nombreCompleto.toLowerCase().includes(q) ||
@@ -1172,78 +1301,88 @@ export class AdminPanelComponent implements OnInit {
       return f ? f.resultado : 'Pendiente';
     };
 
-    const ExcelJS = await import('exceljs');
-    const libro = new ExcelJS.Workbook();
-    const resumen = libro.addWorksheet('Reporte General');
-    resumen.columns = [
-      { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 20 },
-      { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 24 },
-      { header: 'POSTULANTE', key: 'nombre', width: 34 },
-      { header: 'DNI', key: 'dni', width: 14 },
-      { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
-      { header: 'EDAD', key: 'edad', width: 10 },
-      { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
-      { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
-      { header: 'ÁREA', key: 'area', width: 24 },
-      { header: 'STATUS', key: 'status', width: 24 },
-      { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
-      { header: 'ENCARGADO', key: 'encargado', width: 30 }
-    ];
+    try {
+      const excelMod: any = await import('exceljs');
+      const WorkbookCtor = excelMod.Workbook ?? excelMod.default?.Workbook;
+      if (!WorkbookCtor) {
+        throw new Error('ExcelJS Workbook constructor no disponible');
+      }
+      const libro = new WorkbookCtor();
+      const resumen = libro.addWorksheet('Reporte General');
+      resumen.columns = [
+        { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 20 },
+        { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 24 },
+        { header: 'POSTULANTE', key: 'nombre', width: 34 },
+        { header: 'DNI', key: 'dni', width: 14 },
+        { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
+        { header: 'EDAD', key: 'edad', width: 10 },
+        { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
+        { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
+        { header: 'ÁREA', key: 'area', width: 24 },
+        { header: 'STATUS', key: 'status', width: 24 },
+        { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+        { header: 'ENCARGADO', key: 'encargado', width: 30 }
+      ];
 
-    for (const p of postulantes) {
-      const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
-      const fechaPostStr = fechaBase ? new Date(fechaBase).toLocaleDateString('es-PE') : '';
-      const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
-      const statusTexto = p.estadoGeneral === 'Completado'
-        ? 'COMPLETÓ EVALUACIÓN'
-        : p.estadoGeneral === 'Bloqueado'
-          ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
-          : p.estadoGeneral === 'En proceso'
-            ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
-            : 'NO INICIADO';
-      const comentarios = p.pruebasCompletadas > 0
-        ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
-        : 'Pendiente de rendir evaluaciones';
-      resumen.addRow({
-        fechaPost: fechaPostStr,
-        fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
-        nombre: p.nombreCompleto.toUpperCase(),
-        dni: p.dni,
-        fechaNac: fechaNacStr,
-        edad: calcEdad(p.fechaNacimiento),
-        celular: p.celular ?? '',
-        puesto: (p.puesto ?? '').toUpperCase(),
-        area: (p.areaTrabajo ?? '-').toUpperCase(),
-        status: statusTexto,
-        comentarios,
-        encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
-      });
-    }
-
-    resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
-    resumen.getRow(1).height = 32;
-    resumen.getRow(1).eachCell(cell => {
-      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
-      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-    });
-    resumen.eachRow((row, number) => {
-      if (number > 1) {
-        row.eachCell((cell, colNumber) => {
-          cell.alignment = { vertical: 'middle', horizontal: colNumber === 11 ? 'left' : 'center', wrapText: true };
-          if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+      for (const p of postulantes) {
+        const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
+        const fechaPostStr = fechaBase ? new Date(fechaBase).toLocaleDateString('es-PE') : '';
+        const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
+        const statusTexto = p.estadoGeneral === 'Completado'
+          ? 'COMPLETÓ EVALUACIÓN'
+          : p.estadoGeneral === 'Bloqueado'
+            ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
+            : p.estadoGeneral === 'En proceso'
+              ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
+              : 'NO INICIADO';
+        const comentarios = p.pruebasCompletadas > 0
+          ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
+          : 'Pendiente de rendir evaluaciones';
+        resumen.addRow({
+          fechaPost: fechaPostStr,
+          fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
+          nombre: p.nombreCompleto.toUpperCase(),
+          dni: p.dni,
+          fechaNac: fechaNacStr,
+          edad: calcEdad(p.fechaNacimiento),
+          celular: p.celular ?? '',
+          puesto: (p.puesto ?? '').toUpperCase(),
+          area: (p.areaTrabajo ?? '-').toUpperCase(),
+          status: statusTexto,
+          comentarios,
+          encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
         });
       }
-    });
-    const contenido = await libro.xlsx.writeBuffer();
-    const blob = new Blob([contenido], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `Reporte_Evaluaciones_HIALPESA_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+
+      resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
+      resumen.getRow(1).height = 32;
+      resumen.getRow(1).eachCell((cell: any) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+      });
+      resumen.eachRow((row: any, number: number) => {
+        if (number > 1) {
+          row.eachCell((cell: any, colNumber: number) => {
+            cell.alignment = { vertical: 'middle', horizontal: colNumber === 11 ? 'left' : 'center', wrapText: true };
+            if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          });
+        }
+      });
+      const contenido = await libro.xlsx.writeBuffer();
+      const blob = new Blob([contenido], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `Reporte_Evaluaciones_HIALPESA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      this.mostrarMensaje('Reporte general en Excel descargado.');
+    } catch (err) {
+      console.error('Error al exportar Excel en Admin:', err);
+      this.mostrarMensaje('No se pudo generar el reporte general en Excel.', true);
+    }
   }
 }
