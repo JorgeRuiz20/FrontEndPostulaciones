@@ -376,6 +376,12 @@ export interface ItemInstruccionCompleja {
 }
 
 export interface ReporteFilaExcelDto {
+  postulanteId?: string;
+  modalidad?: string;
+  codigoTrabajador?: string | null;
+  areaTrabajo?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
   dni: string;
   nombres: string;
   apellidos: string;

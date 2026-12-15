@@ -1228,16 +1228,18 @@ export class DashboardRRHHComponent implements OnInit {
     const libro = new WorkbookCtor();
     libro.creator = 'HIALPESA - Recursos Humanos';
     libro.created = new Date();
+    const ids = new Set(postulantes.map(p => p.id));
     const dnis = new Set(postulantes.map(p => p.dni));
-    const filasFiltradas = filas.filter(f => dnis.has(f.dni));
-    const filasPorDni = new Map<string, ReporteFilaExcelDto[]>();
+    const filasFiltradas = filas.filter(f => (f.postulanteId ? ids.has(f.postulanteId) : dnis.has(f.dni)));
+    const filasPorId = new Map<string, ReporteFilaExcelDto[]>();
     for (const f of filasFiltradas) {
-      const arr = filasPorDni.get(f.dni) ?? [];
+      const key = f.postulanteId || f.dni;
+      const arr = filasPorId.get(key) ?? [];
       arr.push(f);
-      filasPorDni.set(f.dni, arr);
+      filasPorId.set(key, arr);
     }
-    const buscarRes = (dni: string, tipo: string): string =>
-      filasPorDni.get(dni)?.find(x => x.tipoPrueba === tipo)?.resultado ?? 'No asignada';
+    const buscarRes = (id: string, dni: string, tipo: string): string =>
+      (filasPorId.get(id) ?? filasPorId.get(dni))?.find(x => x.tipoPrueba === tipo)?.resultado ?? 'No asignada';
 
     const calcEdad = (fechaNac?: string | null): string | number => {
       if (!fechaNac) return '';
@@ -1296,7 +1298,7 @@ export class DashboardRRHHComponent implements OnInit {
             ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
             : 'NO INICIADO';
       const comentarios = p.pruebasCompletadas > 0
-        ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
+        ? `DISC: ${buscarRes(p.id, p.dni, 'DISC')} | I.C.: ${buscarRes(p.id, p.dni, 'InstruccionesComplejas')}`
         : 'Pendiente de rendir evaluaciones';
       if (modalidad === 'CambioPuesto') {
         resumen.addRow({

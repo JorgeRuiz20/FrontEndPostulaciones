@@ -1499,8 +1499,8 @@ export class AdminPanelComponent implements OnInit {
       if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
       return edad;
     };
-    const buscarRes = (dni: string, tipo: string) => {
-      const f = filas.find(x => x.dni === dni && x.tipoPrueba === tipo && x.estadoPrueba === 'Completado');
+    const buscarRes = (postulanteId: string, dni: string, tipo: string) => {
+      const f = filas.find(x => (x.postulanteId ? x.postulanteId === postulanteId : x.dni === dni) && x.tipoPrueba === tipo && x.estadoPrueba === 'Completado');
       return f ? f.resultado : 'Pendiente';
     };
 
@@ -1558,7 +1558,7 @@ export class AdminPanelComponent implements OnInit {
               ? `EN EVALUACIÓN (${p.pruebasCompletadas}/${p.totalPruebas})`
               : 'NO INICIADO';
         const comentarios = p.pruebasCompletadas > 0
-          ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
+          ? `DISC: ${buscarRes(p.id, p.dni, 'DISC')} | I.C.: ${buscarRes(p.id, p.dni, 'InstruccionesComplejas')}`
           : 'Pendiente de rendir evaluaciones';
         if (modalidad === 'CambioPuesto') {
           resumen.addRow({
