@@ -46,9 +46,13 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
 
           <!-- Metadatos generales -->
           <div class="postulante-meta-card">
+            <div class="meta-item" *ngIf="postulante.codigoTrabajador"><span class="meta-label">Código de Trabajador:</span><span class="meta-val">{{ postulante.codigoTrabajador }}</span></div>
             <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
-            <div class="meta-item"><span class="meta-label">Área de trabajo:</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
-            <div class="meta-item"><span class="meta-label">Fuente de reclutamiento:</span><span class="meta-val">{{ postulante.fuenteReclutamiento || 'No registrada' }}</span></div>
+            <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área donde trabaja:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
+            <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Cargo / Puesto actual:</span><span class="meta-val">{{ postulante.puesto || 'No registrado' }}</span></div>
+            <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nueva área a la que postula:</span><span class="meta-val">{{ postulante.areaDestino || 'No registrada' }}</span></div>
+            <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nuevo puesto al que postula:</span><span class="meta-val">{{ postulante.puestoDestino || 'No registrado' }}</span></div>
+            <div class="meta-item" *ngIf="postulante.modalidad !== 'CambioPuesto'"><span class="meta-label">Fuente de reclutamiento:</span><span class="meta-val">{{ postulante.fuenteReclutamiento || 'No registrada' }}</span></div>
             <div class="meta-item">
               <span class="meta-label">Correo Electrónico:</span>
               <span class="meta-val">{{ postulante.email }}</span>
@@ -1267,8 +1271,14 @@ export class DetallePostulanteModalComponent implements OnInit {
     }
     addPair('Apellidos y Nombres:', `${p.apellidos} ${p.nombres}`.trim(), 'DNI:', p.dni);
     addPair('Fecha de nacimiento / Edad:', `${fechaNacTxt} / ${edadTxt}`, 'Fecha de Evaluación:', fechaEval);
-    addPair('Puesto:', p.puesto || '-', 'Área:', p.areaTrabajo || '-');
-    addPair('Motivo de Evaluación:', `${p.procesoId}${p.tipoPostulante ? ' (' + p.tipoPostulante + ')' : ''}`, 'Fuente:', p.fuenteReclutamiento || '-');
+    if (p.modalidad === 'CambioPuesto') {
+      addPair('Código de Trabajador:', p.codigoTrabajador || '-', 'Modalidad:', 'Cambio de Puesto');
+      addPair('Cargo Actual:', p.puesto || '-', 'Área Actual:', p.areaTrabajo || '-');
+      addPair('Nuevo Puesto:', p.puestoDestino || '-', 'Nueva Área:', p.areaDestino || '-');
+    } else {
+      addPair('Puesto:', p.puesto || '-', 'Área:', p.areaTrabajo || '-');
+      addPair('Motivo de Evaluación:', `${p.procesoId}${p.tipoPostulante ? ' (' + p.tipoPostulante + ')' : ''}`, 'Fuente:', p.fuenteReclutamiento || '-');
+    }
     ws.addRow([]);
 
     // 2. FORMACIÓN ACADÉMICA Y EXPERIENCIA LABORAL

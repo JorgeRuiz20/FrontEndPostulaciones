@@ -58,6 +58,10 @@ export interface PostulanteResumenDto {
   especialidad?: string | null;
   celular?: string | null;
   encargado?: string | null;
+  modalidad?: string | null;
+  codigoTrabajador?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
   fechaInicioEvaluacion?: string | null;
   id: string;
   dni: string;
@@ -94,6 +98,10 @@ export interface CrearPostulanteRequest {
   email: string;
   puesto: string;
   procesoId?: string;
+  modalidad?: string | null;
+  codigoTrabajador?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
   pruebas: AsignacionPruebaConfig[];
   enviarCorreoInmediato: boolean;
 }
@@ -107,6 +115,10 @@ export interface DetallePostulanteDto {
   especialidad?: string | null;
   celular?: string | null;
   encargado?: string | null;
+  modalidad?: string | null;
+  codigoTrabajador?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
   fechaInicioEvaluacion?: string | null;
   id: string;
   dni: string;
@@ -292,6 +304,9 @@ export interface ActualizarPostulanteAdminRequest {
   areaTrabajo?: string | null;
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
+  codigoTrabajador?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
 }
 
 export interface PruebaCatalogoDto {
@@ -415,4 +430,7 @@ export interface ActualizarPostulanteAdminRequest {
   areaTrabajo?: string | null;
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
+  codigoTrabajador?: string | null;
+  areaDestino?: string | null;
+  puestoDestino?: string | null;
 }

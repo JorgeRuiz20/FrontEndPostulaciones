@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RRHHService } from '../../core/services/rrhh.service';
@@ -21,21 +21,36 @@ interface PruebaSeleccionada {
       <div class="modal-window">
         
         <div class="modal-header">
-          <h2>Registrar Postulante y Asignar Pruebas</h2>
+          <h2>{{ modalidad === 'CambioPuesto' ? 'Registrar Cambio de Puesto y Asignar Pruebas' : 'Registrar Postulante y Asignar Pruebas' }}</h2>
           <button type="button" class="btn-close" (click)="cerrar()">✕</button>
         </div>
 
         <form (ngSubmit)="guardar()" class="modal-form">
           <div class="form-grid">
-            
+
+            @if (modalidad === 'CambioPuesto') {
+              <div class="form-group full-width">
+                <label for="codigo-trabajador">Código del Trabajador *</label>
+                <input
+                  id="codigo-trabajador"
+                  type="text"
+                  [(ngModel)]="codigoTrabajador"
+                  name="codigoTrabajador"
+                  placeholder="Ej. TRB-0145"
+                  maxlength="40"
+                  required
+                />
+              </div>
+            }
+
             <div class="form-group">
-              <label>DNI del Postulante *</label>
+              <label>{{ modalidad === 'CambioPuesto' ? 'DNI del Trabajador *' : 'DNI del Postulante *' }}</label>
               <input type="text" [ngModel]="dni" (ngModelChange)="dni = ($event || '').replace(/\D/g, '').slice(0, 8)" name="dni" placeholder="Ej. 72839401" inputmode="numeric" pattern="[0-9]{8}" required minlength="8" maxlength="8" />
             </div>
 
             <div class="form-group">
               <label>Correo Electrónico *</label>
-              <input type="email" [(ngModel)]="email" name="email" placeholder="postulante@ejemplo.com" required />
+              <input type="email" [(ngModel)]="email" name="email" [placeholder]="modalidad === 'CambioPuesto' ? 'trabajador@hialpesa.com' : 'postulante@ejemplo.com'" required />
             </div>
 
             <div class="form-group">
@@ -48,8 +63,8 @@ interface PruebaSeleccionada {
               <input type="text" [(ngModel)]="apellidos" name="apellidos" placeholder="Apellidos" required />
             </div>
 
-            <div class="form-group">
-              <label for="area-trabajo">Área de trabajo *</label>
+            <div class="form-group" [class.full-width]="modalidad === 'CambioPuesto'">
+              <label for="area-trabajo">{{ modalidad === 'CambioPuesto' ? 'Área donde trabaja *' : 'Área de trabajo *' }}</label>
               <div class="combobox-wrapper">
                 <input
                   id="area-trabajo"
@@ -113,17 +128,19 @@ interface PruebaSeleccionada {
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="fuente-reclutamiento">Fuente de reclutamiento *</label>
-              <select id="fuente-reclutamiento" [(ngModel)]="fuenteReclutamiento" name="fuenteReclutamiento" required>
-                <option value="">Seleccione una fuente</option>
-                <option *ngFor="let fuente of fuentes" [value]="fuente">{{ fuente }}</option>
-              </select>
-            </div>
+            @if (modalidad !== 'CambioPuesto') {
+              <div class="form-group">
+                <label for="fuente-reclutamiento">Fuente de reclutamiento *</label>
+                <select id="fuente-reclutamiento" [(ngModel)]="fuenteReclutamiento" name="fuenteReclutamiento" required>
+                  <option value="">Seleccione una fuente</option>
+                  <option *ngFor="let fuente of fuentes" [value]="fuente">{{ fuente }}</option>
+                </select>
+              </div>
+            }
 
             <div class="form-group full-width">
               <div class="label-row">
-                <label for="puesto-postula">Puesto al que Postula *</label>
+                <label for="puesto-postula">{{ modalidad === 'CambioPuesto' ? 'Cargo / Puesto actual *' : 'Puesto al que Postula *' }}</label>
                 @if (areaTienePuestosMapeados()) {
                   <button
                     type="button"
@@ -214,6 +231,158 @@ interface PruebaSeleccionada {
                 }
               </div>
             </div>
+
+            @if (modalidad === 'CambioPuesto') {
+              <div class="form-group full-width">
+                <label for="area-destino">Nueva área a la que postula *</label>
+                <div class="combobox-wrapper">
+                  <input
+                    id="area-destino"
+                    type="text"
+                    [ngModel]="areaDestino()"
+                    (ngModelChange)="alEscribirAreaDestino($event)"
+                    (focus)="abrirComboAreaDestino()"
+                    (blur)="cerrarComboAreaDestinoDiferido()"
+                    (keydown.enter)="confirmarAreaDestinoConEnter($event)"
+                    name="areaDestino"
+                    placeholder="Buscar o seleccionar nueva área..."
+                    autocomplete="off"
+                    required
+                    maxlength="150"
+                  />
+                  @if (areaDestino()) {
+                    <button type="button" class="combo-clear" title="Limpiar área destino" (mousedown)="$event.preventDefault(); limpiarAreaDestino()">✕</button>
+                  }
+                  <button type="button" class="combo-toggle" title="Mostrar áreas" (mousedown)="$event.preventDefault(); toggleComboAreaDestino()">▾</button>
+
+                  @if (areaDestinoDropdownOpen()) {
+                    <div class="combo-dropdown">
+                      <div class="combo-search-bar">
+                        <input
+                          type="text"
+                          [ngModel]="areaDestinoFiltro()"
+                          (ngModelChange)="areaDestinoFiltro.set($event)"
+                          (mousedown)="$event.stopPropagation()"
+                          (blur)="cerrarComboAreaDestinoDiferido()"
+                          (keydown.enter)="confirmarAreaDestinoConEnter($event)"
+                          name="areaDestinoFiltroInput"
+                          placeholder="Buscar nueva área..."
+                          autocomplete="off"
+                        />
+                      </div>
+                      <div class="combo-options">
+                        @for (area of areasDestinoFiltradas(); track area.nombre) {
+                          <button
+                            type="button"
+                            class="combo-option"
+                            [class.selected]="area.nombre === areaDestino()"
+                            (mousedown)="$event.preventDefault(); seleccionarAreaDestino(area.nombre)"
+                          >
+                            <span>{{ area.nombre }}</span>
+                          </button>
+                        } @empty {
+                          <div class="combo-empty">Sin coincidencias en catálogo.</div>
+                        }
+                        @if (textoNuevaAreaDestino()) {
+                          <button
+                            type="button"
+                            class="combo-add-new"
+                            (mousedown)="$event.preventDefault(); seleccionarAreaDestino(textoNuevaAreaDestino()!)"
+                          >
+                            + Usar y guardar nueva área: "{{ textoNuevaAreaDestino() }}"
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <div class="label-row">
+                  <label for="puesto-destino">Nuevo puesto al que postula *</label>
+                  @if (areaDestinoTienePuestosMapeados()) {
+                    <button
+                      type="button"
+                      class="btn-toggle-scope"
+                      (click)="alternarAlcancePuestosDestino()"
+                    >
+                      {{ mostrarTodosPuestosDestino()
+                        ? 'Viendo todos · Filtrar por área'
+                        : 'Del área · Ver todos los puestos' }}
+                    </button>
+                  } @else if (todosLosPuestos().length > 0) {
+                    <span class="scope-hint">Catálogo completo</span>
+                  }
+                </div>
+                <div class="combobox-wrapper">
+                  <input
+                    id="puesto-destino"
+                    type="text"
+                    [ngModel]="puestoDestino()"
+                    (ngModelChange)="alEscribirPuestoDestino($event)"
+                    (focus)="abrirComboPuestoDestino()"
+                    (blur)="cerrarComboPuestoDestinoDiferido()"
+                    (keydown.enter)="confirmarPuestoDestinoConEnter($event)"
+                    name="puestoDestino"
+                    placeholder="Buscar o seleccionar nuevo puesto..."
+                    autocomplete="off"
+                    required
+                    maxlength="150"
+                  />
+                  @if (puestoDestino()) {
+                    <button type="button" class="combo-clear" title="Limpiar nuevo puesto" (mousedown)="$event.preventDefault(); limpiarPuestoDestino()">✕</button>
+                  }
+                  <button type="button" class="combo-toggle" title="Mostrar puestos" (mousedown)="$event.preventDefault(); toggleComboPuestoDestino()">▾</button>
+
+                  @if (puestoDestinoDropdownOpen()) {
+                    <div class="combo-dropdown">
+                      <div class="combo-search-bar">
+                        <input
+                          type="text"
+                          [ngModel]="puestoDestinoFiltro()"
+                          (ngModelChange)="puestoDestinoFiltro.set($event)"
+                          (mousedown)="$event.stopPropagation()"
+                          (blur)="cerrarComboPuestoDestinoDiferido()"
+                          (keydown.enter)="confirmarPuestoDestinoConEnter($event)"
+                          name="puestoDestinoFiltroInput"
+                          placeholder="Buscar nuevo puesto..."
+                          autocomplete="off"
+                        />
+                      </div>
+                      <div class="combo-options">
+                        @for (item of puestosDestinoFiltrados(); track item) {
+                          <button
+                            type="button"
+                            class="combo-option"
+                            [class.selected]="item === puestoDestino()"
+                            (mousedown)="$event.preventDefault(); seleccionarPuestoDestino(item)"
+                          >
+                            <span>{{ item }}</span>
+                          </button>
+                        } @empty {
+                          <div class="combo-empty">Sin coincidencias en catálogo.</div>
+                        }
+                        @if (textoNuevoPuestoDestino()) {
+                          <button
+                            type="button"
+                            class="combo-add-new"
+                            (mousedown)="$event.preventDefault(); seleccionarPuestoDestino(textoNuevoPuestoDestino()!)"
+                          >
+                            + Usar y guardar nuevo puesto: "{{ textoNuevoPuestoDestino() }}"
+                          </button>
+                        }
+                        @if (puestosDestinoFiltradosTotal() > puestosDestinoFiltrados().length) {
+                          <div class="combo-more-hint">
+                            Mostrando {{ puestosDestinoFiltrados().length }} de {{ puestosDestinoFiltradosTotal() }} puestos — escriba para filtrar más.
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
 
           </div>
 
@@ -571,18 +740,22 @@ interface PruebaSeleccionada {
   `]
 })
 export class NuevoPostulanteModalComponent implements OnInit {
+  @Input() modalidad: 'Postulante' | 'CambioPuesto' = 'Postulante';
   @Output() onCreado = new EventEmitter<string>();
   @Output() onCerrar = new EventEmitter<void>();
 
   private rrhhService = inject(RRHHService);
   private catalogoService = inject(CatalogoService);
 
+  codigoTrabajador = '';
   dni = '';
   nombres = '';
   apellidos = '';
   email = '';
   puesto = signal('');
   areaTrabajo = signal('');
+  areaDestino = signal('');
+  puestoDestino = signal('');
   fuenteReclutamiento = '';
   fechaNacimiento = '';
   formacionAcademica = '';
@@ -600,8 +773,16 @@ export class NuevoPostulanteModalComponent implements OnInit {
   puestoFiltro = signal('');
   mostrarTodosPuestos = signal(false);
 
+  areaDestinoDropdownOpen = signal(false);
+  puestoDestinoDropdownOpen = signal(false);
+  areaDestinoFiltro = signal('');
+  puestoDestinoFiltro = signal('');
+  mostrarTodosPuestosDestino = signal(false);
+
   private areaBlurTimer: ReturnType<typeof setTimeout> | null = null;
   private puestoBlurTimer: ReturnType<typeof setTimeout> | null = null;
+  private areaDestinoBlurTimer: ReturnType<typeof setTimeout> | null = null;
+  private puestoDestinoBlurTimer: ReturnType<typeof setTimeout> | null = null;
 
   private normalizarTexto(texto: string): string {
     return texto
@@ -616,6 +797,55 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const lista = this.areasCatalogo();
     if (!q) return lista;
     return lista.filter(a => this.normalizarTexto(a.nombre).includes(q));
+  });
+
+  areasDestinoFiltradas = computed(() => {
+    const q = this.normalizarTexto(this.areaDestinoFiltro() || '');
+    const lista = this.areasCatalogo();
+    if (!q) return lista;
+    return lista.filter(a => this.normalizarTexto(a.nombre).includes(q));
+  });
+
+  puestosDelAreaDestinoActual = computed(() => {
+    const areaNorm = this.normalizarTexto(this.areaDestino());
+    if (!areaNorm) return [];
+    const match = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaNorm);
+    return match?.puestos ?? [];
+  });
+
+  areaDestinoTienePuestosMapeados = computed(() => this.puestosDelAreaDestinoActual().length > 0);
+
+  puestosDestinoBaseActual = computed(() => {
+    if (!this.mostrarTodosPuestosDestino() && this.areaDestinoTienePuestosMapeados()) {
+      return this.puestosDelAreaDestinoActual();
+    }
+    return this.todosLosPuestos();
+  });
+
+  private puestosDestinoCoincidentes = computed(() => {
+    const q = this.normalizarTexto(this.puestoDestinoFiltro() || '');
+    const base = this.puestosDestinoBaseActual();
+    if (!q) return base;
+    return base.filter(p => this.normalizarTexto(p).includes(q));
+  });
+
+  puestosDestinoFiltradosTotal = computed(() => this.puestosDestinoCoincidentes().length);
+  puestosDestinoFiltrados = computed(() => this.puestosDestinoCoincidentes().slice(0, 80));
+
+  textoNuevaAreaDestino = computed(() => {
+    const raw = (this.areaDestinoFiltro() || this.areaDestino()).trim();
+    if (raw.length < 2) return null;
+    const norm = this.normalizarTexto(raw);
+    const existe = this.areasCatalogo().some(a => this.normalizarTexto(a.nombre) === norm);
+    return existe ? null : raw;
+  });
+
+  textoNuevoPuestoDestino = computed(() => {
+    const raw = (this.puestoDestinoFiltro() || this.puestoDestino()).trim();
+    if (raw.length < 2) return null;
+    const norm = this.normalizarTexto(raw);
+    const existe = this.todosLosPuestos().some(p => this.normalizarTexto(p) === norm);
+    return existe ? null : raw;
   });
 
   puestosDelAreaActual = computed(() => {
@@ -763,6 +993,104 @@ export class NuevoPostulanteModalComponent implements OnInit {
     this.mostrarTodosPuestos.update(v => !v);
   }
 
+  abrirComboAreaDestino(): void {
+    if (this.areaDestinoBlurTimer) clearTimeout(this.areaDestinoBlurTimer);
+    this.areaDestinoFiltro.set('');
+    this.areaDestinoDropdownOpen.set(true);
+    this.puestoDestinoDropdownOpen.set(false);
+  }
+
+  toggleComboAreaDestino(): void {
+    if (this.areaDestinoDropdownOpen()) this.areaDestinoDropdownOpen.set(false);
+    else this.abrirComboAreaDestino();
+  }
+
+  cerrarComboAreaDestinoDiferido(): void {
+    this.areaDestinoBlurTimer = setTimeout(() => this.areaDestinoDropdownOpen.set(false), 160);
+  }
+
+  alEscribirAreaDestino(valor: string): void {
+    this.areaDestino.set(valor);
+    this.areaDestinoFiltro.set(valor);
+    this.areaDestinoDropdownOpen.set(true);
+  }
+
+  seleccionarAreaDestino(nombre: string): void {
+    this.areaDestino.set(nombre);
+    this.areaDestinoFiltro.set('');
+    this.areaDestinoDropdownOpen.set(false);
+    this.mostrarTodosPuestosDestino.set(false);
+  }
+
+  limpiarAreaDestino(): void {
+    this.areaDestino.set('');
+    this.areaDestinoFiltro.set('');
+    this.mostrarTodosPuestosDestino.set(false);
+  }
+
+  abrirComboPuestoDestino(): void {
+    if (this.puestoDestinoBlurTimer) clearTimeout(this.puestoDestinoBlurTimer);
+    this.puestoDestinoFiltro.set('');
+    this.puestoDestinoDropdownOpen.set(true);
+    this.areaDestinoDropdownOpen.set(false);
+  }
+
+  toggleComboPuestoDestino(): void {
+    if (this.puestoDestinoDropdownOpen()) this.puestoDestinoDropdownOpen.set(false);
+    else this.abrirComboPuestoDestino();
+  }
+
+  cerrarComboPuestoDestinoDiferido(): void {
+    this.puestoDestinoBlurTimer = setTimeout(() => this.puestoDestinoDropdownOpen.set(false), 160);
+  }
+
+  alEscribirPuestoDestino(valor: string): void {
+    this.puestoDestino.set(valor);
+    this.puestoDestinoFiltro.set(valor);
+    this.puestoDestinoDropdownOpen.set(true);
+  }
+
+  seleccionarPuestoDestino(nombre: string): void {
+    this.puestoDestino.set(nombre);
+    this.puestoDestinoFiltro.set('');
+    this.puestoDestinoDropdownOpen.set(false);
+  }
+
+  limpiarPuestoDestino(): void {
+    this.puestoDestino.set('');
+    this.puestoDestinoFiltro.set('');
+  }
+
+  alternarAlcancePuestosDestino(): void {
+    this.mostrarTodosPuestosDestino.update(v => !v);
+  }
+
+  confirmarAreaDestinoConEnter(event: Event): void {
+    event.preventDefault();
+    const raw = (this.areaDestinoFiltro().trim() || this.areaDestino().trim());
+    if (!raw) return;
+    const norm = this.normalizarTexto(raw);
+    const exacta = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === norm);
+    if (exacta) { this.seleccionarAreaDestino(exacta.nombre); return; }
+    const filtradas = this.areasDestinoFiltradas();
+    if (filtradas.length > 0) { this.seleccionarAreaDestino(filtradas[0].nombre); return; }
+    this.seleccionarAreaDestino(raw);
+  }
+
+  confirmarPuestoDestinoConEnter(event: Event): void {
+    event.preventDefault();
+    const raw = (this.puestoDestinoFiltro().trim() || this.puestoDestino().trim());
+    if (!raw) return;
+    const norm = this.normalizarTexto(raw);
+    const exactoScope = this.puestosDestinoBaseActual().find(p => this.normalizarTexto(p) === norm);
+    if (exactoScope) { this.seleccionarPuestoDestino(exactoScope); return; }
+    const exactoGlobal = this.todosLosPuestos().find(p => this.normalizarTexto(p) === norm);
+    if (exactoGlobal) { this.seleccionarPuestoDestino(exactoGlobal); return; }
+    const filtrados = this.puestosDestinoFiltrados();
+    if (filtrados.length > 0) { this.seleccionarPuestoDestino(filtrados[0]); return; }
+    this.seleccionarPuestoDestino(raw);
+  }
+
   confirmarAreaConEnter(event: Event): void {
     event.preventDefault();
     const raw = (this.areaFiltro().trim() || this.areaTrabajo().trim());
@@ -817,7 +1145,8 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
   guardar(): void {
     if (this.loading()) return;
-    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || !this.fuenteReclutamiento) {
+    const esCambio = this.modalidad === 'CambioPuesto';
+    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || !this.areaDestino().trim() || !this.puestoDestino().trim()))) {
       this.errorMsg.set('Por favor complete todos los campos obligatorios (*).');
       return;
     }
@@ -829,7 +1158,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
       this.errorMsg.set('Ingrese un correo electrónico válido.');
       return;
     }
-    if ([this.nombres, this.apellidos, this.puesto(), this.areaTrabajo()].some(v => /[<>]/.test(v))) {
+    if ([this.nombres, this.apellidos, this.puesto(), this.areaTrabajo(), this.codigoTrabajador, this.areaDestino(), this.puestoDestino()].some(v => /[<>]/.test(v))) {
       this.errorMsg.set('Los campos de texto no pueden contener caracteres < o >.');
       return;
     }
@@ -853,6 +1182,15 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const puestoNorm = this.normalizarTexto(this.puesto());
     const puestoCanonico = this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoNorm) ?? this.puesto().trim();
 
+    const areaDestNorm = this.normalizarTexto(this.areaDestino());
+    const areaDestCanonica = esCambio
+      ? (this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaDestNorm)?.nombre ?? this.areaDestino().trim())
+      : null;
+    const puestoDestNorm = this.normalizarTexto(this.puestoDestino());
+    const puestoDestCanonico = esCambio
+      ? (this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoDestNorm) ?? this.puestoDestino().trim())
+      : null;
+
     const req: CrearPostulanteRequest = {
       dni: this.dni,
       nombres: this.nombres,
@@ -861,7 +1199,11 @@ export class NuevoPostulanteModalComponent implements OnInit {
       puesto: puestoCanonico,
       tipoPostulante: this.tipoPostulante,
       areaTrabajo: areaCanonica,
-      fuenteReclutamiento: this.fuenteReclutamiento,
+      fuenteReclutamiento: esCambio ? 'Cambio de Puesto' : this.fuenteReclutamiento,
+      modalidad: this.modalidad,
+      codigoTrabajador: esCambio ? this.codigoTrabajador.trim().toUpperCase() : null,
+      areaDestino: areaDestCanonica,
+      puestoDestino: puestoDestCanonico,
       fechaNacimiento: this.fechaNacimiento ? this.fechaNacimiento : null,
       formacionAcademica: this.formacionAcademica.trim() || null,
       especialidad: this.especialidad.trim() || null,

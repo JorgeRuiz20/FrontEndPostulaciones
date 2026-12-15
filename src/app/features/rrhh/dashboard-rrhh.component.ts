@@ -63,6 +63,18 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <span class="nav-label">Postulantes</span>
               }
             </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'cambio-puesto'"
+              (click)="tabActiva.set('cambio-puesto')"
+              title="Cambio de Puesto"
+            >
+              <span class="nav-icon">🔄</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Cambio de Puesto</span>
+              }
+            </button>
           </nav>
         </aside>
 
@@ -74,16 +86,29 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <h1>Dashboard y Métricas</h1>
                 <p class="subtitle">Indicadores generales de postulantes en proceso de selección &mdash; HIALPESA</p>
               </div>
+            } @else if (tabActiva() === 'cambio-puesto') {
+              <div>
+                <h1>Cambio de Puesto</h1>
+                <p class="subtitle">Evaluaciones internas para trabajadores en cambio de puesto o promoción &mdash; HIALPESA</p>
+              </div>
+              <div class="header-action-btns">
+                <button type="button" class="btn-secondary" (click)="exportarExcel('CambioPuesto')">
+                  📊 Exportar a Excel
+                </button>
+                <button type="button" class="btn-primary" (click)="abrirModalNuevo('CambioPuesto')">
+                  + Registrar Cambio de Puesto
+                </button>
+              </div>
             } @else {
               <div>
                 <h1>Gestión de Pruebas de Ingreso</h1>
                 <p class="subtitle">Monitoreo y administración de evaluaciones para selección de personal &mdash; HIALPESA</p>
               </div>
               <div class="header-action-btns">
-                <button type="button" class="btn-secondary" (click)="exportarExcel()">
+                <button type="button" class="btn-secondary" (click)="exportarExcel('Postulante')">
                   📊 Exportar a Excel
                 </button>
-                <button type="button" class="btn-primary" (click)="abrirModalNuevo()">
+                <button type="button" class="btn-primary" (click)="abrirModalNuevo('Postulante')">
                   + Registrar Postulante
                 </button>
               </div>
@@ -307,8 +332,8 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
             </div>
           }
 
-          <!-- MÓDULO POSTULANTES -->
-          @if (tabActiva() === 'postulantes') {
+          <!-- MÓDULO POSTULANTES / CAMBIO DE PUESTO -->
+          @if (tabActiva() === 'postulantes' || tabActiva() === 'cambio-puesto') {
             <!-- Filtros y Búsqueda (Sección 7 del Requerimiento) -->
             <div class="filter-bar-card">
               <div class="search-input-group">
@@ -317,7 +342,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   type="text" 
                   [(ngModel)]="busqueda" 
                   (ngModelChange)="filtrar()"
-                  placeholder="Buscar por DNI, nombres, puesto o correo..."
+                  [placeholder]="tabActiva() === 'cambio-puesto' ? 'Buscar por código, DNI, nombres, cargo o correo...' : 'Buscar por DNI, nombres, puesto o correo...'"
                 />
               </div>
 
@@ -353,9 +378,10 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
               <table *ngIf="!loading()" class="postulantes-table">
                 <thead>
                   <tr>
-                    <th>DNI</th>
-                    <th>Postulante</th>
-                    <th>Puesto / Proceso</th>
+                    <th>{{ tabActiva() === 'cambio-puesto' ? 'Código / DNI' : 'DNI' }}</th>
+                    <th>{{ tabActiva() === 'cambio-puesto' ? 'Trabajador' : 'Postulante' }}</th>
+                    <th>{{ tabActiva() === 'cambio-puesto' ? 'Área / Cargo Actual' : 'Puesto / Proceso' }}</th>
+                    <th *ngIf="tabActiva() === 'cambio-puesto'">Nueva Área / Puesto</th>
                     <th>Avance de Pruebas</th>
                     <th>Estado General</th>
                     <th>Correo y Envío</th>
@@ -363,17 +389,33 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let p of postulantesFiltrados()">
+                  <tr *ngFor="let p of (tabActiva() === 'cambio-puesto' ? cambiosPuestoFiltrados() : postulantesFiltrados())">
                     <td class="td-dni">
-                      <strong>{{ p.dni }}</strong>
+                      <ng-container *ngIf="tabActiva() === 'cambio-puesto'; else soloDni">
+                        <strong>{{ p.codigoTrabajador || '-' }}</strong>
+                        <div class="email-subtext">DNI {{ p.dni }}</div>
+                      </ng-container>
+                      <ng-template #soloDni>
+                        <strong>{{ p.dni }}</strong>
+                      </ng-template>
                     </td>
                     <td class="td-nombre">
                       <span class="nombre-text">{{ p.nombreCompleto }}</span>
                       <span class="email-subtext">{{ p.email }}</span>
                     </td>
                     <td>
-                      <span class="puesto-text">{{ p.puesto }}</span>
-                      <span class="proceso-tag">{{ p.procesoId }}</span>
+                      <ng-container *ngIf="tabActiva() === 'cambio-puesto'; else puestoProceso">
+                        <span class="puesto-text">{{ p.areaTrabajo || '-' }}</span>
+                        <span class="proceso-tag">{{ p.puesto }}</span>
+                      </ng-container>
+                      <ng-template #puestoProceso>
+                        <span class="puesto-text">{{ p.puesto }}</span>
+                        <span class="proceso-tag">{{ p.procesoId }}</span>
+                      </ng-template>
+                    </td>
+                    <td *ngIf="tabActiva() === 'cambio-puesto'">
+                      <span class="puesto-text">{{ p.areaDestino || '-' }}</span>
+                      <span class="proceso-tag">{{ p.puestoDestino || '-' }}</span>
                     </td>
                     <td>
                       <div class="progress-cell">
@@ -433,9 +475,9 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                     </td>
                   </tr>
 
-                  <tr *ngIf="postulantesFiltrados().length === 0">
-                    <td colspan="7" class="td-empty">
-                      No se encontraron postulantes que coincidan con la búsqueda o filtro seleccionado.
+                  <tr *ngIf="(tabActiva() === 'cambio-puesto' ? cambiosPuestoFiltrados() : postulantesFiltrados()).length === 0">
+                    <td [attr.colspan]="tabActiva() === 'cambio-puesto' ? 8 : 7" class="td-empty">
+                      No se encontraron registros que coincidan con la búsqueda o filtro seleccionado.
                     </td>
                   </tr>
                 </tbody>
@@ -446,6 +488,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
           <!-- Modales -->
           <app-nuevo-postulante-modal
             *ngIf="mostrarModalNuevo()"
+            [modalidad]="modalidadNuevoRegistro()"
             (onCreado)="onPostulanteCreado($event)"
             (onCerrar)="mostrarModalNuevo.set(false)">
           </app-nuevo-postulante-modal>
@@ -896,10 +939,12 @@ export class DashboardRRHHComponent implements OnInit {
   private router = inject(Router);
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'resumen' | 'postulantes'>('resumen');
+  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto'>('resumen');
+  modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   postulantes = signal<PostulanteResumenDto[]>([]);
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);
   postulantesFiltrados = signal<PostulanteResumenDto[]>([]);
+  cambiosPuestoFiltrados = signal<PostulanteResumenDto[]>([]);
   loading = signal(true);
   flashMessage = signal<string | null>(null);
   correoEnProceso = signal<string | null>(null);
@@ -1077,6 +1122,7 @@ export class DashboardRRHHComponent implements OnInit {
     if (this.busqueda.trim()) {
       const q = this.busqueda.toLowerCase().trim();
       lista = lista.filter(p => 
+        (p.codigoTrabajador ?? '').toLowerCase().includes(q) ||
         p.dni.toLowerCase().includes(q) ||
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q) ||
@@ -1096,10 +1142,12 @@ export class DashboardRRHHComponent implements OnInit {
       lista = lista.filter(p => p.fechaCreacion.slice(0, 10) <= this.fechaHasta);
     }
 
-    this.postulantesFiltrados.set(lista);
+    this.postulantesFiltrados.set(lista.filter(p => (p.modalidad ?? 'Postulante') !== 'CambioPuesto'));
+    this.cambiosPuestoFiltrados.set(lista.filter(p => p.modalidad === 'CambioPuesto'));
   }
 
-  abrirModalNuevo(): void {
+  abrirModalNuevo(modalidad: 'Postulante' | 'CambioPuesto' = 'Postulante'): void {
+    this.modalidadNuevoRegistro.set(modalidad);
     this.mostrarModalNuevo.set(true);
   }
 
@@ -1154,21 +1202,23 @@ export class DashboardRRHHComponent implements OnInit {
     });
   }
 
-  exportarExcel(): void {
-    const postulantes = [...this.postulantesFiltrados()];
+  exportarExcel(modalidad: 'Postulante' | 'CambioPuesto' = 'Postulante'): void {
+    const postulantes = modalidad === 'CambioPuesto'
+      ? [...this.cambiosPuestoFiltrados()]
+      : [...this.postulantesFiltrados()];
     if (!postulantes.length) {
-      this.mostrarMensajeFlash('No hay postulantes con los filtros seleccionados para exportar.');
+      this.mostrarMensajeFlash(`No hay ${modalidad === 'CambioPuesto' ? 'trabajadores' : 'postulantes'} con los filtros seleccionados para exportar.`);
       return;
     }
     this.rrhhService.obtenerReporteExportar().subscribe({
       next: (filas) => {
-        void this.generarArchivoExcel(postulantes, filas).catch(() => this.mostrarMensajeFlash('No se pudo generar el archivo Excel.'));
+        void this.generarArchivoExcel(postulantes, filas, modalidad).catch(() => this.mostrarMensajeFlash('No se pudo generar el archivo Excel.'));
       },
       error: () => this.mostrarMensajeFlash('No se pudo obtener el reporte de evaluaciones.')
     });
   }
 
-  private async generarArchivoExcel(postulantes: PostulanteResumenDto[], filas: ReporteFilaExcelDto[]): Promise<void> {
+  private async generarArchivoExcel(postulantes: PostulanteResumenDto[], filas: ReporteFilaExcelDto[], modalidad: 'Postulante' | 'CambioPuesto' = 'Postulante'): Promise<void> {
     const excelMod = await import('exceljs') as unknown as {
       Workbook?: new () => import('exceljs').Workbook;
       default?: { Workbook?: new () => import('exceljs').Workbook };
@@ -1200,21 +1250,40 @@ export class DashboardRRHHComponent implements OnInit {
       return edad;
     };
 
-    const resumen = libro.addWorksheet('Reporte General', { views: [{ state: 'frozen', ySplit: 1 }] });
-    resumen.columns = [
-      { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 24 },
-      { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 32 },
-      { header: 'POSTULANTE', key: 'nombre', width: 34 },
-      { header: 'DNI', key: 'dni', width: 16 },
-      { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 24 },
-      { header: 'EDAD', key: 'edad', width: 12 },
-      { header: 'NÚMERO CELULAR', key: 'celular', width: 22 },
-      { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
-      { header: 'ÁREA', key: 'area', width: 24 },
-      { header: 'STATUS', key: 'status', width: 24 },
-      { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
-      { header: 'ENCARGADO', key: 'encargado', width: 30 }
-    ];
+    const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General', { views: [{ state: 'frozen', ySplit: 1 }] });
+    if (modalidad === 'CambioPuesto') {
+      resumen.columns = [
+        { header: 'FECHA DE REGISTRO', key: 'fechaPost', width: 22 },
+        { header: 'CÓDIGO TRABAJADOR', key: 'codigo', width: 22 },
+        { header: 'TRABAJADOR', key: 'nombre', width: 34 },
+        { header: 'DNI', key: 'dni', width: 16 },
+        { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 24 },
+        { header: 'EDAD', key: 'edad', width: 12 },
+        { header: 'NÚMERO CELULAR', key: 'celular', width: 22 },
+        { header: 'ÁREA ACTUAL', key: 'area', width: 24 },
+        { header: 'CARGO ACTUAL', key: 'puesto', width: 28 },
+        { header: 'NUEVA ÁREA', key: 'areaDest', width: 24 },
+        { header: 'NUEVO PUESTO', key: 'puestoDest', width: 28 },
+        { header: 'STATUS', key: 'status', width: 24 },
+        { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+        { header: 'ENCARGADO', key: 'encargado', width: 30 }
+      ];
+    } else {
+      resumen.columns = [
+        { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 24 },
+        { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 32 },
+        { header: 'POSTULANTE', key: 'nombre', width: 34 },
+        { header: 'DNI', key: 'dni', width: 16 },
+        { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 24 },
+        { header: 'EDAD', key: 'edad', width: 12 },
+        { header: 'NÚMERO CELULAR', key: 'celular', width: 22 },
+        { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
+        { header: 'ÁREA', key: 'area', width: 24 },
+        { header: 'STATUS', key: 'status', width: 24 },
+        { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+        { header: 'ENCARGADO', key: 'encargado', width: 30 }
+      ];
+    }
     for (const p of postulantes) {
       const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
       const fechaPostStr = fechaBase ? new Date(fechaBase).toLocaleDateString('es-PE') : '';
@@ -1229,20 +1298,39 @@ export class DashboardRRHHComponent implements OnInit {
       const comentarios = p.pruebasCompletadas > 0
         ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
         : 'Pendiente de rendir evaluaciones';
-      resumen.addRow({
-        fechaPost: fechaPostStr,
-        fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
-        nombre: p.nombreCompleto.toUpperCase(),
-        dni: p.dni,
-        fechaNac: fechaNacStr,
-        edad: calcEdad(p.fechaNacimiento),
-        celular: p.celular ?? '',
-        puesto: (p.puesto ?? '').toUpperCase(),
-        area: (p.areaTrabajo ?? '-').toUpperCase(),
-        status: statusTexto,
-        comentarios,
-        encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
-      });
+      if (modalidad === 'CambioPuesto') {
+        resumen.addRow({
+          fechaPost: fechaPostStr,
+          codigo: (p.codigoTrabajador ?? '-').toUpperCase(),
+          nombre: p.nombreCompleto.toUpperCase(),
+          dni: p.dni,
+          fechaNac: fechaNacStr,
+          edad: calcEdad(p.fechaNacimiento),
+          celular: p.celular ?? '',
+          area: (p.areaTrabajo ?? '-').toUpperCase(),
+          puesto: (p.puesto ?? '').toUpperCase(),
+          areaDest: (p.areaDestino ?? '-').toUpperCase(),
+          puestoDest: (p.puestoDestino ?? '-').toUpperCase(),
+          status: statusTexto,
+          comentarios,
+          encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
+        });
+      } else {
+        resumen.addRow({
+          fechaPost: fechaPostStr,
+          fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
+          nombre: p.nombreCompleto.toUpperCase(),
+          dni: p.dni,
+          fechaNac: fechaNacStr,
+          edad: calcEdad(p.fechaNacimiento),
+          celular: p.celular ?? '',
+          puesto: (p.puesto ?? '').toUpperCase(),
+          area: (p.areaTrabajo ?? '-').toUpperCase(),
+          status: statusTexto,
+          comentarios,
+          encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
+        });
+      }
     }
 
     resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
@@ -1252,10 +1340,11 @@ export class DashboardRRHHComponent implements OnInit {
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
       cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
     });
+    const colComentarios = modalidad === 'CambioPuesto' ? 13 : 11;
     resumen.eachRow((row, number) => {
       if (number > 1) {
         row.eachCell((cell, colNumber) => {
-          cell.alignment = { vertical: 'middle', horizontal: colNumber === 11 ? 'left' : 'center', wrapText: true };
+          cell.alignment = { vertical: 'middle', horizontal: colNumber === colComentarios ? 'left' : 'center', wrapText: true };
           if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
         });
       }
@@ -1265,7 +1354,8 @@ export class DashboardRRHHComponent implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `Reporte_Evaluaciones_HIALPESA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Cambio_Puesto_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
+    link.setAttribute('download', `${prefijo}_${new Date().toISOString().slice(0, 10)}.xlsx`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

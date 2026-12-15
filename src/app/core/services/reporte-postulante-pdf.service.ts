@@ -73,8 +73,9 @@ export class ReportePostulantePdfService {
     const date = (value?: string): string => value ? new Date(value).toLocaleString('es-PE') : '-';
 
     header();
-    title('Expediente individual de evaluaciones');
-    line('Postulante', `${postulante.nombres} ${postulante.apellidos}`);
+    title(postulante.modalidad === 'CambioPuesto' ? 'Expediente individual — Cambio de Puesto' : 'Expediente individual de evaluaciones');
+    if (postulante.codigoTrabajador) line('Código de Trabajador', postulante.codigoTrabajador);
+    line(postulante.modalidad === 'CambioPuesto' ? 'Trabajador' : 'Postulante', `${postulante.nombres} ${postulante.apellidos}`);
     line('DNI', postulante.dni);
     if (postulante.fechaNacimiento) {
       const nac = new Date(postulante.fechaNacimiento);
@@ -88,8 +89,15 @@ export class ReportePostulantePdfService {
     }
     if (postulante.formacionAcademica) line('Formación académica', postulante.formacionAcademica);
     if (postulante.especialidad) line('Especialidad', postulante.especialidad);
-    line('Puesto', postulante.puesto);
-    if (postulante.areaTrabajo) line('Área', postulante.areaTrabajo);
+    if (postulante.modalidad === 'CambioPuesto') {
+      line('Cargo actual', postulante.puesto);
+      if (postulante.areaTrabajo) line('Área actual', postulante.areaTrabajo);
+      if (postulante.puestoDestino) line('Nuevo puesto al que postula', postulante.puestoDestino);
+      if (postulante.areaDestino) line('Nueva área a la que postula', postulante.areaDestino);
+    } else {
+      line('Puesto', postulante.puesto);
+      if (postulante.areaTrabajo) line('Área', postulante.areaTrabajo);
+    }
     line('Proceso', postulante.procesoId);
     line('Correo', postulante.email);
     line('Generado', new Date().toLocaleString('es-PE'));

@@ -78,6 +78,18 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <span class="nav-label">Postulantes</span>
               }
             </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'cambio-puesto'"
+              (click)="tabActiva.set('cambio-puesto')"
+              title="Cambio de Puesto"
+            >
+              <span class="nav-icon">🔄</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Cambio de Puesto</span>
+              }
+            </button>
           </nav>
         </aside>
 
@@ -98,13 +110,23 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   + Nuevo Usuario RR. HH. / Admin
                 </button>
               </div>
+            } @else if (tabActiva() === 'cambio-puesto') {
+              <div>
+                <h1>Cambio de Puesto</h1>
+                <p class="subtitle">Evaluaciones internas para trabajadores en cambio de puesto o promoción</p>
+              </div>
+              <div class="header-actions">
+                <button type="button" class="btn-primary" (click)="abrirNuevoRegistro('CambioPuesto')">
+                  + Nuevo Cambio de Puesto
+                </button>
+              </div>
             } @else {
               <div>
                 <h1>Postulantes</h1>
                 <p class="subtitle">Registro de candidatos, seguimiento de pruebas, credenciales y reportes</p>
               </div>
               <div class="header-actions">
-                <button type="button" class="btn-primary" (click)="mostrarModalNuevoPostulante.set(true)">
+                <button type="button" class="btn-primary" (click)="abrirNuevoRegistro('Postulante')">
                   + Nuevo Postulante
                 </button>
               </div>
@@ -540,6 +562,130 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
         </div>
       }
 
+      <!-- TAB 3: CAMBIO DE PUESTO -->
+      @if (tabActiva() === 'cambio-puesto') {
+        <div class="filters-bar">
+          <div class="search-input-group">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              [ngModel]="busquedaPostulante()"
+              (ngModelChange)="busquedaPostulante.set($event)"
+              placeholder="Buscar por código, DNI, nombre, cargo o correo..."
+            />
+          </div>
+          <div class="filter-select-group">
+            <label>Estado:</label>
+            <select [ngModel]="estadoPostulanteFiltro()" (ngModelChange)="estadoPostulanteFiltro.set($event)">
+              <option value="Todos">Todos</option>
+              <option value="No iniciado">No iniciado</option>
+              <option value="En proceso">En proceso</option>
+              <option value="Completado">Completado</option>
+              <option value="Bloqueado">Bloqueado</option>
+            </select>
+          </div>
+          <div class="filter-select-group">
+            <label for="admin-cp-fecha-desde">Registro desde:</label>
+            <input
+              id="admin-cp-fecha-desde"
+              type="date"
+              [ngModel]="fechaDesdePostulante()"
+              (ngModelChange)="fechaDesdePostulante.set($event)"
+            />
+          </div>
+          <div class="filter-select-group">
+            <label for="admin-cp-fecha-hasta">Registro hasta:</label>
+            <input
+              id="admin-cp-fecha-hasta"
+              type="date"
+              [ngModel]="fechaHastaPostulante()"
+              (ngModelChange)="fechaHastaPostulante.set($event)"
+            />
+          </div>
+          <button type="button" class="btn-secondary" (click)="exportarExcelAdmin('CambioPuesto')" title="Descargar Reporte de Cambio de Puesto en Excel">
+            📊 Exportar Reporte Excel
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código / DNI</th>
+                <th>Trabajador</th>
+                <th>Área / Cargo Actual</th>
+                <th>Nueva Área / Puesto</th>
+                <th>Estado</th>
+                <th>Correo / Envío</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of cambiosPuestoFiltrados(); track p.id) {
+                <tr>
+                  <td>
+                    <div class="cand-name">{{ p.codigoTrabajador || '-' }}</div>
+                    <div class="cand-sub">DNI {{ p.dni }}</div>
+                  </td>
+                  <td>
+                    <div class="cand-name">{{ p.nombreCompleto }}</div>
+                    <div class="cand-sub">{{ p.email }}</div>
+                  </td>
+                  <td>
+                    <div>{{ p.areaTrabajo || '-' }}</div>
+                    <div class="cand-sub">{{ p.puesto }}</div>
+                  </td>
+                  <td>
+                    <div>{{ p.areaDestino || '-' }}</div>
+                    <div class="cand-sub">{{ p.puestoDestino || '-' }}</div>
+                  </td>
+                  <td>
+                    <span
+                      class="badge-status"
+                      [class.badge-completado]="p.estadoGeneral === 'Completado'"
+                      [class.badge-en-curso]="p.estadoGeneral === 'En proceso'"
+                      [class.badge-pendiente]="p.estadoGeneral === 'No iniciado'"
+                      [class.badge-bloqueado]="p.estadoGeneral === 'Bloqueado'"
+                    >
+                      {{ p.estadoGeneral }}
+                    </span>
+                  </td>
+                  <td>
+                    <div>{{ p.estadoEnvioCorreo }}</div>
+                    @if (p.fechaEnvioCorreo) {
+                      <div class="cand-sub">{{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}</div>
+                    }
+                  </td>
+                  <td class="text-right">
+                    <div class="actions-group">
+                      <button type="button" class="btn-action" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
+                        📋 Expediente
+                      </button>
+                      <button type="button" class="btn-action" (click)="abrirEditarPostulante(p)">
+                        ✏️ Editar
+                      </button>
+                      <button type="button" class="btn-action" (click)="reenviarPostulante(p)">
+                        📧 Reenviar
+                      </button>
+                      <button type="button" class="btn-action" (click)="restablecerPostulante(p)">
+                        🔑 Restablecer
+                      </button>
+                      <button type="button" class="btn-action btn-danger" (click)="eliminarPostulante(p)">
+                        🗑️ Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="empty-cell">No hay trabajadores en Cambio de Puesto que coincidan con el filtro.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
       <!-- MODAL: CREAR / EDITAR USUARIO INTERNO -->
       @if (modalUsuarioAbierto()) {
         <div class="modal-backdrop">
@@ -616,6 +762,12 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               <button type="button" class="btn-close" (click)="editandoPostulanteId.set(null)">✕</button>
             </div>
             <form (ngSubmit)="guardarPostulanteEditado()" class="modal-form">
+              @if (editandoEsCambioPuesto()) {
+                <div class="form-group">
+                  <label>Código del Trabajador *</label>
+                  <input type="text" [(ngModel)]="formPostulante.codigoTrabajador" name="pCodigo" required maxlength="40" />
+                </div>
+              }
               <div class="form-row">
                 <div class="form-group">
                   <label>DNI (8 dígitos) *</label>
@@ -638,14 +790,26 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Área de trabajo</label>
+                  <label>{{ editandoEsCambioPuesto() ? 'Área donde trabaja' : 'Área de trabajo' }}</label>
                   <input type="text" [(ngModel)]="formPostulante.areaTrabajo" name="pArea" maxlength="150" />
                 </div>
                 <div class="form-group">
-                  <label>Puesto *</label>
+                  <label>{{ editandoEsCambioPuesto() ? 'Cargo / Puesto actual *' : 'Puesto *' }}</label>
                   <input type="text" [(ngModel)]="formPostulante.puesto" name="pPuesto" required maxlength="150" />
                 </div>
               </div>
+              @if (editandoEsCambioPuesto()) {
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Nueva área a la que postula *</label>
+                    <input type="text" [(ngModel)]="formPostulante.areaDestino" name="pAreaDestino" required maxlength="150" />
+                  </div>
+                  <div class="form-group">
+                    <label>Nuevo puesto al que postula *</label>
+                    <input type="text" [(ngModel)]="formPostulante.puestoDestino" name="pPuestoDestino" required maxlength="150" />
+                  </div>
+                </div>
+              }
               @if (errorModal()) {
                 <div class="error-banner">{{ errorModal() }}</div>
               }
@@ -660,9 +824,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
         </div>
       }
 
-      <!-- MODAL: NUEVO POSTULANTE (Reutilizado) -->
+      <!-- MODAL: NUEVO POSTULANTE / CAMBIO DE PUESTO (Reutilizado) -->
       @if (mostrarModalNuevoPostulante()) {
         <app-nuevo-postulante-modal
+          [modalidad]="modalidadNuevoRegistro()"
           (onCerrar)="mostrarModalNuevoPostulante.set(false)"
           (onCreado)="onPostulanteCreado($event)"
         ></app-nuevo-postulante-modal>
@@ -842,7 +1007,9 @@ export class AdminPanelComponent implements OnInit {
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes'>('dashboard');
+  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto'>('dashboard');
+  modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
+  editandoEsCambioPuesto = signal(false);
   usuarios = signal<UsuarioInternoDto[]>([]);
   postulantes = signal<PostulanteResumenDto[]>([]);
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);
@@ -883,7 +1050,10 @@ export class AdminPanelComponent implements OnInit {
     puesto: '',
     areaTrabajo: '',
     tipoPostulante: 'Administrativo',
-    fuenteReclutamiento: ''
+    fuenteReclutamiento: '',
+    codigoTrabajador: '',
+    areaDestino: '',
+    puestoDestino: ''
   };
 
   totalAdmins = computed(() => this.usuarios().filter(u => u.rol === 'Administrador').length);
@@ -1023,12 +1193,33 @@ export class AdminPanelComponent implements OnInit {
     const desde = this.fechaDesdePostulante();
     const hasta = this.fechaHastaPostulante();
     return this.postulantes().filter(p => {
+      if ((p.modalidad ?? 'Postulante') === 'CambioPuesto') return false;
       if (est !== 'Todos' && p.estadoGeneral !== est) return false;
       const fechaReg = (p.fechaCreacion ?? '').slice(0, 10);
       if (desde && (!fechaReg || fechaReg < desde)) return false;
       if (hasta && (!fechaReg || fechaReg > hasta)) return false;
       if (!q) return true;
       return p.dni.toLowerCase().includes(q) ||
+        p.nombreCompleto.toLowerCase().includes(q) ||
+        p.email.toLowerCase().includes(q) ||
+        p.puesto.toLowerCase().includes(q);
+    });
+  });
+
+  cambiosPuestoFiltrados = computed(() => {
+    const q = this.busquedaPostulante().toLowerCase().trim();
+    const est = this.estadoPostulanteFiltro();
+    const desde = this.fechaDesdePostulante();
+    const hasta = this.fechaHastaPostulante();
+    return this.postulantes().filter(p => {
+      if (p.modalidad !== 'CambioPuesto') return false;
+      if (est !== 'Todos' && p.estadoGeneral !== est) return false;
+      const fechaReg = (p.fechaCreacion ?? '').slice(0, 10);
+      if (desde && (!fechaReg || fechaReg < desde)) return false;
+      if (hasta && (!fechaReg || fechaReg > hasta)) return false;
+      if (!q) return true;
+      return (p.codigoTrabajador ?? '').toLowerCase().includes(q) ||
+        p.dni.toLowerCase().includes(q) ||
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
@@ -1174,11 +1365,17 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
+  abrirNuevoRegistro(modalidad: 'Postulante' | 'CambioPuesto'): void {
+    this.modalidadNuevoRegistro.set(modalidad);
+    this.mostrarModalNuevoPostulante.set(true);
+  }
+
   abrirEditarPostulante(p: PostulanteResumenDto): void {
     const partes = p.nombreCompleto.trim().split(/\s+/);
     const nombres = partes.length > 1 ? partes.slice(0, Math.ceil(partes.length / 2)).join(' ') : p.nombreCompleto;
     const apellidos = partes.length > 1 ? partes.slice(Math.ceil(partes.length / 2)).join(' ') : '';
     this.editandoPostulanteId.set(p.id);
+    this.editandoEsCambioPuesto.set(p.modalidad === 'CambioPuesto');
     this.formPostulante = {
       dni: p.dni,
       nombres,
@@ -1187,7 +1384,10 @@ export class AdminPanelComponent implements OnInit {
       puesto: p.puesto,
       areaTrabajo: p.areaTrabajo ?? '',
       tipoPostulante: p.tipoPostulante ?? 'Administrativo',
-      fuenteReclutamiento: p.fuenteReclutamiento ?? ''
+      fuenteReclutamiento: p.fuenteReclutamiento ?? '',
+      codigoTrabajador: p.codigoTrabajador ?? '',
+      areaDestino: p.areaDestino ?? '',
+      puestoDestino: p.puestoDestino ?? ''
     };
     this.errorModal.set(null);
   }
@@ -1206,7 +1406,10 @@ export class AdminPanelComponent implements OnInit {
       puesto: this.formPostulante.puesto.trim(),
       areaTrabajo: this.formPostulante.areaTrabajo.trim() || null,
       tipoPostulante: this.formPostulante.tipoPostulante || null,
-      fuenteReclutamiento: this.formPostulante.fuenteReclutamiento.trim() || null
+      fuenteReclutamiento: this.formPostulante.fuenteReclutamiento.trim() || null,
+      codigoTrabajador: this.editandoEsCambioPuesto() ? (this.formPostulante.codigoTrabajador.trim().toUpperCase() || null) : undefined,
+      areaDestino: this.editandoEsCambioPuesto() ? (this.formPostulante.areaDestino.trim() || null) : undefined,
+      puestoDestino: this.editandoEsCambioPuesto() ? (this.formPostulante.puestoDestino.trim() || null) : undefined
     };
 
     this.adminService.actualizarPostulante(id, req).subscribe({
@@ -1278,10 +1481,10 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  async exportarExcelAdmin(): Promise<void> {
-    const postulantes = this.postulantesFiltrados();
+  async exportarExcelAdmin(modalidad: 'Postulante' | 'CambioPuesto' = 'Postulante'): Promise<void> {
+    const postulantes = modalidad === 'CambioPuesto' ? this.cambiosPuestoFiltrados() : this.postulantesFiltrados();
     if (postulantes.length === 0) {
-      this.mostrarMensaje('No hay postulantes en el filtro actual para exportar.', true);
+      this.mostrarMensaje(`No hay ${modalidad === 'CambioPuesto' ? 'trabajadores' : 'postulantes'} en el filtro actual para exportar.`, true);
       return;
     }
 
@@ -1308,21 +1511,40 @@ export class AdminPanelComponent implements OnInit {
         throw new Error('ExcelJS Workbook constructor no disponible');
       }
       const libro = new WorkbookCtor();
-      const resumen = libro.addWorksheet('Reporte General');
-      resumen.columns = [
-        { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 20 },
-        { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 24 },
-        { header: 'POSTULANTE', key: 'nombre', width: 34 },
-        { header: 'DNI', key: 'dni', width: 14 },
-        { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
-        { header: 'EDAD', key: 'edad', width: 10 },
-        { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
-        { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
-        { header: 'ÁREA', key: 'area', width: 24 },
-        { header: 'STATUS', key: 'status', width: 24 },
-        { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
-        { header: 'ENCARGADO', key: 'encargado', width: 30 }
-      ];
+      const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General');
+      if (modalidad === 'CambioPuesto') {
+        resumen.columns = [
+          { header: 'FECHA DE REGISTRO', key: 'fechaPost', width: 20 },
+          { header: 'CÓDIGO TRABAJADOR', key: 'codigo', width: 20 },
+          { header: 'TRABAJADOR', key: 'nombre', width: 34 },
+          { header: 'DNI', key: 'dni', width: 14 },
+          { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
+          { header: 'EDAD', key: 'edad', width: 10 },
+          { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
+          { header: 'ÁREA ACTUAL', key: 'area', width: 24 },
+          { header: 'CARGO ACTUAL', key: 'puesto', width: 28 },
+          { header: 'NUEVA ÁREA', key: 'areaDest', width: 24 },
+          { header: 'NUEVO PUESTO', key: 'puestoDest', width: 28 },
+          { header: 'STATUS', key: 'status', width: 24 },
+          { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+          { header: 'ENCARGADO', key: 'encargado', width: 30 }
+        ];
+      } else {
+        resumen.columns = [
+          { header: 'FECHA DE POSTULACIÓN', key: 'fechaPost', width: 20 },
+          { header: 'FUENTE DE RECLUTAMIENTO', key: 'fuente', width: 24 },
+          { header: 'POSTULANTE', key: 'nombre', width: 34 },
+          { header: 'DNI', key: 'dni', width: 14 },
+          { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
+          { header: 'EDAD', key: 'edad', width: 10 },
+          { header: 'NÚMERO CELULAR', key: 'celular', width: 18 },
+          { header: 'PUESTO APLICADO', key: 'puesto', width: 30 },
+          { header: 'ÁREA', key: 'area', width: 24 },
+          { header: 'STATUS', key: 'status', width: 24 },
+          { header: 'COMENTARIOS', key: 'comentarios', width: 48 },
+          { header: 'ENCARGADO', key: 'encargado', width: 30 }
+        ];
+      }
 
       for (const p of postulantes) {
         const fechaBase = p.fechaInicioEvaluacion || p.fechaCreacion;
@@ -1338,20 +1560,39 @@ export class AdminPanelComponent implements OnInit {
         const comentarios = p.pruebasCompletadas > 0
           ? `DISC: ${buscarRes(p.dni, 'DISC')} | I.C.: ${buscarRes(p.dni, 'InstruccionesComplejas')}`
           : 'Pendiente de rendir evaluaciones';
-        resumen.addRow({
-          fechaPost: fechaPostStr,
-          fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
-          nombre: p.nombreCompleto.toUpperCase(),
-          dni: p.dni,
-          fechaNac: fechaNacStr,
-          edad: calcEdad(p.fechaNacimiento),
-          celular: p.celular ?? '',
-          puesto: (p.puesto ?? '').toUpperCase(),
-          area: (p.areaTrabajo ?? '-').toUpperCase(),
-          status: statusTexto,
-          comentarios,
-          encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
-        });
+        if (modalidad === 'CambioPuesto') {
+          resumen.addRow({
+            fechaPost: fechaPostStr,
+            codigo: (p.codigoTrabajador ?? '-').toUpperCase(),
+            nombre: p.nombreCompleto.toUpperCase(),
+            dni: p.dni,
+            fechaNac: fechaNacStr,
+            edad: calcEdad(p.fechaNacimiento),
+            celular: p.celular ?? '',
+            area: (p.areaTrabajo ?? '-').toUpperCase(),
+            puesto: (p.puesto ?? '').toUpperCase(),
+            areaDest: (p.areaDestino ?? '-').toUpperCase(),
+            puestoDest: (p.puestoDestino ?? '-').toUpperCase(),
+            status: statusTexto,
+            comentarios,
+            encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
+          });
+        } else {
+          resumen.addRow({
+            fechaPost: fechaPostStr,
+            fuente: (p.fuenteReclutamiento ?? '-').toUpperCase(),
+            nombre: p.nombreCompleto.toUpperCase(),
+            dni: p.dni,
+            fechaNac: fechaNacStr,
+            edad: calcEdad(p.fechaNacimiento),
+            celular: p.celular ?? '',
+            puesto: (p.puesto ?? '').toUpperCase(),
+            area: (p.areaTrabajo ?? '-').toUpperCase(),
+            status: statusTexto,
+            comentarios,
+            encargado: (p.encargado ?? 'ADMINISTRADOR RR. HH.').toUpperCase()
+          });
+        }
       }
 
       resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
@@ -1361,10 +1602,11 @@ export class AdminPanelComponent implements OnInit {
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
         cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
       });
+      const colComentarios = modalidad === 'CambioPuesto' ? 13 : 11;
       resumen.eachRow((row: any, number: number) => {
         if (number > 1) {
           row.eachCell((cell: any, colNumber: number) => {
-            cell.alignment = { vertical: 'middle', horizontal: colNumber === 11 ? 'left' : 'center', wrapText: true };
+            cell.alignment = { vertical: 'middle', horizontal: colNumber === colComentarios ? 'left' : 'center', wrapText: true };
             if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
           });
         }
@@ -1374,7 +1616,8 @@ export class AdminPanelComponent implements OnInit {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `Reporte_Evaluaciones_HIALPESA_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Cambio_Puesto_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
+      link.setAttribute('download', `${prefijo}_${new Date().toISOString().slice(0, 10)}.xlsx`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
