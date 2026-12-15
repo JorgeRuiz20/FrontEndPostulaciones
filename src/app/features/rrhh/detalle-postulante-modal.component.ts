@@ -48,7 +48,7 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
           <div class="postulante-meta-card">
             <div class="meta-item" *ngIf="postulante.codigoTrabajador"><span class="meta-label">Código de Trabajador:</span><span class="meta-val">{{ postulante.codigoTrabajador }}</span></div>
             <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
-            <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área donde trabaja:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
+            <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Cargo / Puesto actual:</span><span class="meta-val">{{ postulante.puesto || 'No registrado' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nueva área a la que postula:</span><span class="meta-val">{{ postulante.areaDestino || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nuevo puesto al que postula:</span><span class="meta-val">{{ postulante.puestoDestino || 'No registrado' }}</span></div>

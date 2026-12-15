@@ -790,7 +790,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>{{ editandoEsCambioPuesto() ? 'Área donde trabaja' : 'Área de trabajo' }}</label>
+                  <label>{{ editandoEsCambioPuesto() ? 'Área actual' : 'Área de trabajo' }}</label>
                   <input type="text" [(ngModel)]="formPostulante.areaTrabajo" name="pArea" maxlength="150" />
                 </div>
                 <div class="form-group">

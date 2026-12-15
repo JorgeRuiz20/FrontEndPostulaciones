@@ -64,7 +64,7 @@ interface PruebaSeleccionada {
             </div>
 
             <div class="form-group" [class.full-width]="modalidad === 'CambioPuesto'">
-              <label for="area-trabajo">{{ modalidad === 'CambioPuesto' ? 'Área donde trabaja *' : 'Área de trabajo *' }}</label>
+              <label for="area-trabajo">{{ modalidad === 'CambioPuesto' ? 'Área actual *' : 'Área de trabajo *' }}</label>
               <div class="combobox-wrapper">
                 <input
                   id="area-trabajo"
