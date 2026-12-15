@@ -1511,7 +1511,9 @@ export class AdminPanelComponent implements OnInit {
         throw new Error('ExcelJS Workbook constructor no disponible');
       }
       const libro = new WorkbookCtor();
-      const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General');
+      const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General', {
+        views: [{ state: 'frozen', ySplit: 1, showGridLines: true }]
+      });
       if (modalidad === 'CambioPuesto') {
         resumen.columns = [
           { header: 'FECHA DE REGISTRO', key: 'fechaPost', width: 20 },
@@ -1595,18 +1597,32 @@ export class AdminPanelComponent implements OnInit {
         }
       }
 
+      const bordeCelda = {
+        top: { style: 'thin' as const, color: { argb: 'FFCBD5E1' } },
+        left: { style: 'thin' as const, color: { argb: 'FFCBD5E1' } },
+        bottom: { style: 'thin' as const, color: { argb: 'FFCBD5E1' } },
+        right: { style: 'thin' as const, color: { argb: 'FFCBD5E1' } }
+      };
+      const bordeCabecera = {
+        top: { style: 'thin' as const, color: { argb: 'FF335C81' } },
+        left: { style: 'thin' as const, color: { argb: 'FF335C81' } },
+        bottom: { style: 'thin' as const, color: { argb: 'FF335C81' } },
+        right: { style: 'thin' as const, color: { argb: 'FF335C81' } }
+      };
       resumen.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: resumen.columnCount } };
       resumen.getRow(1).height = 32;
       resumen.getRow(1).eachCell((cell: any) => {
         cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF173858' } };
         cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = bordeCabecera;
       });
       const colComentarios = modalidad === 'CambioPuesto' ? 13 : 11;
       resumen.eachRow((row: any, number: number) => {
         if (number > 1) {
-          row.eachCell((cell: any, colNumber: number) => {
+          row.eachCell({ includeEmpty: true }, (cell: any, colNumber: number) => {
             cell.alignment = { vertical: 'middle', horizontal: colNumber === colComentarios ? 'left' : 'center', wrapText: true };
+            cell.border = bordeCelda;
             if (number % 2 === 0) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
           });
         }
