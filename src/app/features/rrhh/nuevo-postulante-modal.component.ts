@@ -685,7 +685,8 @@ interface PruebaSeleccionada {
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
     }
-    .form-group.full-width {
+    .form-group.full-width,
+    .form-section-title.full-width {
       grid-column: 1 / -1;
     }
     .form-group label {
