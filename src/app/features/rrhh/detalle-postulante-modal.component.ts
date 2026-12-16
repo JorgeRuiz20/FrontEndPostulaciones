@@ -1148,8 +1148,43 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       border-top: 1px solid var(--color-border);
       display: flex;
       justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
     }
     .pdf-error { color: #991b1b; margin-right: auto; }
+    .disc-table-box, .ic-table-wrap, .audit-table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 900px) {
+      .modal-backdrop { padding: 0.75rem; }
+      .modal-header { padding: 1.15rem 1.25rem; }
+      .modal-body { padding: 1.15rem 1.25rem; }
+      .modal-footer { padding: 0.9rem 1.25rem; }
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0.45rem; }
+      .modal-window { max-height: 95vh; border-radius: var(--radius-md); }
+      .modal-header { padding: 0.95rem 1rem; gap: 0.5rem; }
+      .modal-header h2 { font-size: 1.15rem; }
+      .subtitle { font-size: 0.84rem; overflow-wrap: anywhere; }
+      .modal-body { padding: 0.95rem 1rem; gap: 0.95rem; }
+      .postulante-meta-card { grid-template-columns: 1fr; padding: 0.85rem 1rem; gap: 0.6rem; }
+      .eval-row-btn { padding: 0.6rem 0.75rem; font-size: 0.85rem; }
+      .evaluaciones-navegacion { justify-content: center; gap: 0.45rem; }
+      .evaluaciones-navegacion button { flex: 1 1 44%; font-size: 0.82rem; padding: 0.45rem 0.6rem; }
+      .nav-counter { width: 100%; text-align: center; order: -1; }
+      .modal-footer {
+        padding: 0.85rem 1rem;
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 0.5rem;
+      }
+      .modal-footer button { width: 100%; justify-content: center; }
+      .pdf-error { margin-right: 0; text-align: center; font-size: 0.84rem; }
+    }
   `]
 })
 export class DetallePostulanteModalComponent implements OnInit {

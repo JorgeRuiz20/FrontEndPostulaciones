@@ -981,7 +981,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .form-group input, .form-group select { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
     .chk-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer; }
     .error-banner { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.7rem; border-radius: var(--radius-sm); font-size: 0.88rem; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+    .modal-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
     .dash-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
     .dash-kpi { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 0.35rem; }
     .dash-kpi-lbl { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); }
@@ -1042,7 +1042,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
       .data-table { min-width: 660px; }
       .data-table th, .data-table td { padding: 0.65rem 0.7rem; font-size: 0.82rem; }
       .form-row { grid-template-columns: 1fr; }
-      .modal-window { padding: 1.1rem; }
+      .modal-backdrop { padding: 0.5rem; }
+      .modal-window { padding: 1.05rem; max-height: 94vh; }
+      .modal-footer { flex-direction: column-reverse; align-items: stretch; gap: 0.5rem; }
+      .modal-footer button { width: 100%; justify-content: center; }
     }
   `]
 })
