@@ -5,6 +5,7 @@ import { DetallePostulanteDto, DetalleEvaluacionPostulanteDto, PruebaCatalogoDto
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { ReportePostulantePdfService } from '../../core/services/reporte-postulante-pdf.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-detalle-postulante-modal',
@@ -1155,6 +1156,7 @@ export class DetallePostulanteModalComponent implements OnInit {
   private readonly reportePdf = inject(ReportePostulantePdfService);
   private readonly catalogo = inject(CatalogoService);
   private readonly rrhh = inject(RRHHService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   @Input() postulante!: DetallePostulanteDto;
   @Output() onCerrar = new EventEmitter<void>();
   @Output() onAsignadas = new EventEmitter<void>();
@@ -1185,13 +1187,20 @@ export class DetallePostulanteModalComponent implements OnInit {
 
   haySeleccion(): boolean { return this.pruebasDisponibles.some(p => p.seleccionada); }
 
-  asignarPruebas(): void {
+  async asignarPruebas(): Promise<void> {
     if (this.asignando()) return;
     const seleccion = this.pruebasDisponibles.filter(p => p.seleccionada);
     if (!seleccion.length || seleccion.some(p => !Number.isInteger(p.minutos) || p.minutos < 1 || p.minutos > 120)) {
       this.mensajeAsignacion.set('Selecciona al menos una prueba y una duración entre 1 y 120 minutos.'); return;
     }
-    if (!window.confirm(`¿Asignar ${seleccion.length} prueba(s) a ${this.postulante.nombres} ${this.postulante.apellidos}? No se enviará correo automáticamente.`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Confirmar asignación de pruebas',
+      message: `¿Asignar ${seleccion.length} prueba(s) adicional(es) a ${this.postulante.nombres} ${this.postulante.apellidos}?`,
+      detail: 'No se enviará correo automáticamente al postulante.',
+      confirmText: 'Sí, asignar pruebas',
+      variant: 'primary'
+    });
+    if (!ok) return;
     this.asignando.set(true);
     this.rrhh.asignarPruebas(this.postulante.id, seleccion.map(p => ({ codigoPrueba: p.codigo, minutosDuracion: p.minutos }))).subscribe({
       next: res => { this.asignando.set(false); this.mostrandoAsignacion.set(false); this.pruebasDisponibles = []; this.mensajeAsignacion.set(`${res.asignadas} prueba(s) asignada(s).`); this.onAsignadas.emit(); },

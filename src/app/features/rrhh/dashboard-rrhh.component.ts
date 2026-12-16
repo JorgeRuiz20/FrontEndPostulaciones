@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from '../../core/models/models';
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
@@ -987,6 +988,7 @@ export class DashboardRRHHComponent implements OnInit {
   private rrhhService = inject(RRHHService);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private confirmDialog = inject(ConfirmDialogService);
 
   sidebarAbierto = signal(true);
   tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto'>('resumen');
@@ -1224,9 +1226,16 @@ export class DashboardRRHHComponent implements OnInit {
     });
   }
 
-  reenviarCorreo(p: PostulanteResumenDto): void {
+  async reenviarCorreo(p: PostulanteResumenDto): Promise<void> {
     if (this.correoEnProceso()) return;
-    if (!window.confirm(`¿Deseas reenviar el correo de acceso a ${p.nombreCompleto} (${p.email})?`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Reenviar correo de acceso?',
+      message: `¿Deseas reenviar las credenciales de acceso a ${p.nombreCompleto}?`,
+      detail: `Correo destino: ${p.email}`,
+      confirmText: 'Sí, reenviar correo',
+      variant: 'primary'
+    });
+    if (!ok) return;
     this.correoEnProceso.set(p.id);
     this.rrhhService.reenviarAcceso(p.id).subscribe({
       next: (res) => {
@@ -1238,9 +1247,16 @@ export class DashboardRRHHComponent implements OnInit {
     });
   }
 
-  restablecerAcceso(p: PostulanteResumenDto): void {
+  async restablecerAcceso(p: PostulanteResumenDto): Promise<void> {
     if (this.correoEnProceso()) return;
-    if (!window.confirm(`¿Deseas restablecer el acceso de ${p.nombreCompleto} y enviar nuevas credenciales a ${p.email}? La clave y el enlace anteriores dejarán de funcionar.`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Restablecer acceso por 24 horas?',
+      message: `¿Deseas restablecer el acceso de ${p.nombreCompleto} y enviar nuevas credenciales a ${p.email}?`,
+      detail: 'La clave y el enlace anteriores dejarán de funcionar.',
+      confirmText: 'Sí, restablecer acceso',
+      variant: 'warning'
+    });
+    if (!ok) return;
     this.correoEnProceso.set(p.id);
     this.rrhhService.restablecerAcceso(p.id).subscribe({
       next: (res) => {

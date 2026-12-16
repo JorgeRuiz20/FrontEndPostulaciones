@@ -2,11 +2,13 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './core/services/auth.service';
+import { ConfirmDialogService } from './core/services/confirm-dialog.service';
+import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink],
+  imports: [CommonModule, RouterOutlet, RouterLink, ConfirmDialogComponent],
   template: `
     <header class="app-header">
       <a routerLink="/" class="app-brand" title="Inicio - Portal HIALPESA">
@@ -60,6 +62,8 @@ import { AuthService } from './core/services/auth.service';
     <main class="app-main-content">
       <router-outlet></router-outlet>
     </main>
+
+    <app-confirm-dialog></app-confirm-dialog>
   `,
   styles: [`
     :host {
@@ -90,6 +94,7 @@ import { AuthService } from './core/services/auth.service';
 export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
+  private confirmDialog = inject(ConfirmDialogService);
   logoError = false;
 
   private readonly onGlobalInput = (ev: Event): void => {
@@ -121,7 +126,18 @@ export class AppComponent implements OnInit, OnDestroy {
     document.removeEventListener('input', this.onGlobalInput, true);
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Cerrar sesión?',
+      message: '¿Estás seguro de salir del portal?',
+      detail: this.authService.isPostulante()
+        ? 'Si estás en medio de una evaluación, asegúrate de haber guardado o finalizado antes de salir.'
+        : undefined,
+      confirmText: 'Sí, cerrar sesión',
+      cancelText: 'Permanecer',
+      variant: 'warning'
+    });
+    if (!ok) return;
     this.authService.logout();
   }
 }

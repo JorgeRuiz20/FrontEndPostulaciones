@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { EvaluacionesService } from '../../core/services/evaluaciones.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/models/models';
 
 @Component({
@@ -538,6 +539,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private catalogo = inject(CatalogoService);
   private ngZone = inject(NgZone);
+  private confirmDialog = inject(ConfirmDialogService);
 
   readonly maxCambiosPestana = 3;
   cambiosPestana = signal(0);
@@ -674,7 +676,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     this.archivoCvSeleccionado.set(file);
   }
 
-  guardarFicha(): void {
+  async guardarFicha(): Promise<void> {
     const user = this.authService.currentUser();
     if (!user?.postulanteId || this.guardandoFicha()) return;
     if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim() || !this.celular.trim()) {
@@ -693,6 +695,14 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
       this.errorFicha.set('Por favor adjunta tu Currículum Vitae en formato PDF o Word (máx. 5 MB).');
       return;
     }
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Guardar datos personales?',
+      message: '¿Confirmas que tu fecha de nacimiento, celular, formación y CV son correctos?',
+      detail: 'Una vez guardados, pasarás a las instrucciones de evaluación.',
+      confirmText: 'Sí, guardar y continuar',
+      variant: 'primary'
+    });
+    if (!ok) return;
     this.guardandoFicha.set(true);
     this.errorFicha.set(null);
     const postulanteId = user.postulanteId;

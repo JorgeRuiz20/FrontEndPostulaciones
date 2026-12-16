@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PruebaCatalogoDto, CrearPostulanteRequest, AreaConPuestosDto } from '../../core/models/models';
 
 interface PruebaSeleccionada {
@@ -950,6 +951,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
   private rrhhService = inject(RRHHService);
   private catalogoService = inject(CatalogoService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   tipoMotivo = signal<'CambioPuesto' | 'CambioArea' | 'Otros' | null>(null);
   motivoPersonalizado = '';
@@ -1363,7 +1365,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     }
   }
 
-  guardar(): void {
+  async guardar(): Promise<void> {
     if (this.loading()) return;
     const esCambio = this.modalidad === 'CambioPuesto';
     const tipoM = this.tipoMotivo();
@@ -1397,7 +1399,16 @@ export class NuevoPostulanteModalComponent implements OnInit {
       return;
     }
 
-    if (this.enviarCorreoInmediato && !window.confirm(`Al registrar a ${this.nombres.trim()} ${this.apellidos.trim()}, se enviará un correo de acceso a ${this.email.trim()}. ¿Deseas continuar?`)) return;
+    const ok = await this.confirmDialog.confirm({
+      title: esCambio ? 'Confirmar registro de trabajador' : 'Confirmar registro de postulante',
+      message: `¿Confirmas registrar a ${this.nombres.trim()} ${this.apellidos.trim()} (DNI ${this.dni.trim()}) con ${pruebasSel.length} prueba(s) asignada(s)?`,
+      detail: this.enviarCorreoInmediato
+        ? `Se enviará inmediatamente un correo con sus credenciales de acceso a ${this.email.trim()}.`
+        : 'El registro se creará sin enviar correo automático.',
+      confirmText: this.enviarCorreoInmediato ? 'Registrar y enviar correo' : 'Sí, registrar',
+      variant: 'primary'
+    });
+    if (!ok) return;
 
     this.loading.set(true);
     this.errorMsg.set(null);

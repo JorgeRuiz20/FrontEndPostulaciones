@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../core/services/admin.service';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import {
   UsuarioInternoDto,
   PostulanteResumenDto,
@@ -1049,6 +1050,7 @@ export class AdminPanelComponent implements OnInit {
   private adminService = inject(AdminService);
   private rrhhService = inject(RRHHService);
   private authService = inject(AuthService);
+  private confirmDialog = inject(ConfirmDialogService);
 
   esSuperAdmin = this.authService.isSuperAdmin;
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1337,12 +1339,36 @@ export class AdminPanelComponent implements OnInit {
     this.modalUsuarioAbierto.set(true);
   }
 
-  guardarUsuario(): void {
+  async guardarUsuario(): Promise<void> {
     if (this.guardandoModal()) return;
     this.errorModal.set(null);
+    const id = this.editandoUsuarioId();
+
+    const ok = await this.confirmDialog.confirm(
+      !id
+        ? {
+            title: 'Confirmar registro de usuario interno',
+            message: `¿Crear la cuenta ${this.formUsuario.username.trim().toUpperCase()} con rol ${this.formUsuario.rol}?`,
+            detail: this.formUsuario.enviarCorreoInmediato && this.formUsuario.email.trim()
+              ? `Se enviarán sus credenciales de acceso a ${this.formUsuario.email.trim()}.`
+              : 'Se generará la contraseña sin envío automático de correo.',
+            confirmText: 'Sí, crear usuario',
+            variant: 'primary'
+          }
+        : {
+            title: 'Confirmar actualización de usuario',
+            message: `¿Guardar los cambios de ${this.formUsuario.username.trim().toUpperCase()}?`,
+            detail: !this.formUsuario.activo
+              ? 'ATENCIÓN: Estás desactivando esta cuenta. El usuario perderá acceso inmediatamente.'
+              : `Rol asignado: ${this.formUsuario.rol}.`,
+            confirmText: 'Sí, guardar cambios',
+            variant: !this.formUsuario.activo ? 'danger' : 'warning'
+          }
+    );
+    if (!ok) return;
+
     this.guardandoModal.set(true);
 
-    const id = this.editandoUsuarioId();
     if (!id) {
       const req: CrearUsuarioInternoRequest = {
         username: this.formUsuario.username.trim(),
@@ -1388,11 +1414,17 @@ export class AdminPanelComponent implements OnInit {
     }
   }
 
-  restablecerUsuario(u: UsuarioInternoDto): void {
-    const aviso = u.email
-      ? `Se generará una nueva contraseña para ${u.username} y se enviará a ${u.email}. ¿Continuar?`
-      : `El usuario ${u.username} no tiene correo registrado. Se generará una nueva contraseña para copiar. ¿Continuar?`;
-    if (!window.confirm(aviso)) return;
+  async restablecerUsuario(u: UsuarioInternoDto): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Restablecer contraseña?',
+      message: u.email
+        ? `Se generará una nueva contraseña para ${u.username} y se enviará a ${u.email}.`
+        : `El usuario ${u.username} no tiene correo registrado. Se generará una nueva contraseña para copiar.`,
+      detail: 'La contraseña anterior dejará de funcionar.',
+      confirmText: 'Sí, restablecer',
+      variant: 'warning'
+    });
+    if (!ok) return;
     this.adminService.restablecerUsuario(u.id, !!u.email).subscribe({
       next: (res) => {
         const extra = res.correoEnviado ? ` Correo enviado a ${u.email}.` : '';
@@ -1402,8 +1434,15 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  eliminarUsuario(u: UsuarioInternoDto): void {
-    if (!window.confirm(`¿Eliminar al usuario ${u.username} (${u.rol})? Esta acción no se puede deshacer.`)) return;
+  async eliminarUsuario(u: UsuarioInternoDto): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Eliminar usuario interno?',
+      message: `¿Estás seguro de eliminar al usuario ${u.username} (${u.rol})?`,
+      detail: 'Esta acción es irreversible y revocará su acceso de inmediato.',
+      confirmText: 'Sí, eliminar',
+      variant: 'danger'
+    });
+    if (!ok) return;
     this.adminService.eliminarUsuario(u.id).subscribe({
       next: () => {
         this.cargarTodo();
@@ -1441,9 +1480,16 @@ export class AdminPanelComponent implements OnInit {
     this.errorModal.set(null);
   }
 
-  guardarPostulanteEditado(): void {
+  async guardarPostulanteEditado(): Promise<void> {
     const id = this.editandoPostulanteId();
     if (!id || this.guardandoModal()) return;
+    const ok = await this.confirmDialog.confirm({
+      title: 'Confirmar edición de expediente',
+      message: `¿Guardar los cambios realizados para ${this.formPostulante.nombres.trim()} ${this.formPostulante.apellidos.trim()} (DNI ${this.formPostulante.dni.trim()})?`,
+      confirmText: 'Sí, guardar cambios',
+      variant: 'warning'
+    });
+    if (!ok) return;
     this.guardandoModal.set(true);
     this.errorModal.set(null);
 
@@ -1476,8 +1522,15 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  reenviarPostulante(p: PostulanteResumenDto): void {
-    if (!window.confirm(`¿Reenviar el correo de acceso a ${p.email}?`)) return;
+  async reenviarPostulante(p: PostulanteResumenDto): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Reenviar correo de acceso?',
+      message: `¿Deseas reenviar las credenciales de acceso a ${p.nombreCompleto}?`,
+      detail: `Correo destino: ${p.email}`,
+      confirmText: 'Sí, reenviar correo',
+      variant: 'primary'
+    });
+    if (!ok) return;
     this.adminService.reenviarAccesoPostulante(p.id).subscribe({
       next: (res) => {
         this.cargarTodo();
@@ -1487,8 +1540,15 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  restablecerPostulante(p: PostulanteResumenDto): void {
-    if (!window.confirm(`¿Restablecer acceso de ${p.nombreCompleto} (DNI ${p.dni}) por 24 horas y enviar correo?`)) return;
+  async restablecerPostulante(p: PostulanteResumenDto): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Restablecer acceso por 24 horas?',
+      message: `¿Restablecer el acceso de ${p.nombreCompleto} (DNI ${p.dni}) y enviar nuevas credenciales?`,
+      detail: `La contraseña y el enlace anteriores dejarán de funcionar. Correo destino: ${p.email}`,
+      confirmText: 'Sí, restablecer acceso',
+      variant: 'warning'
+    });
+    if (!ok) return;
     this.adminService.restablecerAccesoPostulante(p.id).subscribe({
       next: (res) => {
         this.cargarTodo();
@@ -1498,8 +1558,15 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  eliminarPostulante(p: PostulanteResumenDto): void {
-    if (!window.confirm(`¿Eliminar al postulante ${p.nombreCompleto} (DNI ${p.dni})?`)) return;
+  async eliminarPostulante(p: PostulanteResumenDto): Promise<void> {
+    const ok = await this.confirmDialog.confirm({
+      title: '¿Eliminar registro?',
+      message: `¿Estás seguro de eliminar a ${p.nombreCompleto} (DNI ${p.dni})?`,
+      detail: 'Se ocultará el expediente y se revocará su acceso al portal.',
+      confirmText: 'Sí, eliminar',
+      variant: 'danger'
+    });
+    if (!ok) return;
     this.adminService.eliminarPostulante(p.id).subscribe({
       next: () => {
         this.cargarTodo();
