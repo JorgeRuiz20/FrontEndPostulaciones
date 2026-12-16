@@ -303,11 +303,9 @@ interface PruebaSeleccionada {
               </div>
             </div>
 
-            @if (modalidad === 'CambioPuesto') {
+            @if (modalidad === 'CambioPuesto' && tipoMotivo() === 'CambioArea') {
               <div class="form-group full-width">
-                <label for="area-destino">
-                  {{ tipoMotivo() === 'Otros' ? 'Nueva área (opcional)' : (tipoMotivo() === 'CambioArea' ? 'Nueva área destino *' : 'Nueva área a la que postula *') }}
-                </label>
+                <label for="area-destino">Nueva área a la que postula *</label>
                 <div class="combobox-wrapper">
                   <input
                     id="area-destino"
@@ -320,7 +318,7 @@ interface PruebaSeleccionada {
                     name="areaDestino"
                     placeholder="Buscar o seleccionar nueva área..."
                     autocomplete="off"
-                    [required]="tipoMotivo() !== 'Otros'"
+                    required
                     maxlength="150"
                   />
                   @if (areaDestino()) {
@@ -371,11 +369,12 @@ interface PruebaSeleccionada {
                 </div>
               </div>
 
+            }
+
+            @if (modalidad === 'CambioPuesto' && (tipoMotivo() === 'CambioPuesto' || tipoMotivo() === 'CambioArea')) {
               <div class="form-group full-width">
                 <div class="label-row">
-                  <label for="puesto-destino">
-                    {{ tipoMotivo() === 'CambioPuesto' ? 'Nuevo puesto al que postula *' : 'Nuevo puesto (opcional — si cambia de cargo)' }}
-                  </label>
+                  <label for="puesto-destino">Nuevo puesto al que postula *</label>
                   @if (areaDestinoTienePuestosMapeados()) {
                     <button
                       type="button"
@@ -402,7 +401,7 @@ interface PruebaSeleccionada {
                     name="puestoDestino"
                     placeholder="Buscar o seleccionar nuevo puesto..."
                     autocomplete="off"
-                    [required]="tipoMotivo() === 'CambioPuesto'"
+                    required
                     maxlength="150"
                   />
                   @if (puestoDestino()) {
@@ -1001,7 +1000,8 @@ export class NuevoPostulanteModalComponent implements OnInit {
   });
 
   puestosDelAreaDestinoActual = computed(() => {
-    const areaNorm = this.normalizarTexto(this.areaDestino());
+    const areaRef = this.tipoMotivo() === 'CambioPuesto' ? this.areaTrabajo() : this.areaDestino();
+    const areaNorm = this.normalizarTexto(areaRef);
     if (!areaNorm) return [];
     const match = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaNorm);
     return match?.puestos ?? [];
@@ -1355,8 +1355,8 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const esCambio = this.modalidad === 'CambioPuesto';
     const tipoM = this.tipoMotivo();
     const motivoFinal = esCambio ? this.motivoResumen() : '';
-    const requiereAreaDest = esCambio && (tipoM === 'CambioPuesto' || tipoM === 'CambioArea');
-    const requierePuestoDest = esCambio && tipoM === 'CambioPuesto';
+    const requiereAreaDest = esCambio && tipoM === 'CambioArea';
+    const requierePuestoDest = esCambio && (tipoM === 'CambioPuesto' || tipoM === 'CambioArea');
 
     if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || (tipoM === 'Otros' && !this.motivoPersonalizado.trim()) || (requiereAreaDest && !this.areaDestino().trim()) || (requierePuestoDest && !this.puestoDestino().trim())))) {
       this.errorMsg.set('Por favor complete todos los campos obligatorios (*).');
@@ -1396,13 +1396,13 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
     const areaDestNorm = this.normalizarTexto(this.areaDestino());
     const areaDestCanonica = esCambio
-      ? (this.areaDestino().trim()
+      ? (tipoM === 'CambioArea' && this.areaDestino().trim()
         ? (this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaDestNorm)?.nombre ?? this.areaDestino().trim())
         : areaCanonica)
       : null;
     const puestoDestNorm = this.normalizarTexto(this.puestoDestino());
     const puestoDestCanonico = esCambio
-      ? (this.puestoDestino().trim()
+      ? ((tipoM === 'CambioPuesto' || tipoM === 'CambioArea') && this.puestoDestino().trim()
         ? (this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoDestNorm) ?? this.puestoDestino().trim())
         : puestoCanonico)
       : null;
