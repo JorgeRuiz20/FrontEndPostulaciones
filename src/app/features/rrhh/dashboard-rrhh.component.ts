@@ -624,14 +624,29 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     @media (max-width: 860px) {
       .rrhh-shell {
         flex-direction: column;
+        gap: 0.85rem;
       }
       .rrhh-sidebar, .rrhh-sidebar.collapsed {
         width: 100%;
         position: static;
+        padding: 0.65rem 0.75rem;
       }
-      .rrhh-sidebar.collapsed .sidebar-nav {
+      .sidebar-top {
+        display: none;
+      }
+      .sidebar-nav, .rrhh-sidebar.collapsed .sidebar-nav {
         flex-direction: row;
-        justify-content: space-around;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.45rem;
+        padding-bottom: 0.15rem;
+      }
+      .sidebar-item, .rrhh-sidebar.collapsed .sidebar-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.84rem;
       }
     }
     .rrhh-header-row {
@@ -938,10 +953,17 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
       .header-action-btns button { width: 100%; }
       .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
       .dash-kpi-strip { grid-template-columns: 1fr; }
+      .charts-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .chart-card { padding: 1rem; }
+      .donut-layout { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .alert-item { flex-wrap: wrap; }
       .filter-bar-card { padding: 0.85rem; gap: 0.75rem; }
       .search-input-group { min-width: 100%; }
       .filter-select-group { width: 100%; justify-content: space-between; }
       .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; }
+      .table-container-card { -webkit-overflow-scrolling: touch; }
+      .postulantes-table { min-width: 660px; }
+      .postulantes-table th, .postulantes-table td { padding: 0.65rem 0.75rem; font-size: 0.82rem; }
     }
   `]
 })

@@ -910,9 +910,23 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .admin-main { flex: 1; min-width: 0; }
     @media (max-width: 860px) {
-      .admin-shell { flex-direction: column; }
-      .admin-sidebar, .admin-sidebar.collapsed { width: 100%; position: static; }
-      .admin-sidebar.collapsed .sidebar-nav { flex-direction: row; justify-content: space-around; }
+      .admin-shell { flex-direction: column; gap: 0.85rem; }
+      .admin-sidebar, .admin-sidebar.collapsed { width: 100%; position: static; padding: 0.65rem 0.75rem; }
+      .sidebar-top { display: none; }
+      .sidebar-nav, .admin-sidebar.collapsed .sidebar-nav {
+        flex-direction: row;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.45rem;
+        padding-bottom: 0.15rem;
+      }
+      .sidebar-item, .admin-sidebar.collapsed .sidebar-item {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 0.5rem 0.8rem;
+        font-size: 0.84rem;
+      }
     }
     .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .top-header h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.25rem; }
@@ -1008,11 +1022,18 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
       .header-actions button { width: 100%; }
       .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
       .dash-kpi-strip { grid-template-columns: 1fr; }
+      .charts-grid, .bottom-grid { grid-template-columns: 1fr; }
+      .chart-card { padding: 1rem; }
+      .donut-layout { flex-direction: column; align-items: flex-start; gap: 1rem; }
+      .alert-item { flex-wrap: wrap; }
       .filters-bar { padding: 0.85rem; gap: 0.75rem; }
       .search-input-group { min-width: 100%; }
       .filter-select-group { width: 100%; justify-content: space-between; }
       .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; }
       .filters-bar .btn-secondary { width: 100%; }
+      .table-container { -webkit-overflow-scrolling: touch; }
+      .data-table { min-width: 660px; }
+      .data-table th, .data-table td { padding: 0.65rem 0.7rem; font-size: 0.82rem; }
       .form-row { grid-template-columns: 1fr; }
       .modal-window { padding: 1.1rem; }
     }
