@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './core/services/auth.service';
@@ -70,9 +70,38 @@ import { AuthService } from './core/services/auth.service';
     }
   `]
 })
-export class AppComponent {
+export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
+
+  private readonly onGlobalInput = (ev: Event): void => {
+    const el = ev.target as HTMLInputElement | HTMLTextAreaElement | null;
+    if (!el) return;
+    const tag = el.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') return;
+    if (tag === 'INPUT') {
+      const type = ((el as HTMLInputElement).type || 'text').toLowerCase();
+      if (type !== 'text' && type !== 'search') return;
+    }
+    if (el.hasAttribute('data-no-uppercase') || el.name === 'username' || el.name === 'uUsername') return;
+    const upper = el.value.toUpperCase();
+    if (el.value !== upper) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = upper;
+      if (start !== null && end !== null) {
+        try { el.setSelectionRange(start, end); } catch {}
+      }
+    }
+  };
+
+  ngOnInit(): void {
+    document.addEventListener('input', this.onGlobalInput, true);
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('input', this.onGlobalInput, true);
+  }
 
   logout(): void {
     this.authService.logout();

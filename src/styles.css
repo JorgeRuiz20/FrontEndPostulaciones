@@ -216,3 +216,9 @@ body {
     justify-content: space-between;
   }
 }
+
+/* Estandarización global a MAYÚSCULAS en entradas de texto (excluye correo, contraseña y usuario de acceso) */
+input[type="text"]:not([data-no-uppercase]):not([name="username"]):not([name="uUsername"]),
+textarea:not([data-no-uppercase]) {
+  text-transform: uppercase;
+}

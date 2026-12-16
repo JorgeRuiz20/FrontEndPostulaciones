@@ -60,15 +60,15 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Fecha de nacimiento *</label>
-            <input type="date" [(ngModel)]="fechaNacimiento" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="date" [(ngModel)]="fechaNacimiento" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Número celular *</label>
-            <input type="tel" [ngModel]="celular" (ngModelChange)="celular = ($event || '').replace(/\D/g, '').slice(0, 9)" inputmode="numeric" maxlength="9" placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="tel" [ngModel]="celular" (ngModelChange)="celular = ($event || '').replace(/\D/g, '').slice(0, 9)" inputmode="numeric" maxlength="9" required placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Formación académica *</label>
-            <select [(ngModel)]="formacionAcademica" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
+            <select [(ngModel)]="formacionAcademica" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
               <option value="">Seleccione nivel</option>
               <option value="Secundaria completa">Secundaria completa</option>
               <option value="Técnico en curso / egresado">Técnico en curso / egresado</option>
@@ -80,7 +80,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           </div>
           <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Especialidad / Carrera *</label>
-            <input type="text" [(ngModel)]="especialidad" maxlength="150" placeholder="Ej: Ingeniería Industrial, Administración..." style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
+            <input type="text" [(ngModel)]="especialidad" required maxlength="150" placeholder="Ej: INGENIERÍA INDUSTRIAL, ADMINISTRACIÓN..." style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
         </div>
         <div style="display:flex;justify-content:flex-end;">
@@ -653,8 +653,8 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     this.errorFicha.set(null);
     this.evaluacionesService.guardarMiFicha(user.postulanteId, {
       fechaNacimiento: this.fechaNacimiento,
-      formacionAcademica: this.formacionAcademica,
-      especialidad: this.especialidad.trim(),
+      formacionAcademica: this.formacionAcademica.toUpperCase(),
+      especialidad: this.especialidad.trim().toUpperCase(),
       celular: this.celular.trim()
     }).subscribe({
       next: () => {
