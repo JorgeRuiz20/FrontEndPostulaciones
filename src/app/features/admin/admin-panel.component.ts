@@ -852,8 +852,9 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     </div>
   `,
   styles: [`
-    .admin-wrapper { max-width: none; margin: 0; width: 100%; }
-    .admin-shell { display: flex; gap: 1.5rem; align-items: flex-start; }
+    :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
+    .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }
+    .admin-shell { display: flex; gap: 1.5rem; align-items: flex-start; width: 100%; max-width: 100%; }
     .admin-sidebar {
       width: 245px;
       flex-shrink: 0;
@@ -910,22 +911,22 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .admin-main { flex: 1; min-width: 0; }
     @media (max-width: 860px) {
-      .admin-shell { flex-direction: column; gap: 0.85rem; }
-      .admin-sidebar, .admin-sidebar.collapsed { width: 100%; position: static; padding: 0.65rem 0.75rem; }
+      .admin-shell { flex-direction: column; align-items: stretch; gap: 0.85rem; width: 100%; max-width: 100%; }
+      .admin-main { width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden; }
+      .admin-sidebar, .admin-sidebar.collapsed { width: 100%; max-width: 100%; position: static; padding: 0.65rem; }
       .sidebar-top { display: none; }
       .sidebar-nav, .admin-sidebar.collapsed .sidebar-nav {
-        flex-direction: row;
-        justify-content: flex-start;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.45rem;
-        padding-bottom: 0.15rem;
       }
       .sidebar-item, .admin-sidebar.collapsed .sidebar-item {
-        flex: 0 0 auto;
+        justify-content: flex-start;
         white-space: nowrap;
-        padding: 0.5rem 0.8rem;
-        font-size: 0.84rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0.55rem 0.65rem;
+        font-size: 0.8rem;
       }
     }
     .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
@@ -1017,21 +1018,26 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: var(--radius-sm); }
     .empty-muted { color: var(--color-text-muted); font-size: 0.86rem; margin: 0.5rem 0; }
     @media (max-width: 640px) {
-      .top-header h1 { font-size: 1.45rem; }
+      .top-header { flex-direction: column; align-items: stretch; gap: 0.75rem; margin-bottom: 1rem; }
+      .top-header h1 { font-size: 1.35rem; }
+      .subtitle { font-size: 0.85rem; }
       .header-actions { width: 100%; }
-      .header-actions button { width: 100%; }
-      .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-      .dash-kpi-strip { grid-template-columns: 1fr; }
-      .charts-grid, .bottom-grid { grid-template-columns: 1fr; }
-      .chart-card { padding: 1rem; }
+      .header-actions button { width: 100%; justify-content: center; text-align: center; }
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+      .metric-card { padding: 0.85rem; min-width: 0; }
+      .metric-num { font-size: 1.45rem; }
+      .metric-title { font-size: 0.76rem; overflow-wrap: anywhere; }
+      .dash-kpi-strip { grid-template-columns: minmax(0, 1fr); }
+      .charts-grid, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+      .chart-card { padding: 0.95rem; min-width: 0; }
       .donut-layout { flex-direction: column; align-items: flex-start; gap: 1rem; }
       .alert-item { flex-wrap: wrap; }
-      .filters-bar { padding: 0.85rem; gap: 0.75rem; }
-      .search-input-group { min-width: 100%; }
-      .filter-select-group { width: 100%; justify-content: space-between; }
-      .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; }
+      .filters-bar { flex-direction: column; align-items: stretch; padding: 0.85rem; gap: 0.7rem; width: 100%; }
+      .search-input-group { width: 100%; min-width: 0; }
+      .filter-select-group { width: 100%; min-width: 0; justify-content: space-between; }
+      .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; max-width: 100%; }
       .filters-bar .btn-secondary { width: 100%; }
-      .table-container { -webkit-overflow-scrolling: touch; }
+      .table-container { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .data-table { min-width: 660px; }
       .data-table th, .data-table td { padding: 0.65rem 0.7rem; font-size: 0.82rem; }
       .form-row { grid-template-columns: 1fr; }

@@ -62,18 +62,27 @@ import { AuthService } from './core/services/auth.service';
     </main>
   `,
   styles: [`
+    :host {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     .app-main-content {
       flex: 1;
       display: flex;
       flex-direction: column;
       padding: 1.25rem 1.5rem;
-      max-width: none;
+      max-width: 100%;
       margin: 0;
       width: 100%;
+      overflow-x: hidden;
     }
     @media (max-width: 768px) {
       .app-main-content {
-        padding: 1rem 0.5rem;
+        padding: 0.9rem 0.65rem;
       }
     }
   `]
