@@ -73,8 +73,9 @@ export class ReportePostulantePdfService {
     const date = (value?: string): string => value ? new Date(value).toLocaleString('es-PE') : '-';
 
     header();
-    title(postulante.modalidad === 'CambioPuesto' ? 'Expediente individual — Cambio de Puesto' : 'Expediente individual de evaluaciones');
+    title(postulante.modalidad === 'CambioPuesto' ? `Expediente individual — ${postulante.motivoCambio || 'Trabajador Interno'}` : 'Expediente individual de evaluaciones');
     if (postulante.codigoTrabajador) line('Código de Trabajador', postulante.codigoTrabajador);
+    if (postulante.modalidad === 'CambioPuesto') line('Motivo', postulante.motivoCambio || 'Cambio de Puesto');
     line(postulante.modalidad === 'CambioPuesto' ? 'Trabajador' : 'Postulante', `${postulante.nombres} ${postulante.apellidos}`);
     line('DNI', postulante.dni);
     if (postulante.fechaNacimiento) {

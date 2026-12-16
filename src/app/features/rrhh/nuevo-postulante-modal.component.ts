@@ -21,15 +21,63 @@ interface PruebaSeleccionada {
       <div class="modal-window">
         
         <div class="modal-header">
-          <h2>{{ modalidad === 'CambioPuesto' ? 'Registrar Cambio de Puesto y Asignar Pruebas' : 'Registrar Postulante y Asignar Pruebas' }}</h2>
+          <h2>
+            @if (modalidad === 'CambioPuesto') {
+              {{ tipoMotivo() ? 'Nuevo Cambio — ' + motivoResumen() : 'Nuevo Cambio — Seleccione el Motivo' }}
+            } @else {
+              Registrar Postulante y Asignar Pruebas
+            }
+          </h2>
           <button type="button" class="btn-close" (click)="cerrar()">✕</button>
         </div>
 
+        @if (modalidad === 'CambioPuesto' && !tipoMotivo()) {
+          <div class="motivo-selector-body">
+            <p class="motivo-intro">Seleccione el motivo por el cual se evaluará al trabajador interno:</p>
+            <div class="motivos-grid">
+              <button type="button" class="motivo-card" (click)="seleccionarTipoMotivo('CambioPuesto')">
+                <span class="motivo-icon">💼</span>
+                <div class="motivo-text">
+                  <strong>Cambio de Puesto</strong>
+                  <span>Postulación a un nuevo cargo, ascenso o promoción interna.</span>
+                </div>
+                <span class="motivo-arrow">→</span>
+              </button>
+              <button type="button" class="motivo-card" (click)="seleccionarTipoMotivo('CambioArea')">
+                <span class="motivo-icon">🏢</span>
+                <div class="motivo-text">
+                  <strong>Cambio de Área</strong>
+                  <span>Traslado a otra área de trabajo manteniendo o ajustando su cargo.</span>
+                </div>
+                <span class="motivo-arrow">→</span>
+              </button>
+              <button type="button" class="motivo-card" (click)="seleccionarTipoMotivo('Otros')">
+                <span class="motivo-icon">📝</span>
+                <div class="motivo-text">
+                  <strong>Otros Motivos</strong>
+                  <span>Incremento salarial, evaluación de desempeño, ratificación u otro motivo.</span>
+                </div>
+                <span class="motivo-arrow">→</span>
+              </button>
+            </div>
+            <div class="motivo-footer">
+              <button type="button" class="btn-secondary" (click)="cerrar()">Cancelar</button>
+            </div>
+          </div>
+        } @else {
         <form (ngSubmit)="guardar()" class="modal-form">
+          @if (modalidad === 'CambioPuesto') {
+            <div class="motivo-banner">
+              <span>Motivo seleccionado: <strong>{{ motivoResumen() }}</strong></span>
+              <button type="button" class="btn-link-motivo" (click)="tipoMotivo.set(null)">← Cambiar motivo</button>
+            </div>
+          }
+
           <div class="form-grid">
 
             @if (modalidad === 'CambioPuesto') {
-              <div class="form-group full-width">
+              <div class="form-section-title full-width">1. Datos del Trabajador</div>
+              <div class="form-group">
                 <label for="codigo-trabajador">Código del Trabajador *</label>
                 <input
                   id="codigo-trabajador"
@@ -48,7 +96,7 @@ interface PruebaSeleccionada {
               <input type="text" [ngModel]="dni" (ngModelChange)="dni = ($event || '').replace(/\D/g, '').slice(0, 8)" name="dni" placeholder="Ej. 72839401" inputmode="numeric" pattern="[0-9]{8}" required minlength="8" maxlength="8" />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" [class.full-width]="modalidad === 'CambioPuesto'">
               <label>Correo Electrónico *</label>
               <input type="email" [(ngModel)]="email" name="email" [placeholder]="modalidad === 'CambioPuesto' ? 'trabajador@hialpesa.com' : 'postulante@ejemplo.com'" required />
             </div>
@@ -62,6 +110,29 @@ interface PruebaSeleccionada {
               <label>Apellidos *</label>
               <input type="text" [(ngModel)]="apellidos" name="apellidos" placeholder="Apellidos" required />
             </div>
+
+            @if (modalidad === 'CambioPuesto') {
+              <div class="form-section-title full-width">2. Situación Actual y Destino</div>
+              @if (tipoMotivo() === 'Otros') {
+                <div class="form-group full-width">
+                  <label for="motivo-detalle">Especifique el motivo *</label>
+                  <input
+                    id="motivo-detalle"
+                    type="text"
+                    [(ngModel)]="motivoPersonalizado"
+                    name="motivoPersonalizado"
+                    placeholder="Ej. Incremento Salarial, Evaluación de Desempeño..."
+                    maxlength="100"
+                    required
+                  />
+                  <div class="motivo-chips">
+                    <button type="button" class="motivo-chip" (click)="motivoPersonalizado = 'Incremento Salarial'">Incremento Salarial</button>
+                    <button type="button" class="motivo-chip" (click)="motivoPersonalizado = 'Evaluación de Desempeño'">Evaluación de Desempeño</button>
+                    <button type="button" class="motivo-chip" (click)="motivoPersonalizado = 'Ratificación / Renovación'">Ratificación / Renovación</button>
+                  </div>
+                </div>
+              }
+            }
 
             <div class="form-group" [class.full-width]="modalidad === 'CambioPuesto'">
               <label for="area-trabajo">{{ modalidad === 'CambioPuesto' ? 'Área actual *' : 'Área de trabajo *' }}</label>
@@ -234,7 +305,9 @@ interface PruebaSeleccionada {
 
             @if (modalidad === 'CambioPuesto') {
               <div class="form-group full-width">
-                <label for="area-destino">Nueva área a la que postula *</label>
+                <label for="area-destino">
+                  {{ tipoMotivo() === 'Otros' ? 'Nueva área (opcional)' : (tipoMotivo() === 'CambioArea' ? 'Nueva área destino *' : 'Nueva área a la que postula *') }}
+                </label>
                 <div class="combobox-wrapper">
                   <input
                     id="area-destino"
@@ -247,7 +320,7 @@ interface PruebaSeleccionada {
                     name="areaDestino"
                     placeholder="Buscar o seleccionar nueva área..."
                     autocomplete="off"
-                    required
+                    [required]="tipoMotivo() !== 'Otros'"
                     maxlength="150"
                   />
                   @if (areaDestino()) {
@@ -300,7 +373,9 @@ interface PruebaSeleccionada {
 
               <div class="form-group full-width">
                 <div class="label-row">
-                  <label for="puesto-destino">Nuevo puesto al que postula *</label>
+                  <label for="puesto-destino">
+                    {{ tipoMotivo() === 'CambioPuesto' ? 'Nuevo puesto al que postula *' : 'Nuevo puesto (opcional — si cambia de cargo)' }}
+                  </label>
                   @if (areaDestinoTienePuestosMapeados()) {
                     <button
                       type="button"
@@ -327,7 +402,7 @@ interface PruebaSeleccionada {
                     name="puestoDestino"
                     placeholder="Buscar o seleccionar nuevo puesto..."
                     autocomplete="off"
-                    required
+                    [required]="tipoMotivo() === 'CambioPuesto'"
                     maxlength="150"
                   />
                   @if (puestoDestino()) {
@@ -433,11 +508,12 @@ interface PruebaSeleccionada {
           <div class="modal-footer">
             <button type="button" class="btn-secondary" (click)="cerrar()">Cancelar</button>
             <button type="submit" class="btn-primary" [disabled]="loading() || !dni || !nombres || !email">
-              {{ loading() ? 'Registrando...' : 'Registrar y Asignar' }}
+              {{ loading() ? 'Registrando...' : (modalidad === 'CambioPuesto' ? 'Registrar Cambio' : 'Registrar y Asignar') }}
             </button>
           </div>
 
         </form>
+        }
 
       </div>
     </div>
@@ -488,6 +564,122 @@ interface PruebaSeleccionada {
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
+    }
+    .motivo-selector-body {
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .motivo-intro {
+      color: var(--color-text-muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .motivos-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .motivo-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 1.1rem 1.25rem;
+      background: #f8fafc;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .motivo-card:hover {
+      background: #fff7ed;
+      border-color: var(--color-primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(240, 90, 34, 0.12);
+    }
+    .motivo-icon {
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+    .motivo-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .motivo-text strong {
+      font-size: 1rem;
+      color: var(--color-text-main);
+    }
+    .motivo-text span {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+    }
+    .motivo-arrow {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+    .motivo-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+    .motivo-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius-sm);
+      color: #9a3412;
+      font-size: 0.9rem;
+    }
+    .btn-link-motivo {
+      background: transparent;
+      border: none;
+      color: #c2410c;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .form-section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1e3a8a;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--color-border);
+      margin-top: 0.25rem;
+    }
+    .motivo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .motivo-chip {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--color-text-main);
+      cursor: pointer;
+    }
+    .motivo-chip:hover {
+      background: #fff7ed;
+      border-color: var(--color-primary);
+      color: #c2410c;
     }
     .form-grid {
       display: grid;
@@ -747,6 +939,8 @@ export class NuevoPostulanteModalComponent implements OnInit {
   private rrhhService = inject(RRHHService);
   private catalogoService = inject(CatalogoService);
 
+  tipoMotivo = signal<'CambioPuesto' | 'CambioArea' | 'Otros' | null>(null);
+  motivoPersonalizado = '';
   codigoTrabajador = '';
   dni = '';
   nombres = '';
@@ -1136,6 +1330,19 @@ export class NuevoPostulanteModalComponent implements OnInit {
     this.onCerrar.emit();
   }
 
+  seleccionarTipoMotivo(tipo: 'CambioPuesto' | 'CambioArea' | 'Otros'): void {
+    this.tipoMotivo.set(tipo);
+    this.errorMsg.set(null);
+  }
+
+  motivoResumen(): string {
+    const t = this.tipoMotivo();
+    if (t === 'CambioPuesto') return 'Cambio de Puesto';
+    if (t === 'CambioArea') return 'Cambio de Área';
+    if (t === 'Otros') return this.motivoPersonalizado.trim() || 'Otros Motivos';
+    return 'Cambio de Puesto';
+  }
+
   aplicarTipo(): void {
     if (this.tipoPostulante === 'Personalizado') return;
     for (const prueba of this.pruebasDisponibles) {
@@ -1146,7 +1353,12 @@ export class NuevoPostulanteModalComponent implements OnInit {
   guardar(): void {
     if (this.loading()) return;
     const esCambio = this.modalidad === 'CambioPuesto';
-    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || !this.areaDestino().trim() || !this.puestoDestino().trim()))) {
+    const tipoM = this.tipoMotivo();
+    const motivoFinal = esCambio ? this.motivoResumen() : '';
+    const requiereAreaDest = esCambio && (tipoM === 'CambioPuesto' || tipoM === 'CambioArea');
+    const requierePuestoDest = esCambio && tipoM === 'CambioPuesto';
+
+    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || (tipoM === 'Otros' && !this.motivoPersonalizado.trim()) || (requiereAreaDest && !this.areaDestino().trim()) || (requierePuestoDest && !this.puestoDestino().trim())))) {
       this.errorMsg.set('Por favor complete todos los campos obligatorios (*).');
       return;
     }
@@ -1158,7 +1370,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
       this.errorMsg.set('Ingrese un correo electrónico válido.');
       return;
     }
-    if ([this.nombres, this.apellidos, this.puesto(), this.areaTrabajo(), this.codigoTrabajador, this.areaDestino(), this.puestoDestino()].some(v => /[<>]/.test(v))) {
+    if ([this.nombres, this.apellidos, this.puesto(), this.areaTrabajo(), this.codigoTrabajador, this.areaDestino(), this.puestoDestino(), this.motivoPersonalizado].some(v => /[<>]/.test(v))) {
       this.errorMsg.set('Los campos de texto no pueden contener caracteres < o >.');
       return;
     }
@@ -1184,11 +1396,15 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
     const areaDestNorm = this.normalizarTexto(this.areaDestino());
     const areaDestCanonica = esCambio
-      ? (this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaDestNorm)?.nombre ?? this.areaDestino().trim())
+      ? (this.areaDestino().trim()
+        ? (this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaDestNorm)?.nombre ?? this.areaDestino().trim())
+        : areaCanonica)
       : null;
     const puestoDestNorm = this.normalizarTexto(this.puestoDestino());
     const puestoDestCanonico = esCambio
-      ? (this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoDestNorm) ?? this.puestoDestino().trim())
+      ? (this.puestoDestino().trim()
+        ? (this.todosLosPuestos().find(p => this.normalizarTexto(p) === puestoDestNorm) ?? this.puestoDestino().trim())
+        : puestoCanonico)
       : null;
 
     const req: CrearPostulanteRequest = {
@@ -1199,9 +1415,10 @@ export class NuevoPostulanteModalComponent implements OnInit {
       puesto: puestoCanonico,
       tipoPostulante: this.tipoPostulante,
       areaTrabajo: areaCanonica,
-      fuenteReclutamiento: esCambio ? 'Cambio de Puesto' : this.fuenteReclutamiento,
+      fuenteReclutamiento: esCambio ? motivoFinal : this.fuenteReclutamiento,
       modalidad: this.modalidad,
       codigoTrabajador: esCambio ? this.codigoTrabajador.trim().toUpperCase() : null,
+      motivoCambio: esCambio ? motivoFinal : null,
       areaDestino: areaDestCanonica,
       puestoDestino: puestoDestCanonico,
       fechaNacimiento: this.fechaNacimiento ? this.fechaNacimiento : null,

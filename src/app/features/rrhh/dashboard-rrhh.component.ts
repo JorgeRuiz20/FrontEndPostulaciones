@@ -68,11 +68,11 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
               class="sidebar-item"
               [class.active]="tabActiva() === 'cambio-puesto'"
               (click)="tabActiva.set('cambio-puesto')"
-              title="Cambio de Puesto"
+              title="Trabajadores"
             >
-              <span class="nav-icon">🔄</span>
+              <span class="nav-icon">👷</span>
               @if (sidebarAbierto()) {
-                <span class="nav-label">Cambio de Puesto</span>
+                <span class="nav-label">Trabajadores</span>
               }
             </button>
           </nav>
@@ -88,15 +88,15 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
               </div>
             } @else if (tabActiva() === 'cambio-puesto') {
               <div>
-                <h1>Cambio de Puesto</h1>
-                <p class="subtitle">Evaluaciones internas para trabajadores en cambio de puesto o promoción &mdash; HIALPESA</p>
+                <h1>Trabajadores</h1>
+                <p class="subtitle">Evaluaciones internas por cambio de puesto, cambio de área u otros motivos &mdash; HIALPESA</p>
               </div>
               <div class="header-action-btns">
                 <button type="button" class="btn-secondary" (click)="exportarExcel('CambioPuesto')">
                   📊 Exportar a Excel
                 </button>
                 <button type="button" class="btn-primary" (click)="abrirModalNuevo('CambioPuesto')">
-                  + Registrar Cambio de Puesto
+                  + Nuevo Cambio
                 </button>
               </div>
             } @else {
@@ -393,7 +393,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                     <td class="td-dni">
                       <ng-container *ngIf="tabActiva() === 'cambio-puesto'; else soloDni">
                         <strong>{{ p.codigoTrabajador || '-' }}</strong>
-                        <div class="email-subtext">DNI {{ p.dni }}</div>
+                        <div class="email-subtext">DNI {{ p.dni }} · {{ p.motivoCambio || 'Cambio de Puesto' }}</div>
                       </ng-container>
                       <ng-template #soloDni>
                         <strong>{{ p.dni }}</strong>
@@ -1252,11 +1252,12 @@ export class DashboardRRHHComponent implements OnInit {
       return edad;
     };
 
-    const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General', { views: [{ state: 'frozen', ySplit: 1, showGridLines: true }] });
+    const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Trabajadores' : 'Reporte General', { views: [{ state: 'frozen', ySplit: 1, showGridLines: true }] });
     if (modalidad === 'CambioPuesto') {
       resumen.columns = [
         { header: 'FECHA DE REGISTRO', key: 'fechaPost', width: 22 },
         { header: 'CÓDIGO TRABAJADOR', key: 'codigo', width: 22 },
+        { header: 'MOTIVO', key: 'motivo', width: 24 },
         { header: 'TRABAJADOR', key: 'nombre', width: 34 },
         { header: 'DNI', key: 'dni', width: 16 },
         { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 24 },
@@ -1304,6 +1305,7 @@ export class DashboardRRHHComponent implements OnInit {
         resumen.addRow({
           fechaPost: fechaPostStr,
           codigo: (p.codigoTrabajador ?? '-').toUpperCase(),
+          motivo: (p.motivoCambio ?? 'CAMBIO DE PUESTO').toUpperCase(),
           nombre: p.nombreCompleto.toUpperCase(),
           dni: p.dni,
           fechaNac: fechaNacStr,
@@ -1355,7 +1357,7 @@ export class DashboardRRHHComponent implements OnInit {
       cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
       cell.border = bordeCabecera;
     });
-    const colComentarios = modalidad === 'CambioPuesto' ? 13 : 11;
+    const colComentarios = modalidad === 'CambioPuesto' ? 14 : 11;
     resumen.eachRow((row, number) => {
       if (number > 1) {
         row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
@@ -1370,7 +1372,7 @@ export class DashboardRRHHComponent implements OnInit {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Cambio_Puesto_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
+    const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Trabajadores_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
     link.setAttribute('download', `${prefijo}_${new Date().toISOString().slice(0, 10)}.xlsx`);
     document.body.appendChild(link);
     link.click();

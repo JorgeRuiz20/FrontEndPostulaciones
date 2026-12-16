@@ -60,6 +60,7 @@ export interface PostulanteResumenDto {
   encargado?: string | null;
   modalidad?: string | null;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
   fechaInicioEvaluacion?: string | null;
@@ -100,6 +101,7 @@ export interface CrearPostulanteRequest {
   procesoId?: string;
   modalidad?: string | null;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
   pruebas: AsignacionPruebaConfig[];
@@ -117,6 +119,7 @@ export interface DetallePostulanteDto {
   encargado?: string | null;
   modalidad?: string | null;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
   fechaInicioEvaluacion?: string | null;
@@ -305,6 +308,7 @@ export interface ActualizarPostulanteAdminRequest {
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
 }
@@ -379,6 +383,7 @@ export interface ReporteFilaExcelDto {
   postulanteId?: string;
   modalidad?: string;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaTrabajo?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
@@ -437,6 +442,7 @@ export interface ActualizarPostulanteAdminRequest {
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
   codigoTrabajador?: string | null;
+  motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
 }

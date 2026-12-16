@@ -83,11 +83,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               class="sidebar-item"
               [class.active]="tabActiva() === 'cambio-puesto'"
               (click)="tabActiva.set('cambio-puesto')"
-              title="Cambio de Puesto"
+              title="Trabajadores"
             >
-              <span class="nav-icon">🔄</span>
+              <span class="nav-icon">👷</span>
               @if (sidebarAbierto()) {
-                <span class="nav-label">Cambio de Puesto</span>
+                <span class="nav-label">Trabajadores</span>
               }
             </button>
           </nav>
@@ -112,12 +112,12 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
             } @else if (tabActiva() === 'cambio-puesto') {
               <div>
-                <h1>Cambio de Puesto</h1>
-                <p class="subtitle">Evaluaciones internas para trabajadores en cambio de puesto o promoción</p>
+                <h1>Trabajadores</h1>
+                <p class="subtitle">Evaluaciones internas por cambio de puesto, cambio de área u otros motivos</p>
               </div>
               <div class="header-actions">
                 <button type="button" class="btn-primary" (click)="abrirNuevoRegistro('CambioPuesto')">
-                  + Nuevo Cambio de Puesto
+                  + Nuevo Cambio
                 </button>
               </div>
             } @else {
@@ -625,7 +625,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <tr>
                   <td>
                     <div class="cand-name">{{ p.codigoTrabajador || '-' }}</div>
-                    <div class="cand-sub">DNI {{ p.dni }}</div>
+                    <div class="cand-sub">DNI {{ p.dni }} · {{ p.motivoCambio || 'Cambio de Puesto' }}</div>
                   </td>
                   <td>
                     <div class="cand-name">{{ p.nombreCompleto }}</div>
@@ -763,9 +763,15 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </div>
             <form (ngSubmit)="guardarPostulanteEditado()" class="modal-form">
               @if (editandoEsCambioPuesto()) {
-                <div class="form-group">
-                  <label>Código del Trabajador *</label>
-                  <input type="text" [(ngModel)]="formPostulante.codigoTrabajador" name="pCodigo" required maxlength="40" />
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Código del Trabajador *</label>
+                    <input type="text" [(ngModel)]="formPostulante.codigoTrabajador" name="pCodigo" required maxlength="40" />
+                  </div>
+                  <div class="form-group">
+                    <label>Motivo *</label>
+                    <input type="text" [(ngModel)]="formPostulante.motivoCambio" name="pMotivo" required maxlength="100" />
+                  </div>
                 </div>
               }
               <div class="form-row">
@@ -1052,6 +1058,7 @@ export class AdminPanelComponent implements OnInit {
     tipoPostulante: 'Administrativo',
     fuenteReclutamiento: '',
     codigoTrabajador: '',
+    motivoCambio: '',
     areaDestino: '',
     puestoDestino: ''
   };
@@ -1386,6 +1393,7 @@ export class AdminPanelComponent implements OnInit {
       tipoPostulante: p.tipoPostulante ?? 'Administrativo',
       fuenteReclutamiento: p.fuenteReclutamiento ?? '',
       codigoTrabajador: p.codigoTrabajador ?? '',
+      motivoCambio: p.motivoCambio ?? 'Cambio de Puesto',
       areaDestino: p.areaDestino ?? '',
       puestoDestino: p.puestoDestino ?? ''
     };
@@ -1408,6 +1416,7 @@ export class AdminPanelComponent implements OnInit {
       tipoPostulante: this.formPostulante.tipoPostulante || null,
       fuenteReclutamiento: this.formPostulante.fuenteReclutamiento.trim() || null,
       codigoTrabajador: this.editandoEsCambioPuesto() ? (this.formPostulante.codigoTrabajador.trim().toUpperCase() || null) : undefined,
+      motivoCambio: this.editandoEsCambioPuesto() ? (this.formPostulante.motivoCambio.trim() || null) : undefined,
       areaDestino: this.editandoEsCambioPuesto() ? (this.formPostulante.areaDestino.trim() || null) : undefined,
       puestoDestino: this.editandoEsCambioPuesto() ? (this.formPostulante.puestoDestino.trim() || null) : undefined
     };
@@ -1511,13 +1520,14 @@ export class AdminPanelComponent implements OnInit {
         throw new Error('ExcelJS Workbook constructor no disponible');
       }
       const libro = new WorkbookCtor();
-      const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Cambio de Puesto' : 'Reporte General', {
+      const resumen = libro.addWorksheet(modalidad === 'CambioPuesto' ? 'Reporte Trabajadores' : 'Reporte General', {
         views: [{ state: 'frozen', ySplit: 1, showGridLines: true }]
       });
       if (modalidad === 'CambioPuesto') {
         resumen.columns = [
           { header: 'FECHA DE REGISTRO', key: 'fechaPost', width: 20 },
           { header: 'CÓDIGO TRABAJADOR', key: 'codigo', width: 20 },
+          { header: 'MOTIVO', key: 'motivo', width: 24 },
           { header: 'TRABAJADOR', key: 'nombre', width: 34 },
           { header: 'DNI', key: 'dni', width: 14 },
           { header: 'FECHA DE NACIMIENTO', key: 'fechaNac', width: 20 },
@@ -1566,6 +1576,7 @@ export class AdminPanelComponent implements OnInit {
           resumen.addRow({
             fechaPost: fechaPostStr,
             codigo: (p.codigoTrabajador ?? '-').toUpperCase(),
+            motivo: (p.motivoCambio ?? 'CAMBIO DE PUESTO').toUpperCase(),
             nombre: p.nombreCompleto.toUpperCase(),
             dni: p.dni,
             fechaNac: fechaNacStr,
@@ -1617,7 +1628,7 @@ export class AdminPanelComponent implements OnInit {
         cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
         cell.border = bordeCabecera;
       });
-      const colComentarios = modalidad === 'CambioPuesto' ? 13 : 11;
+      const colComentarios = modalidad === 'CambioPuesto' ? 14 : 11;
       resumen.eachRow((row: any, number: number) => {
         if (number > 1) {
           row.eachCell({ includeEmpty: true }, (cell: any, colNumber: number) => {
@@ -1632,7 +1643,7 @@ export class AdminPanelComponent implements OnInit {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Cambio_Puesto_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
+      const prefijo = modalidad === 'CambioPuesto' ? 'Reporte_Trabajadores_HIALPESA' : 'Reporte_Evaluaciones_HIALPESA';
       link.setAttribute('download', `${prefijo}_${new Date().toISOString().slice(0, 10)}.xlsx`);
       document.body.appendChild(link);
       link.click();
