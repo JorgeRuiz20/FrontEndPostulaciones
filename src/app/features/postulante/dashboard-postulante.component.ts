@@ -82,6 +82,15 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Especialidad / Carrera *</label>
             <input type="text" [(ngModel)]="especialidad" required maxlength="150" placeholder="Ej: INGENIERÍA INDUSTRIAL, ADMINISTRACIÓN..." style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
+          <div style="grid-column:1 / -1;">
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">
+              Currículum Vitae (PDF o Word, máx. 5 MB) {{ modalidadFicha === 'CambioPuesto' ? '(Opcional)' : '*' }}
+            </label>
+            <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="onSeleccionarCv($event)" style="width:100%;padding:0.55rem;border:1px dashed #94a3b8;border-radius:6px;background:#f8fafc;" />
+            <div *ngIf="archivoCvSeleccionado() || nombreCvGuardado()" style="margin-top:0.35rem;font-size:0.82rem;color:#166534;font-weight:600;">
+              Archivo seleccionado: {{ archivoCvSeleccionado()?.name || nombreCvGuardado() }}
+            </div>
+          </div>
         </div>
         <div style="display:flex;justify-content:flex-end;">
           <button type="button" class="btn-primary" [disabled]="guardandoFicha()" (click)="guardarFicha()">
@@ -562,6 +571,10 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   formacionAcademica = '';
   especialidad = '';
   celular = '';
+  modalidadFicha = 'Postulante';
+  tieneCv = signal(false);
+  nombreCvGuardado = signal<string | null>(null);
+  archivoCvSeleccionado = signal<File | null>(null);
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -584,6 +597,9 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
         this.formacionAcademica = f.formacionAcademica ?? '';
         this.especialidad = f.especialidad ?? '';
         this.celular = f.celular ?? '';
+        this.modalidadFicha = f.modalidad || 'Postulante';
+        this.tieneCv.set(!!f.tieneCv);
+        this.nombreCvGuardado.set(f.nombreArchivoCv ?? null);
       },
       error: () => this.fichaCompleta.set(true)
     });
@@ -634,6 +650,30 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     this.router.navigate(['/login']);
   }
 
+  onSeleccionarCv(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0] ?? null;
+    if (!file) {
+      this.archivoCvSeleccionado.set(null);
+      return;
+    }
+    const ext = file.name.toLowerCase().split('.').pop() || '';
+    if (!['pdf', 'doc', 'docx'].includes(ext)) {
+      this.errorFicha.set('Formato de CV no permitido. Adjunta un archivo PDF o Word (.pdf, .doc, .docx).');
+      this.archivoCvSeleccionado.set(null);
+      if (input) input.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      this.errorFicha.set('El CV no debe superar los 5 MB.');
+      this.archivoCvSeleccionado.set(null);
+      if (input) input.value = '';
+      return;
+    }
+    this.errorFicha.set(null);
+    this.archivoCvSeleccionado.set(file);
+  }
+
   guardarFicha(): void {
     const user = this.authService.currentUser();
     if (!user?.postulanteId || this.guardandoFicha()) return;
@@ -649,17 +689,38 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
       this.errorFicha.set('Ingresa una especialidad válida.');
       return;
     }
+    if (this.modalidadFicha !== 'CambioPuesto' && !this.tieneCv() && !this.archivoCvSeleccionado()) {
+      this.errorFicha.set('Por favor adjunta tu Currículum Vitae en formato PDF o Word (máx. 5 MB).');
+      return;
+    }
     this.guardandoFicha.set(true);
     this.errorFicha.set(null);
-    this.evaluacionesService.guardarMiFicha(user.postulanteId, {
+    const postulanteId = user.postulanteId;
+    this.evaluacionesService.guardarMiFicha(postulanteId, {
       fechaNacimiento: this.fechaNacimiento,
       formacionAcademica: this.formacionAcademica.toUpperCase(),
       especialidad: this.especialidad.trim().toUpperCase(),
       celular: this.celular.trim()
     }).subscribe({
       next: () => {
-        this.guardandoFicha.set(false);
-        this.fichaCompleta.set(true);
+        const archivoCv = this.archivoCvSeleccionado();
+        if (!archivoCv) {
+          this.guardandoFicha.set(false);
+          this.fichaCompleta.set(true);
+          return;
+        }
+        this.evaluacionesService.subirMiCv(postulanteId, archivoCv).subscribe({
+          next: (res) => {
+            this.guardandoFicha.set(false);
+            this.tieneCv.set(res.tieneCv);
+            this.nombreCvGuardado.set(res.nombreArchivoCv);
+            this.fichaCompleta.set(true);
+          },
+          error: (err) => {
+            this.guardandoFicha.set(false);
+            this.errorFicha.set(err?.error?.mensaje || 'Tus datos se guardaron, pero no se pudo subir el CV. Intenta adjuntarlo nuevamente.');
+          }
+        });
       },
       error: (err) => {
         this.guardandoFicha.set(false);

@@ -66,6 +66,10 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
               <span class="meta-label">Fecha de Envío de Acceso:</span>
               <span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | date:'dd/MM/yyyy HH:mm') : 'No enviado' }}</span>
             </div>
+            <div class="meta-item">
+              <span class="meta-label">Currículum Vitae:</span>
+              <span class="meta-val">{{ postulante.tieneCv ? (postulante.nombreArchivoCv || 'Adjuntado') : 'No adjuntado' }}</span>
+            </div>
           </div>
 
           <!-- Lista ordenada de Evaluaciones Asignadas (fila a fila) -->
@@ -559,6 +563,9 @@ import { ReportePostulantePdfService } from '../../core/services/reporte-postula
 
         <div class="modal-footer">
           <span *ngIf="errorPdf()" role="alert" class="pdf-error">{{ errorPdf() }}</span>
+          <button *ngIf="postulante.tieneCv" type="button" class="btn-secondary" [disabled]="descargandoCv()" (click)="descargarCv()">
+            {{ descargandoCv() ? 'Descargando CV...' : '📄 Descargar CV' }}
+          </button>
           <button type="button" class="btn-secondary" (click)="descargarInformeExcel()">
             📊 Descargar Informe Excel
           </button>
@@ -1503,6 +1510,39 @@ export class DetallePostulanteModalComponent implements OnInit {
     } catch {
       return [];
     }
+  }
+
+  descargandoCv = signal(false);
+
+  descargarCv(): void {
+    if (this.descargandoCv()) return;
+    this.descargandoCv.set(true);
+    this.errorPdf.set(null);
+    this.rrhh.descargarCv(this.postulante.id).subscribe({
+      next: (resp) => {
+        this.descargandoCv.set(false);
+        const blob = resp.body;
+        if (!blob) {
+          this.errorPdf.set('No se pudo descargar el CV.');
+          return;
+        }
+        const disposition = resp.headers.get('content-disposition') || '';
+        const match = /filename\*?=(?:UTF-8'')?"?([^";\n]+)"?/i.exec(disposition);
+        const filename = match?.[1] ? decodeURIComponent(match[1]) : (this.postulante.nombreArchivoCv || `CV_${this.postulante.dni}.pdf`);
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.descargandoCv.set(false);
+        this.errorPdf.set(err?.error?.mensaje || 'No se pudo descargar el CV del postulante.');
+      }
+    });
   }
 
   getTextAnswers(): Array<{ numero: number; respuesta: string }> {

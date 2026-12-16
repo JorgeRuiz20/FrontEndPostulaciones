@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
@@ -46,5 +46,12 @@ export class RRHHService {
 
   obtenerReporteExportar(): Observable<ReporteFilaExcelDto[]> {
     return this.http.get<ReporteFilaExcelDto[]>(`${this.apiUrl}/reporte/exportar`);
+  }
+
+  descargarCv(postulanteId: string): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${this.apiUrl}/postulantes/${postulanteId}/cv`, {
+      observe: 'response',
+      responseType: 'blob'
+    });
   }
 }

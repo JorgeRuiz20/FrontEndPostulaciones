@@ -79,6 +79,8 @@ export interface PostulanteResumenDto {
   fechaEnvioCorreo?: string;
   estadoEnvioCorreo: string;
   fechaCreacion: string;
+  tieneCv?: boolean;
+  nombreArchivoCv?: string | null;
 }
 
 export interface AsignacionPruebaConfig {
@@ -132,6 +134,8 @@ export interface DetallePostulanteDto {
   procesoId: string;
   tokenAcceso: string;
   fechaEnvioCorreo?: string;
+  tieneCv?: boolean;
+  nombreArchivoCv?: string | null;
   evaluaciones: DetalleEvaluacionPostulanteDto[];
 }
 
