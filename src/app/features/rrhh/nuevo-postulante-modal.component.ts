@@ -928,6 +928,18 @@ interface PruebaSeleccionada {
       padding-top: 1rem;
       border-top: 1px solid var(--color-border);
     }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0.65rem; }
+      .modal-window { max-height: 94vh; }
+      .modal-header, .modal-form, .motivo-selector-body { padding: 1rem 1.1rem; }
+      .modal-header h2 { font-size: 1.12rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .prueba-item-row { flex-direction: column; align-items: flex-start; gap: 0.65rem; }
+      .motivo-card { padding: 0.9rem; gap: 0.75rem; }
+      .motivo-banner { flex-direction: column; align-items: flex-start; }
+      .modal-footer { flex-direction: column-reverse; }
+      .modal-footer button { width: 100%; }
+    }
   `]
 })
 export class NuevoPostulanteModalComponent implements OnInit {

@@ -209,7 +209,7 @@ interface WarteggState {
     }
     .wartegg-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
       gap: 1.5rem;
     }
     .cuadro-card {
@@ -308,7 +308,7 @@ interface WarteggState {
     }
     .preguntas-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 1.25rem;
     }
     .pref-field label {
@@ -328,6 +328,12 @@ interface WarteggState {
     }
     .pref-field input:focus {
       border-color: var(--color-primary);
+    }
+    @media (max-width: 640px) {
+      .cuadro-card { padding: 0.9rem; }
+      .preguntas-finales-card { padding: 1rem; }
+      .cuadro-meta-inputs { flex-direction: column; }
+      .input-group.orden-input { flex: 1; }
     }
   `]
 })

@@ -900,8 +900,8 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     .text-orange { color: #c2410c; }
     .dash-progress-track { height: 7px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin: 0.15rem 0; }
     .dash-progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
-    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
+    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.15rem; }
     .chart-card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-sm); }
     .chart-header { margin-bottom: 1rem; }
     .chart-header h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.15rem; }
@@ -931,6 +931,18 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     .actions-group { display: flex; justify-content: flex-end; gap: 0.4rem; flex-wrap: nowrap; white-space: nowrap; }
     .badge-rol { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
     .empty-muted { color: var(--color-text-muted); font-size: 0.86rem; margin: 0.5rem 0; }
+    @media (max-width: 640px) {
+      .rrhh-header-row { margin-bottom: 1.25rem; }
+      .rrhh-header-row h1 { font-size: 1.45rem; }
+      .header-action-btns { width: 100%; flex-direction: column; }
+      .header-action-btns button { width: 100%; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .dash-kpi-strip { grid-template-columns: 1fr; }
+      .filter-bar-card { padding: 0.85rem; gap: 0.75rem; }
+      .search-input-group { min-width: 100%; }
+      .filter-select-group { width: 100%; justify-content: space-between; }
+      .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; }
+    }
   `]
 })
 export class DashboardRRHHComponent implements OnInit {

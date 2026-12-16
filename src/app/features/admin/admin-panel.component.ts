@@ -974,8 +974,8 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .text-orange { color: #c2410c; }
     .dash-progress-track { height: 7px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin: 0.15rem 0; }
     .dash-progress-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
-    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.15rem; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.15rem; margin-bottom: 1.15rem; }
+    .bottom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 1.15rem; }
     .chart-card { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: var(--shadow-sm); }
     .chart-header { margin-bottom: 1rem; }
     .chart-header h3 { font-size: 1.05rem; font-weight: 800; margin: 0 0 0.15rem; }
@@ -1002,6 +1002,20 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .alert-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 260px; overflow-y: auto; }
     .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: var(--radius-sm); }
     .empty-muted { color: var(--color-text-muted); font-size: 0.86rem; margin: 0.5rem 0; }
+    @media (max-width: 640px) {
+      .top-header h1 { font-size: 1.45rem; }
+      .header-actions { width: 100%; }
+      .header-actions button { width: 100%; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .dash-kpi-strip { grid-template-columns: 1fr; }
+      .filters-bar { padding: 0.85rem; gap: 0.75rem; }
+      .search-input-group { min-width: 100%; }
+      .filter-select-group { width: 100%; justify-content: space-between; }
+      .filter-select-group select, .filter-select-group input[type="date"] { flex: 1; min-width: 0; }
+      .filters-bar .btn-secondary { width: 100%; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal-window { padding: 1.1rem; }
+    }
   `]
 })
 export class AdminPanelComponent implements OnInit {

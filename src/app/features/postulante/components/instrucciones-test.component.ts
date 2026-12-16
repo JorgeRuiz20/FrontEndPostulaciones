@@ -74,6 +74,12 @@ interface MarcaFila {
     .x-box { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 800; font-size: 1rem; background: white; transition: all 0.15s ease; }
     .x-box:hover { border-color: var(--color-primary); }
     .x-box.checked { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    @media (max-width: 640px) {
+      .reglas-card { padding: 1rem; }
+      .ic-table th, .ic-table td { padding: 0.5rem 0.5rem; font-size: 0.82rem; }
+      .col-check { width: 50px; }
+      .x-box { width: 34px; height: 34px; }
+    }
   `]
 })
 export class InstruccionesTestComponent implements OnInit {

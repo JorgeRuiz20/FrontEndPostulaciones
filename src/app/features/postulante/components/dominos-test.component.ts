@@ -404,6 +404,16 @@ interface RespuestaFicha {
       font-weight: 700;
       color: var(--color-text-muted);
     }
+    @media (max-width: 640px) {
+      .exercise-card { padding: 1rem; }
+      .response-panel { padding: 1rem; }
+      .ficha-input-container { gap: 1rem; justify-content: center; }
+      .exercise-image-wrapper { padding: 0.5rem; max-height: 360px; }
+      .dot-btn { width: 40px; height: 40px; font-size: 1rem; }
+      .exercise-actions { flex-wrap: wrap; gap: 0.5rem; }
+      .exercise-actions button { flex: 1; min-width: 110px; }
+      .step-indicator { width: 100%; text-align: center; order: -1; }
+    }
   `]
 })
 export class DominosTestComponent implements OnInit {
