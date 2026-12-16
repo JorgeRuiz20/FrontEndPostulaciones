@@ -28,7 +28,6 @@ import { AuthService } from '../../core/services/auth.service';
               id="usuario"
               type="text"
               name="usuario"
-              data-no-uppercase
               [(ngModel)]="usuario"
               placeholder="Ej. 12345678 o usuario"
               maxlength="60"

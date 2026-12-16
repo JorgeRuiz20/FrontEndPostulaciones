@@ -92,7 +92,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const type = ((el as HTMLInputElement).type || 'text').toLowerCase();
       if (type !== 'text' && type !== 'search') return;
     }
-    if (el.hasAttribute('data-no-uppercase') || el.name === 'username' || el.name === 'uUsername' || el.name === 'usuario') return;
+    if (el.hasAttribute('data-no-uppercase')) return;
     const upper = el.value.toUpperCase();
     if (el.value !== upper) {
       const start = el.selectionStart;

@@ -244,8 +244,8 @@ body {
   }
 }
 
-/* Estandarización global a MAYÚSCULAS en entradas de texto (excluye correo, contraseña y usuario de acceso) */
-input[type="text"]:not([data-no-uppercase]):not([name="username"]):not([name="uUsername"]):not([name="usuario"]),
+/* Estandarización global a MAYÚSCULAS en entradas de texto (excluye correo y contraseña) */
+input[type="text"]:not([data-no-uppercase]),
 textarea:not([data-no-uppercase]) {
   text-transform: uppercase;
 }
