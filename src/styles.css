@@ -1,5 +1,5 @@
 :root {
-  --color-header: #262d3d;
+  --color-header: #f05a22;
   --color-primary: #f05a22;
   --color-primary-hover: #d94814;
   --color-primary-light: #fff7ed;
@@ -48,13 +48,13 @@ body {
 
 /* Header corporativo superior */
 .app-header {
-  background-color: var(--color-header);
+  background: linear-gradient(135deg, #f05a22 0%, #d94814 100%);
   color: #ffffff;
-  padding: 1.1rem 2rem;
+  padding: 0.95rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 3px 12px rgba(217, 72, 20, 0.25);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -66,6 +66,26 @@ body {
   gap: 0.75rem;
   font-size: 1.15rem;
   letter-spacing: 0.05em;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.brand-logo-wrap {
+  background: #ffffff;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.brand-logo-img {
+  height: 30px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
 }
 
 .app-brand .brand-bold {
@@ -107,19 +127,19 @@ body {
 }
 
 .btn-header-logout {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
   padding: 0.4rem 0.85rem;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-header-logout:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.30);
 }
 
 /* Contenedor y Botones estándar */

@@ -9,11 +9,19 @@ import { AuthService } from './core/services/auth.service';
   imports: [CommonModule, RouterOutlet, RouterLink],
   template: `
     <header class="app-header">
-      <div class="app-brand">
+      <a routerLink="/" class="app-brand" title="Inicio - Portal HIALPESA">
+        <span class="brand-logo-wrap" *ngIf="!logoError">
+          <img
+            src="assets/logo-hialpesa.png"
+            alt="Logo HIALPESA"
+            class="brand-logo-img"
+            (error)="logoError = true"
+          />
+        </span>
         <span class="brand-bold">HIALPESA</span>
         <span class="brand-sep">|</span>
         <span class="brand-sub">PORTAL DE EVALUACIONES</span>
-      </div>
+      </a>
 
       <div class="header-user-badge" *ngIf="authService.isAuthenticated()">
         <div class="header-user-info">
@@ -73,6 +81,7 @@ import { AuthService } from './core/services/auth.service';
 export class AppComponent implements OnInit, OnDestroy {
   authService = inject(AuthService);
   private router = inject(Router);
+  logoError = false;
 
   private readonly onGlobalInput = (ev: Event): void => {
     const el = ev.target as HTMLInputElement | HTMLTextAreaElement | null;

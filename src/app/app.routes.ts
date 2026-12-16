@@ -7,9 +7,10 @@ import { EvaluacionRunnerComponent } from './features/postulante/evaluacion-runn
 import { ProcesoCompletadoComponent } from './features/postulante/proceso-completado.component';
 import { DashboardRRHHComponent } from './features/rrhh/dashboard-rrhh.component';
 import { AdminPanelComponent } from './features/admin/admin-panel.component';
+import { LandingComponent } from './features/public/landing.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', component: LandingComponent },
   { path: 'login', component: LoginComponent },
   { path: 'acceso/:token', component: TokenRedirectComponent },
   { path: 'postulante', component: DashboardPostulanteComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
@@ -17,5 +18,5 @@ export const routes: Routes = [
   { path: 'proceso-completado', component: ProcesoCompletadoComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },
   { path: 'rrhh', component: DashboardRRHHComponent, canActivate: [sessionGuard], data: { roles: ['RecursosHumanos', 'Administrador', 'SuperAdmin'] } },
   { path: 'admin', component: AdminPanelComponent, canActivate: [sessionGuard], data: { roles: ['Administrador', 'SuperAdmin'] } },
-  { path: '**', redirectTo: 'login' }
+  { path: '**', redirectTo: '' }
 ];
