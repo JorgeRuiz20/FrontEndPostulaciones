@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { AuthService } from '../../core/services/auth.service';
         <div class="hero-grid">
           <div class="hero-content">
             <span class="hero-badge">
-              HILANDERÍA DE ALGODÓN PERUANO S.A. &middot; TALENTO HIALPESA
+              {{ tokenAcceso() ? 'INVITACIÓN ACTIVA · TALENTO HIALPESA' : 'HILANDERÍA DE ALGODÓN PERUANO S.A. · TALENTO HIALPESA' }}
             </span>
             <h1 class="hero-title">
               Forma parte de una empresa líder en la industria
@@ -22,13 +22,31 @@ import { AuthService } from '../../core/services/auth.service';
             </h1>
             <p class="hero-subtitle">
               En <strong>HIALPESA</strong> impulsamos el talento, la innovación y el desarrollo
-              profesional. Si recibiste tu invitación de postulación o eres colaborador en proceso
-              de crecimiento interno, este es tu punto de partida.
+              profesional.
+              {{ tokenAcceso()
+                ? 'Tu enlace de evaluación está listo: cuando desees iniciar, presiona el botón naranja de abajo.'
+                : 'Si recibiste tu invitación de postulación o eres colaborador en proceso de crecimiento interno, este es tu punto de partida.' }}
             </p>
 
+            <div *ngIf="errorToken()" class="token-error-box" role="alert">
+              <span>{{ errorToken() }}</span>
+              <a routerLink="/login" class="token-error-link">Ir a Iniciar Sesión &rarr;</a>
+            </div>
+
             <div class="hero-actions">
+              <button
+                *ngIf="tokenAcceso()"
+                type="button"
+                (click)="iniciarConToken()"
+                [disabled]="validandoToken()"
+                class="btn-hero-primary btn-hero-pulse"
+              >
+                <span>{{ validandoToken() ? 'Ingresando a tu evaluación...' : 'Comenzar mi evaluación' }}</span>
+                <span aria-hidden="true" *ngIf="!validandoToken()">&rarr;</span>
+              </button>
+
               <a
-                *ngIf="!authService.isAuthenticated()"
+                *ngIf="!tokenAcceso() && !authService.isAuthenticated()"
                 routerLink="/login"
                 class="btn-hero-primary"
               >
@@ -37,7 +55,7 @@ import { AuthService } from '../../core/services/auth.service';
               </a>
 
               <a
-                *ngIf="authService.isAuthenticated()"
+                *ngIf="!tokenAcceso() && authService.isAuthenticated()"
                 [routerLink]="getDashboardRoute()"
                 class="btn-hero-primary"
               >
@@ -229,7 +247,17 @@ import { AuthService } from '../../core/services/auth.service';
             <h2>¿Ya cuentas con tu usuario o enlace de evaluación?</h2>
             <p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia HIALPESA.</p>
           </div>
+          <button
+            *ngIf="tokenAcceso()"
+            type="button"
+            (click)="iniciarConToken()"
+            [disabled]="validandoToken()"
+            class="btn-cta-white"
+          >
+            {{ validandoToken() ? 'Ingresando...' : 'Comenzar mi evaluación' }} &rarr;
+          </button>
           <a
+            *ngIf="!tokenAcceso()"
             [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'"
             class="btn-cta-white"
           >
@@ -311,15 +339,39 @@ import { AuthService } from '../../core/services/auth.service';
       background: linear-gradient(135deg, #f05a22 0%, #d94814 100%);
       color: #ffffff;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
       font-weight: 700;
       font-size: 0.95rem;
       padding: 0.9rem 1.7rem;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 0.6rem;
       box-shadow: 0 8px 20px rgba(240, 90, 34, 0.28);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-hero-pulse:disabled { opacity: 0.65; cursor: not-allowed; }
+    .token-error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .token-error-link {
+      color: #b91c1c;
+      font-weight: 800;
+      text-decoration: underline;
     }
 
     .btn-hero-primary:hover {
@@ -663,6 +715,9 @@ import { AuthService } from '../../core/services/auth.service';
       background: #ffffff;
       color: #d94814;
       text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
       font-weight: 800;
       padding: 0.9rem 1.6rem;
       border-radius: 10px;
@@ -703,12 +758,32 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     @media (max-width: 600px) {
+      .landing-page {
+        gap: 2rem;
+      }
       .hero-section {
-        padding: 1.75rem 1.25rem;
+        padding: 1.4rem 1.1rem;
       }
 
       .hero-title {
-        font-size: 1.65rem;
+        font-size: 1.55rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .btn-hero-primary,
+      .btn-hero-secondary,
+      .btn-cta-white {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        border: none;
+      }
+
+      .btn-hero-secondary {
+        border: 1px solid #d1d5db;
       }
 
       .hero-stats {
@@ -717,15 +792,48 @@ import { AuthService } from '../../core/services/auth.service';
 
       .steps-section,
       .cta-banner {
-        padding: 1.75rem 1.25rem;
+        padding: 1.4rem 1.1rem;
       }
     }
   `]
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
   authService = inject(AuthService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   heroImgError = false;
   pillarImgError = [false, false, false];
+  tokenAcceso = signal<string | null>(null);
+  validandoToken = signal(false);
+  errorToken = signal<string | null>(null);
+
+  ngOnInit(): void {
+    const token = this.route.snapshot.queryParamMap.get('acceso');
+    if (token && token.trim().length > 0) {
+      this.tokenAcceso.set(token.trim());
+    }
+  }
+
+  iniciarConToken(): void {
+    const token = this.tokenAcceso();
+    if (!token || this.validandoToken()) return;
+    this.validandoToken.set(true);
+    this.errorToken.set(null);
+    this.authService.validarToken(token).subscribe({
+      next: (res) => {
+        this.validandoToken.set(false);
+        if (res.exitoso) {
+          this.router.navigate(['/postulante']);
+        } else {
+          this.errorToken.set(res.mensaje || 'El enlace de acceso no es válido o expiró.');
+        }
+      },
+      error: (err) => {
+        this.validandoToken.set(false);
+        this.errorToken.set(err?.error?.mensaje || 'El enlace de acceso no es válido o expiró.');
+      }
+    });
+  }
 
   scrollToProceso(): void {
     const el = document.getElementById('proceso');

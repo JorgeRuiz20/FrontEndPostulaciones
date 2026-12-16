@@ -78,19 +78,9 @@ export class TokenRedirectComponent implements OnInit {
       return;
     }
 
-    this.authService.validarToken(token).subscribe({
-      next: (res) => {
-        if (res.exitoso) {
-          this.router.navigate(['/postulante']);
-        } else {
-          this.error.set(res.mensaje);
-          this.loading.set(false);
-        }
-      },
-      error: (err) => {
-        this.error.set(err.error?.mensaje || 'El enlace de acceso no es válido.');
-        this.loading.set(false);
-      }
+    this.router.navigate(['/'], {
+      queryParams: { acceso: token },
+      replaceUrl: true
     });
   }
 
