@@ -34,7 +34,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             </div>
             <div *ngIf="mostrandoAsignacion()" class="asignar-panel">
               <p>Seleccione las pruebas adicionales. Las pruebas ya asignadas no se repiten.</p>
-              <p *ngIf="postulante.tokenAcceso.startsWith('USADO-')">El acceso anterior está bloqueado. Para que el postulante pueda ingresar, restablécelo desde la lista de RR. HH. después de asignar.</p>
+              <p *ngIf="postulante.accesoBloqueado">El acceso anterior está bloqueado. Para que el postulante pueda ingresar, restablécelo desde la lista de RR. HH. después de asignar.</p>
               <p *ngIf="pruebasDisponibles.length === 0 && !cargandoCatalogo()">No hay pruebas adicionales disponibles.</p>
               <div *ngFor="let prueba of pruebasDisponibles" class="asignar-fila">
                 <label><input type="checkbox" [(ngModel)]="prueba.seleccionada" [disabled]="asignando()" /> {{ prueba.titulo }}</label>

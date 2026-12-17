@@ -70,7 +70,6 @@ export interface PostulanteResumenDto {
   email: string;
   puesto: string;
   procesoId: string;
-  tokenAcceso: string;
   estadoGeneral: string;
   pruebasPendientes: number;
   pruebasEnCurso: number;
@@ -132,7 +131,7 @@ export interface DetallePostulanteDto {
   email: string;
   puesto: string;
   procesoId: string;
-  tokenAcceso: string;
+  accesoBloqueado: boolean;
   fechaEnvioCorreo?: string;
   tieneCv?: boolean;
   nombreArchivoCv?: string | null;
