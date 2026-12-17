@@ -21,9 +21,10 @@ function esMetodoMutante(method: string): boolean {
   return m === 'POST' || m === 'PUT' || m === 'PATCH' || m === 'DELETE';
 }
 
-function prepararRequest(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
+function prepararRequest(req: HttpRequest<unknown>, token: string | null, csrfMemory: string | null): HttpRequest<unknown> {
   const headers: Record<string, string> = {
-    'ngrok-skip-browser-warning': 'true'
+    'ngrok-skip-browser-warning': 'true',
+    'X-Requested-With': 'XMLHttpRequest'
   };
 
   if (token) {
@@ -31,7 +32,7 @@ function prepararRequest(req: HttpRequest<unknown>, token: string | null): HttpR
   }
 
   if (esMetodoMutante(req.method)) {
-    const xsrf = leerCookie('XSRF-TOKEN');
+    const xsrf = csrfMemory || leerCookie('XSRF-TOKEN');
     if (xsrf) {
       headers['X-XSRF-TOKEN'] = xsrf;
     }
@@ -61,7 +62,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const authService = inject(AuthService);
-  const reqConCredenciales = prepararRequest(req, authService.getAccessToken());
+  const reqConCredenciales = prepararRequest(req, authService.getAccessToken(), authService.getCsrfToken());
 
   return next(reqConCredenciales).pipe(
     catchError((err) => {
@@ -76,7 +77,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
             authService.forzarCierrePorTokenInvalido();
             return throwError(() => err);
           }
-          const reqReintento = prepararRequest(req, res.token);
+          const reqReintento = prepararRequest(req, res.token, res.csrfToken ?? authService.getCsrfToken());
           return next(reqReintento);
         }),
         catchError(() => {

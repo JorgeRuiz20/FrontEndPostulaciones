@@ -57,6 +57,10 @@ export class AuthService {
     return this.currentUserSignal()?.token ?? null;
   }
 
+  getCsrfToken(): string | null {
+    return this.currentUserSignal()?.csrfToken ?? null;
+  }
+
   private guardarSesion(auth: AuthResponse): void {
     this.currentUserSignal.set(auth);
   }

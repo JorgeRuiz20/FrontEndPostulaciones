@@ -11,6 +11,7 @@ export interface AuthResponse {
   dni: string;
   nombreCompleto: string;
   puesto: string;
+  csrfToken?: string | null;
 }
 
 export interface EvaluacionResumenDto {
