@@ -1461,8 +1461,32 @@ export class DetallePostulanteModalComponent implements OnInit {
     }
   }
 
+  private ordenPrueba(tipo: number | string | undefined, codigo?: string): number {
+    if (typeof tipo === 'number') {
+      switch (tipo) {
+        case 1: return 0; // DISC
+        case 5: return 1; // InstruccionesComplejas
+        case 4: return 2; // Wartegg
+        case 0: return 3; // DominosTIG
+        case 2: return 4; // AnalogiasWAIS
+        case 3: return 5; // ComprensionWAIS
+      }
+    }
+    const code = (codigo || String(tipo || '')).toUpperCase();
+    if (code.includes('DISC')) return 0;
+    if (code.includes('INSTRUCCIONES') || code.includes('IC')) return 1;
+    if (code.includes('WARTEGG')) return 2;
+    if (code.includes('DOMINOS')) return 3;
+    if (code.includes('ANALOGIAS')) return 4;
+    if (code.includes('COMPRENSION')) return 5;
+    return 6;
+  }
+
   ngOnInit(): void {
     if (this.postulante.evaluaciones && this.postulante.evaluaciones.length > 0) {
+      this.postulante.evaluaciones = [...this.postulante.evaluaciones].sort(
+        (a, b) => this.ordenPrueba(a.tipoPrueba, a.codigoPrueba) - this.ordenPrueba(b.tipoPrueba, b.codigoPrueba)
+      );
       this.seleccionarEvaluacion(this.postulante.evaluaciones[0]);
     }
   }
