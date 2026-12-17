@@ -1,7 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-token-redirect',
@@ -10,16 +9,10 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="redirect-wrapper fade-in">
       <div class="redirect-card">
-        <div *ngIf="loading()" class="status-box">
+        <div class="status-box">
           <div class="spinner"></div>
-          <h3>Validando enlace de acceso...</h3>
-          <p>Por favor espera un momento mientras preparamos tus evaluaciones.</p>
-        </div>
-
-        <div *ngIf="error()" class="status-box error">
-          <h3>Enlace no válido o expirado</h3>
-          <p>{{ error() }}</p>
-          <button (click)="irALogin()" class="btn-primary">Ir al inicio de sesión</button>
+          <h3>Redirigiendo al inicio de sesión...</h3>
+          <p>Por favor ingresa tu DNI y contraseña temporal en el portal.</p>
         </div>
       </div>
     </div>
@@ -63,28 +56,9 @@ import { AuthService } from '../../core/services/auth.service';
   `]
 })
 export class TokenRedirectComponent implements OnInit {
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private authService = inject(AuthService);
-
-  loading = signal(true);
-  error = signal<string | null>(null);
 
   ngOnInit(): void {
-    const token = this.route.snapshot.paramMap.get('token');
-    if (!token) {
-      this.error.set('No se proporcionó ningún token de acceso.');
-      this.loading.set(false);
-      return;
-    }
-
-    this.router.navigate(['/'], {
-      queryParams: { acceso: token },
-      replaceUrl: true
-    });
-  }
-
-  irALogin(): void {
-    this.router.navigate(['/login']);
+    this.router.navigate(['/login'], { replaceUrl: true });
   }
 }

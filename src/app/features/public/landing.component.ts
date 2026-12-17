@@ -1,6 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { AuthService } from '../../core/services/auth.service';
         <div class="hero-grid">
           <div class="hero-content">
             <span class="hero-badge">
-              {{ tokenAcceso() ? 'INVITACIÓN ACTIVA · TALENTO HIALPESA' : 'HILANDERÍA DE ALGODÓN PERUANO S.A. · TALENTO HIALPESA' }}
+              HILANDERÍA DE ALGODÓN PERUANO S.A. · TALENTO HIALPESA
             </span>
             <h1 class="hero-title">
               Forma parte de una empresa líder en la industria
@@ -22,31 +22,13 @@ import { AuthService } from '../../core/services/auth.service';
             </h1>
             <p class="hero-subtitle">
               En <strong>HIALPESA</strong> impulsamos el talento, la innovación y el desarrollo
-              profesional.
-              {{ tokenAcceso()
-                ? 'Tu enlace de evaluación está listo: cuando desees iniciar, presiona el botón naranja de abajo.'
-                : 'Si recibiste tu invitación de postulación o eres colaborador en proceso de crecimiento interno, este es tu punto de partida.' }}
+              profesional. Si recibiste tu invitación de postulación o eres colaborador en proceso
+              de crecimiento interno, este es tu punto de partida.
             </p>
 
-            <div *ngIf="errorToken()" class="token-error-box" role="alert">
-              <span>{{ errorToken() }}</span>
-              <a routerLink="/login" class="token-error-link">Ir a Iniciar Sesión &rarr;</a>
-            </div>
-
             <div class="hero-actions">
-              <button
-                *ngIf="tokenAcceso()"
-                type="button"
-                (click)="iniciarConToken()"
-                [disabled]="validandoToken()"
-                class="btn-hero-primary btn-hero-pulse"
-              >
-                <span>{{ validandoToken() ? 'Ingresando a tu evaluación...' : 'Comenzar mi evaluación' }}</span>
-                <span aria-hidden="true" *ngIf="!validandoToken()">&rarr;</span>
-              </button>
-
               <a
-                *ngIf="!tokenAcceso() && !authService.isAuthenticated()"
+                *ngIf="!authService.isAuthenticated()"
                 routerLink="/login"
                 class="btn-hero-primary"
               >
@@ -55,7 +37,7 @@ import { AuthService } from '../../core/services/auth.service';
               </a>
 
               <a
-                *ngIf="!tokenAcceso() && authService.isAuthenticated()"
+                *ngIf="authService.isAuthenticated()"
                 [routerLink]="getDashboardRoute()"
                 class="btn-hero-primary"
               >
@@ -244,20 +226,10 @@ import { AuthService } from '../../core/services/auth.service';
       <section class="cta-banner">
         <div class="cta-banner-inner">
           <div>
-            <h2>¿Ya cuentas con tu usuario o enlace de evaluación?</h2>
+            <h2>¿Ya cuentas con tus credenciales de acceso?</h2>
             <p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia HIALPESA.</p>
           </div>
-          <button
-            *ngIf="tokenAcceso()"
-            type="button"
-            (click)="iniciarConToken()"
-            [disabled]="validandoToken()"
-            class="btn-cta-white"
-          >
-            {{ validandoToken() ? 'Ingresando...' : 'Comenzar mi evaluación' }} &rarr;
-          </button>
           <a
-            *ngIf="!tokenAcceso()"
             [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'"
             class="btn-cta-white"
           >
@@ -797,45 +769,10 @@ import { AuthService } from '../../core/services/auth.service';
     }
   `]
 })
-export class LandingComponent implements OnInit {
+export class LandingComponent {
   authService = inject(AuthService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
   heroImgError = false;
   pillarImgError = [false, false, false];
-  tokenAcceso = signal<string | null>(null);
-  validandoToken = signal(false);
-  errorToken = signal<string | null>(null);
-
-  ngOnInit(): void {
-    const token = this.route.snapshot.queryParamMap.get('acceso');
-    if (token && token.trim().length > 0) {
-      // Si se abre un enlace de invitación en la pestaña, limpiar cualquier sesión previa en esta pestaña
-      this.authService.limpiarSesionLocal();
-      this.tokenAcceso.set(token.trim());
-    }
-  }
-
-  iniciarConToken(): void {
-    const token = this.tokenAcceso();
-    if (!token || this.validandoToken()) return;
-    this.validandoToken.set(true);
-    this.errorToken.set(null);
-    this.authService.validarToken(token).subscribe({
-      next: (res) => {
-        this.validandoToken.set(false);
-        if (res.exitoso) {
-          this.router.navigate(['/postulante']);
-        } else {
-          this.errorToken.set(res.mensaje || 'El enlace de acceso no es válido o expiró.');
-        }
-      },
-      error: (err) => {
-        this.validandoToken.set(false);
-        this.errorToken.set(err?.error?.mensaje || 'El enlace de acceso no es válido o expiró.');
-      }
-    });
-  }
 
   scrollToProceso(): void {
     const el = document.getElementById('proceso');

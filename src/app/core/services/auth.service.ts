@@ -158,18 +158,6 @@ export class AuthService {
     );
   }
 
-  validarToken(token: string): Observable<AuthResponse> {
-    return this.http.get<AuthResponse>(`${this.apiUrl}/validar-token/${token}`, {
-      withCredentials: true
-    }).pipe(
-      tap(res => {
-        if (res.exitoso) {
-          this.guardarSesion(res);
-        }
-      })
-    );
-  }
-
   logout(): void {
     if (this.guardandoAvance || this.cerrandoSesion) {
       window.alert('Espera a que termine el guardado antes de cerrar sesión.');
