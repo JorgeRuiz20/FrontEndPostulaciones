@@ -70,7 +70,6 @@ export interface PostulanteResumenDto {
   email: string;
   puesto: string;
   procesoId: string;
-  tokenAcceso: string;
   estadoGeneral: string;
   pruebasPendientes: number;
   pruebasEnCurso: number;
@@ -132,7 +131,7 @@ export interface DetallePostulanteDto {
   email: string;
   puesto: string;
   procesoId: string;
-  tokenAcceso: string;
+  accesoBloqueado: boolean;
   fechaEnvioCorreo?: string;
   tieneCv?: boolean;
   nombreArchivoCv?: string | null;
@@ -317,6 +316,15 @@ export interface ActualizarPostulanteAdminRequest {
   puestoDestino?: string | null;
 }
 
+export interface SesionActivaDto {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  createdByIp?: string | null;
+  userAgent?: string | null;
+  esActual: boolean;
+}
+
 export interface PruebaCatalogoDto {
   codigo: string;
   titulo: string;
@@ -449,4 +457,13 @@ export interface ActualizarPostulanteAdminRequest {
   motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
+}
+
+export interface SesionActivaDto {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  createdByIp?: string | null;
+  userAgent?: string | null;
+  esActual: boolean;
 }
