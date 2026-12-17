@@ -28,28 +28,64 @@ export class AuthService {
   private currentUserSignal = signal<AuthResponse | null>(this.obtenerSesionGuardada());
 
   readonly currentUser = computed(() => this.currentUserSignal());
-  readonly isAuthenticated = computed(() => !!this.currentUserSignal()?.token);
-  readonly isPostulante = computed(() => this.currentUserSignal()?.rol === 'Postulante');
-  readonly isRRHH = computed(() => this.currentUserSignal()?.rol === 'RecursosHumanos');
-  readonly isSuperAdmin = computed(() => this.currentUserSignal()?.rol === 'SuperAdmin');
+  readonly isAuthenticated = computed(() => {
+    const token = this.currentUserSignal()?.token;
+    return !!token && this.esTokenVigente(token);
+  });
+  readonly isPostulante = computed(() => this.isAuthenticated() && this.currentUserSignal()?.rol === 'Postulante');
+  readonly isRRHH = computed(() => this.isAuthenticated() && this.currentUserSignal()?.rol === 'RecursosHumanos');
+  readonly isSuperAdmin = computed(() => this.isAuthenticated() && this.currentUserSignal()?.rol === 'SuperAdmin');
   readonly isAdmin = computed(() => {
+    if (!this.isAuthenticated()) return false;
     const r = this.currentUserSignal()?.rol;
     return r === 'Administrador' || r === 'SuperAdmin';
   });
 
+  esTokenVigente(token: string): boolean {
+    try {
+      const encoded = token.split('.')[1];
+      if (!encoded) return false;
+      const payload = JSON.parse(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')));
+      return typeof payload.exp === 'number' && payload.exp * 1000 > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
   private obtenerSesionGuardada(): AuthResponse | null {
-    const raw = localStorage.getItem('hialpesa_session');
+    // Limpiar cualquier sesión heredada en localStorage para aislar sesiones por pestaña
+    localStorage.removeItem('hialpesa_session');
+    const raw = sessionStorage.getItem('hialpesa_session');
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as AuthResponse;
+      const parsed = JSON.parse(raw) as AuthResponse;
+      if (!parsed?.token || !this.esTokenVigente(parsed.token)) {
+        sessionStorage.removeItem('hialpesa_session');
+        return null;
+      }
+      return parsed;
     } catch {
+      sessionStorage.removeItem('hialpesa_session');
       return null;
     }
   }
 
   private guardarSesion(auth: AuthResponse): void {
     this.currentUserSignal.set(auth);
-    localStorage.setItem('hialpesa_session', JSON.stringify(auth));
+    sessionStorage.setItem('hialpesa_session', JSON.stringify(auth));
+    localStorage.removeItem('hialpesa_session');
+  }
+
+  limpiarSesionLocal(): void {
+    this.avanceActual = null;
+    this.currentUserSignal.set(null);
+    sessionStorage.removeItem('hialpesa_session');
+    localStorage.removeItem('hialpesa_session');
+  }
+
+  forzarCierrePorTokenInvalido(): void {
+    this.limpiarSesionLocal();
+    this.router.navigate(['/login']);
   }
 
   loginUnificado(usuario: string, password: string): Observable<AuthResponse> {
@@ -140,8 +176,7 @@ export class AuthService {
   }
 
   private limpiarYRedirigir(): void {
-    this.currentUserSignal.set(null);
-    localStorage.removeItem('hialpesa_session');
+    this.limpiarSesionLocal();
     this.router.navigate(['/login']);
   }
 
@@ -156,14 +191,10 @@ export class AuthService {
         next: () => {
           if (clave) sessionStorage.removeItem(clave);
           if (id) sessionStorage.removeItem(`hialpesa_activa_${id}`);
-          this.avanceActual = null;
-          this.currentUserSignal.set(null);
-          localStorage.removeItem('hialpesa_session');
+          this.limpiarSesionLocal();
         },
         error: () => {
-          this.avanceActual = null;
-          this.currentUserSignal.set(null);
-          localStorage.removeItem('hialpesa_session');
+          this.limpiarSesionLocal();
         }
       })
     );

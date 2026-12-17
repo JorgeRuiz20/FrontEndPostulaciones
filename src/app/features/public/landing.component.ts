@@ -810,6 +810,8 @@ export class LandingComponent implements OnInit {
   ngOnInit(): void {
     const token = this.route.snapshot.queryParamMap.get('acceso');
     if (token && token.trim().length > 0) {
+      // Si se abre un enlace de invitación en la pestaña, limpiar cualquier sesión previa en esta pestaña
+      this.authService.limpiarSesionLocal();
       this.tokenAcceso.set(token.trim());
     }
   }

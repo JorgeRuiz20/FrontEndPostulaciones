@@ -13,7 +13,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const headers: Record<string, string> = {
     'ngrok-skip-browser-warning': 'true'
   };
-  const raw = localStorage.getItem('hialpesa_session');
+  const raw = sessionStorage.getItem('hialpesa_session');
   if (raw) {
     try {
       const session = JSON.parse(raw);
@@ -27,7 +27,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req.clone({ setHeaders: headers })).pipe(
     catchError(err => {
       if (err?.status === 401 && !req.url.includes('/api/auth/') && authService.isAuthenticated()) {
-        authService.logout();
+        authService.forzarCierrePorTokenInvalido();
       }
       return throwError(() => err);
     })
