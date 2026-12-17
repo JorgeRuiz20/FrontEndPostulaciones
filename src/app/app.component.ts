@@ -1,14 +1,15 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterOutlet, RouterLink, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from './core/services/auth.service';
 import { ConfirmDialogService } from './core/services/confirm-dialog.service';
 import { ConfirmDialogComponent } from './shared/components/confirm-dialog.component';
+import { SesionesActivasModalComponent } from './shared/components/sesiones-activas-modal.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, ConfirmDialogComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, ConfirmDialogComponent, SesionesActivasModalComponent],
   template: `
     <header class="app-header">
       <a routerLink="/" class="app-brand" title="Inicio - Portal HIALPESA">
@@ -46,6 +47,15 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog.compo
           Panel RR. HH.
         </a>
 
+        <button
+          *ngIf="puedeVerSesiones()"
+          type="button"
+          (click)="mostrarSesiones.set(true)"
+          class="btn-header-logout"
+          title="Ver y administrar sesiones activas">
+          Sesiones
+        </button>
+
         <button (click)="logout()" class="btn-header-logout" title="Cerrar sesión">
           Salir
         </button>
@@ -64,6 +74,10 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog.compo
     </main>
 
     <app-confirm-dialog></app-confirm-dialog>
+    <app-sesiones-activas-modal
+      *ngIf="mostrarSesiones()"
+      (onCerrar)="mostrarSesiones.set(false)">
+    </app-sesiones-activas-modal>
   `,
   styles: [`
     :host {
@@ -96,6 +110,11 @@ export class AppComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private confirmDialog = inject(ConfirmDialogService);
   logoError = false;
+  mostrarSesiones = signal(false);
+
+  puedeVerSesiones(): boolean {
+    return this.authService.isAuthenticated() && !this.router.url.includes('/evaluacion/');
+  }
 
   private readonly onGlobalInput = (ev: Event): void => {
     const el = ev.target as HTMLInputElement | HTMLTextAreaElement | null;

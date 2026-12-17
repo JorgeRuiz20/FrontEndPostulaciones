@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, firstValueFrom, map, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AuthResponse } from '../models/models';
+import { AuthResponse, SesionActivaDto } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -215,6 +215,22 @@ export class AuthService {
   private limpiarYRedirigir(): void {
     this.limpiarSesionLocal();
     this.router.navigate(['/login']);
+  }
+
+  obtenerSesiones(): Observable<SesionActivaDto[]> {
+    return this.http.get<SesionActivaDto[]>(`${this.apiUrl}/sessions`, { withCredentials: true });
+  }
+
+  revocarSesion(id: string): Observable<{ revocada: boolean }> {
+    return this.http.delete<{ revocada: boolean }>(`${this.apiUrl}/sessions/${id}`, { withCredentials: true });
+  }
+
+  cerrarOtrasSesiones(): Observable<{ cerradoTodas: boolean; excluyoActual: boolean; mensaje: string }> {
+    return this.http.post<{ cerradoTodas: boolean; excluyoActual: boolean; mensaje: string }>(
+      `${this.apiUrl}/logout-all?excluirActual=true`,
+      {},
+      { withCredentials: true }
+    );
   }
 
   cerrarSesionPorInfraccion(evaluacionId?: string, respuestasJson?: string): Observable<unknown> {

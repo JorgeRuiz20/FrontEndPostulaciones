@@ -316,6 +316,15 @@ export interface ActualizarPostulanteAdminRequest {
   puestoDestino?: string | null;
 }
 
+export interface SesionActivaDto {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  createdByIp?: string | null;
+  userAgent?: string | null;
+  esActual: boolean;
+}
+
 export interface PruebaCatalogoDto {
   codigo: string;
   titulo: string;
@@ -448,4 +457,13 @@ export interface ActualizarPostulanteAdminRequest {
   motivoCambio?: string | null;
   areaDestino?: string | null;
   puestoDestino?: string | null;
+}
+
+export interface SesionActivaDto {
+  id: string;
+  createdAt: string;
+  expiresAt: string;
+  createdByIp?: string | null;
+  userAgent?: string | null;
+  esActual: boolean;
 }
