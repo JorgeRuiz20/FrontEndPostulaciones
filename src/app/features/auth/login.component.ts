@@ -10,7 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="login-page fade-in">
-      <img src="assets/hero-hialpesa.png" alt="" class="login-bg-blur" aria-hidden="true" />
+      <img src="assets/login-bg-algodon.jpg" alt="" class="login-bg-blur" aria-hidden="true" />
       <div class="login-shell">
         <!-- Panel izquierdo: estética luminosa HIALPESA -->
         <aside class="login-brand-panel">
@@ -148,12 +148,13 @@ import { AuthService } from '../../core/services/auth.service';
 
     .login-bg-blur {
       position: absolute;
-      inset: -32px;
-      width: calc(100% + 64px);
-      height: calc(100% + 64px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      filter: blur(14px) saturate(1.12);
-      opacity: 0.34;
+      object-position: center;
+      filter: blur(2px);
+      opacity: 0.92;
       pointer-events: none;
       z-index: 0;
     }
