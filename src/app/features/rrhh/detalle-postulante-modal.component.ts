@@ -608,7 +608,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
     }
     .ov-comp-row {
       display: grid;
-      grid-template-columns: 100px 1fr 48px;
+      grid-template-columns: 98px 1fr 104px;
       align-items: center;
       gap: 0.5rem;
       font-size: 0.78rem;
@@ -778,6 +778,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 0.75rem;
+      align-items: stretch;
     }
     .eval-mini-card {
       width: 100%;
@@ -839,10 +840,10 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       line-height: 1.3;
     }
     .mini-card-result {
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: #0f172a;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .eval-mini-card.active .mini-card-result {
       color: #C85E0A;
@@ -1805,23 +1806,37 @@ export class DetallePostulanteModalComponent implements OnInit {
 
   getComparativoCognitivo(): Array<{ label: string; pct: number; valor: string; color: string }> {
     const res: Array<{ label: string; pct: number; valor: string; color: string }> = [];
+    const abrevCat = (txt?: string | null): string => {
+      const t = (txt || '').toLowerCase();
+      if (t.includes('muy superior')) return 'M. Sup.';
+      if (t.includes('superior')) return 'Sup.';
+      if (t.includes('favorable') || t.includes('adecuado')) return 'Fav.';
+      if (t.includes('promedio') || t.includes('normal')) return t.includes('inferior') ? 'N. Inf.' : 'Norm.';
+      if (t.includes('regular')) return 'Reg.';
+      if (t.includes('inferior')) return 'Inf.';
+      return '';
+    };
     for (const ev of this.postulante?.evaluaciones || []) {
       if (ev.estado !== 'Completado') continue;
       if (ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones) {
         const ic = ev.analisisInstrucciones;
         const pct = ic.totalEsperadas > 0 ? Math.round((ic.aciertos / ic.totalEsperadas) * 100) : 0;
         const color = ic.categoria === 'Adecuado' ? '#16a34a' : (ic.categoria === 'Regular' ? '#f59e0b' : '#dc2626');
-        res.push({ label: 'I.C.', pct, valor: `${pct}%`, color });
+        const tag = abrevCat(ic.categoria);
+        res.push({ label: 'I.C.', pct, valor: tag ? `${pct}% · ${tag}` : `${pct}%`, color });
       } else if (ev.tipoPrueba === 'DominosTIG' && ev.analisisDominos) {
         const pct = Math.min(100, Math.round((ev.analisisDominos.aciertos / 50) * 100));
         const color = ev.analisisDominos.aciertos >= 9 ? '#16a34a' : (ev.analisisDominos.aciertos >= 5 ? '#f59e0b' : '#dc2626');
-        res.push({ label: 'Dominós TIG-2', pct, valor: `${ev.analisisDominos.aciertos}/50`, color });
+        const tag = abrevCat(ev.analisisDominos.rangoCategorico);
+        res.push({ label: 'Dominós TIG-2', pct, valor: tag ? `${ev.analisisDominos.aciertos}/50 · ${tag}` : `${ev.analisisDominos.aciertos}/50`, color });
       } else if (ev.tipoPrueba === 'AnalogiasWAIS' && ev.analisisWais) {
         const pct = Math.min(100, Math.round((ev.analisisWais.puntajeEscalar / 19) * 100));
-        res.push({ label: 'Analogías', pct, valor: `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#2563eb' });
+        const tag = abrevCat(ev.analisisWais.categoria);
+        res.push({ label: 'Analogías', pct, valor: tag ? `Esc. ${ev.analisisWais.puntajeEscalar} · ${tag}` : `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#2563eb' });
       } else if (ev.tipoPrueba === 'ComprensionWAIS' && ev.analisisWais) {
         const pct = Math.min(100, Math.round((ev.analisisWais.puntajeEscalar / 19) * 100));
-        res.push({ label: 'Comprensión', pct, valor: `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#16a34a' });
+        const tag = abrevCat(ev.analisisWais.categoria);
+        res.push({ label: 'Comprensión', pct, valor: tag ? `Esc. ${ev.analisisWais.puntajeEscalar} · ${tag}` : `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#16a34a' });
       }
     }
     return res;
@@ -1890,9 +1905,11 @@ export class DetallePostulanteModalComponent implements OnInit {
     if (ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones) {
       const ic = ev.analisisInstrucciones;
       const tone = ic.categoria === 'Adecuado' ? 'ok' : (ic.categoria === 'Regular' ? 'warn' : 'err');
+      const catPrincipal = (ic.categoria || '').split('(')[0].trim();
+      const catDetalle = /\(([^)]+)\)/.exec(ic.categoria || '')?.[1];
       return {
-        valor: `Bruto: ${ic.puntajeBruto} (${ic.categoria})`,
-        detalle: `${ic.aciertos}/${ic.totalEsperadas} aciertos`,
+        valor: `Bruto: ${ic.puntajeBruto} · ${catPrincipal || ic.categoria}`,
+        detalle: catDetalle ? `${catDetalle} · ${ic.aciertos}/${ic.totalEsperadas}` : `${ic.aciertos}/${ic.totalEsperadas} aciertos`,
         tone
       };
     }
