@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal, computed } from '@angular/core';
+﻿import { Component, Input, Output, EventEmitter, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ItemDominosTig } from '../../../core/models/models';
@@ -224,7 +224,7 @@ interface RespuestaFicha {
       background: var(--color-primary);
       color: white;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 2px rgba(240, 90, 34, 0.3);
+      box-shadow: 0 0 0 2px rgba(245, 132, 38, 0.3);
     }
     .exercise-card {
       background: white;

@@ -10,47 +10,43 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="login-page fade-in">
+      <img src="assets/hero-hialpesa.png" alt="" class="login-bg-blur" aria-hidden="true" />
       <div class="login-shell">
-        <!-- Panel izquierdo: identidad y bienvenida HIALPESA -->
+        <!-- Panel izquierdo: estética luminosa HIALPESA -->
         <aside class="login-brand-panel">
+          <img
+            src="assets/hero-hialpesa.png"
+            alt=""
+            class="panel-bg-photo"
+            aria-hidden="true"
+            onerror="this.style.display='none'"
+          />
+          <div class="panel-soft-mask" aria-hidden="true"></div>
+
           <div class="brand-panel-top">
             <img
-              src="assets/logo-hialpesa-blanco.png"
+              src="assets/logo-hialpesa.png"
               alt="HIALPESA"
               class="panel-logo"
               onerror="this.style.display='none'"
             />
             <span class="panel-pill">HILANDERÍA DE ALGODÓN PERUANO S.A.</span>
-            <h1>Bienvenido al Portal de Evaluaciones</h1>
+            <h1>
+              Bienvenido al
+              <span class="panel-title-accent">Portal de Evaluaciones</span>
+            </h1>
             <p>
-              Accede de forma segura para completar tus pruebas psicolaborales o gestionar procesos
-              de selección y desarrollo de talento.
+              Un espacio seguro y amigable para que realices tus pruebas psicolaborales y avances
+              en tu desarrollo profesional en <strong>Hialpesa</strong>.
             </p>
           </div>
 
-          <div class="panel-media-box">
-            <img
-              src="assets/hero-hialpesa.png"
-              alt="Equipo HIALPESA"
-              class="panel-hero-img"
-              onerror="this.style.display='none'"
-            />
+          <div class="panel-wave-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Valoramos tu talento y te acompañamos en tu crecimiento.</span>
           </div>
-
-          <ul class="panel-highlights">
-            <li>
-              <span class="hl-dot"></span>
-              <span>Plataforma 100% digital, adaptada a PC y celular</span>
-            </li>
-            <li>
-              <span class="hl-dot"></span>
-              <span>Postulantes: ingresa con tu DNI y contraseña temporal</span>
-            </li>
-            <li>
-              <span class="hl-dot"></span>
-              <span>Acceso protegido con sesión segura y control antifraude</span>
-            </li>
-          </ul>
         </aside>
 
         <!-- Panel derecho: formulario de acceso -->
@@ -125,11 +121,18 @@ import { AuthService } from '../../core/services/auth.service';
           </form>
 
           <div class="login-help-box">
-            <strong>¿Eres postulante o colaborador evaluado?</strong>
-            <p>
-              Revisa tu correo de invitación: allí encontrarás tu <strong>DNI</strong> y
-              <strong>contraseña temporal</strong> (vigente por 24 horas).
-            </p>
+            <div class="help-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </div>
+            <div>
+              <strong>¿Eres postulante o colaborador evaluado?</strong>
+              <p>
+                Revisa tu correo de invitación: allí encontrarás tu <strong>DNI</strong> y
+                <strong>contraseña temporal</strong> (vigente por 24 horas).
+              </p>
+            </div>
           </div>
         </section>
       </div>
@@ -137,124 +140,161 @@ import { AuthService } from '../../core/services/auth.service';
   `,
   styles: [`
     .login-page {
-      min-height: calc(100vh - 76px);
+      position: relative;
+      min-height: calc(100vh - 72px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2rem 1.25rem;
-      background:
-        radial-gradient(circle at top left, rgba(240, 90, 34, 0.09), transparent 42%),
-        radial-gradient(circle at bottom right, rgba(38, 45, 61, 0.07), transparent 45%),
-        #f8fafc;
+      overflow: hidden;
+      background: linear-gradient(145deg, #fff9f3 0%, #f8fafc 55%, #fff2e6 100%);
+    }
+
+    .login-bg-blur {
+      position: absolute;
+      inset: -24px;
+      width: calc(100% + 48px);
+      height: calc(100% + 48px);
+      object-fit: cover;
+      filter: blur(18px) saturate(1.05);
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
     }
 
     .login-shell {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 1020px;
+      max-width: 1060px;
       background: #ffffff;
-      border-radius: 20px;
-      border: 1px solid #e5e7eb;
-      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.1);
+      border-radius: 22px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.12);
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1.18fr 0.82fr;
+      min-height: 540px;
     }
 
-    /* Panel Izquierdo */
+    /* Panel Izquierdo Luminoso */
     .login-brand-panel {
-      background: linear-gradient(150deg, #f05a22 0%, #d94814 55%, #b9380b 100%);
-      color: #ffffff;
-      padding: 2.35rem 2.25rem;
+      position: relative;
+      background: #ffffff;
+      padding: 2.35rem 2.25rem 1.5rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.35rem;
+      overflow: hidden;
+    }
+
+    .panel-bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .panel-soft-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        linear-gradient(100deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.96) 41%, rgba(255, 255, 255, 0.72) 51%, rgba(255, 255, 255, 0) 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 28%, rgba(255, 255, 255, 0) 62%);
+    }
+
+    .brand-panel-top {
+      position: relative;
+      z-index: 2;
+      max-width: 285px;
     }
 
     .panel-logo {
-      height: 30px;
+      height: 32px;
       width: auto;
       object-fit: contain;
       display: block;
-      margin-bottom: 1rem;
+      margin-bottom: 0.7rem;
     }
 
     .panel-pill {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      font-size: 0.7rem;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 0.65rem;
       font-weight: 700;
-      letter-spacing: 0.07em;
-      padding: 0.3rem 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 0.28rem 0.7rem;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 1.1rem;
     }
 
     .brand-panel-top h1 {
-      font-size: 1.65rem;
+      font-size: 1.85rem;
       font-weight: 800;
-      line-height: 1.22;
-      margin: 0 0 0.6rem;
-      color: #ffffff;
+      line-height: 1.15;
+      margin: 0 0 0.85rem;
+      color: #334155;
+    }
+
+    .panel-title-accent {
+      display: block;
+      color: #F58426;
+      margin-top: 0.15rem;
     }
 
     .brand-panel-top p {
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       line-height: 1.55;
-      color: rgba(255, 255, 255, 0.92);
+      color: #475569;
     }
 
-    .panel-media-box {
-      border-radius: 14px;
-      overflow: hidden;
-      background: #ffffff;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+    .brand-panel-top p strong {
+      color: #F58426;
+      font-weight: 700;
     }
 
-    .panel-hero-img {
-      width: 100%;
-      aspect-ratio: 3 / 2;
-      object-fit: cover;
-      display: block;
-    }
-
-    .panel-highlights {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .panel-highlights li {
-      display: flex;
+    .panel-wave-badge {
+      position: relative;
+      z-index: 2;
+      align-self: flex-end;
+      display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 0.84rem;
-      color: rgba(255, 255, 255, 0.95);
-      font-weight: 500;
+      gap: 0.55rem;
+      background: rgba(245, 132, 38, 0.92);
+      color: #ffffff;
+      padding: 0.55rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      max-width: 270px;
+      box-shadow: 0 6px 16px rgba(245, 132, 38, 0.28);
+      backdrop-filter: blur(4px);
     }
 
-    .hl-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ffffff;
+    .panel-wave-badge svg {
+      width: 22px;
+      height: 22px;
       flex-shrink: 0;
     }
 
     /* Panel Derecho */
     .login-form-panel {
-      padding: 2.5rem 2.4rem;
+      padding: 2.35rem 2.25rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
       background: #ffffff;
+      border-left: 1px solid #f1f5f9;
     }
 
     .form-top-bar {
@@ -262,13 +302,13 @@ import { AuthService } from '../../core/services/auth.service';
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.6rem;
     }
 
     .login-brand-logo {
-      height: 28px;
+      height: 26px;
       width: auto;
-      max-width: 150px;
+      max-width: 140px;
       object-fit: contain;
       display: block;
     }
@@ -282,23 +322,23 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .back-portal-link:hover {
-      color: #f05a22;
+      color: #F58426;
     }
 
     .login-header {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.35rem;
       text-align: left;
     }
 
     .login-header h2 {
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
       color: var(--color-text-main);
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
 
     .login-header p {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--color-text-muted);
     }
 
@@ -306,7 +346,7 @@ import { AuthService } from '../../core/services/auth.service';
       padding: 0.8rem 1rem;
       border-radius: var(--radius-sm);
       font-size: 0.88rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
       font-weight: 500;
     }
 
@@ -317,21 +357,21 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .form-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--color-text-main);
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.4rem;
     }
 
     .form-group input {
       width: 100%;
-      padding: 0.85rem 1rem;
-      font-size: 0.98rem;
+      padding: 0.82rem 1rem;
+      font-size: 0.96rem;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       outline: none;
@@ -342,7 +382,7 @@ import { AuthService } from '../../core/services/auth.service';
     .form-group input:focus {
       background: #ffffff;
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px rgba(240, 90, 34, 0.15);
+      box-shadow: 0 0 0 3px rgba(245, 132, 38, 0.18);
     }
 
     .password-wrap {
@@ -369,36 +409,62 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .btn-toggle-pass:hover {
-      color: #f05a22;
-      background: #fff0e9;
+      color: #F58426;
+      background: #FFF6EE;
     }
 
     .btn-submit {
       width: 100%;
-      padding: 0.95rem;
-      font-size: 1rem;
+      padding: 0.92rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       border-radius: 10px;
-      margin-top: 0.4rem;
-      box-shadow: 0 8px 20px rgba(240, 90, 34, 0.22);
+      margin-top: 0.35rem;
+      background: #F58426;
+      box-shadow: 0 8px 20px rgba(245, 132, 38, 0.26);
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: #DF6E12;
     }
 
     .login-help-box {
-      margin-top: 1.65rem;
-      padding: 0.95rem 1.05rem;
+      margin-top: 1.5rem;
+      padding: 0.9rem 1rem;
       border-radius: 12px;
-      background: #fff7f2;
-      border: 1px solid #fed7c3;
-      font-size: 0.82rem;
+      background: #FFF6EE;
+      border: 1px solid #FDE2C8;
+      font-size: 0.8rem;
       color: #475569;
-      line-height: 1.48;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+
+    .help-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #FFE8D4;
+      color: #F58426;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .help-icon svg {
+      width: 17px;
+      height: 17px;
     }
 
     .login-help-box strong {
-      color: #c2410c;
+      color: #C85E0A;
       display: block;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.18rem;
     }
 
     .login-help-box p {
@@ -410,31 +476,38 @@ import { AuthService } from '../../core/services/auth.service';
       color: #1e293b;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .login-shell {
         grid-template-columns: 1fr;
-        max-width: 520px;
+        max-width: 540px;
+        min-height: auto;
       }
 
       .login-brand-panel {
+        min-height: 280px;
         padding: 1.5rem 1.4rem;
-        gap: 1rem;
+      }
+
+      .brand-panel-top {
+        max-width: 240px;
       }
 
       .brand-panel-top h1 {
-        font-size: 1.35rem;
+        font-size: 1.4rem;
       }
 
-      .panel-highlights {
+      .panel-wave-badge {
         display: none;
       }
 
       .login-form-panel {
+        border-left: none;
+        border-top: 1px solid #f1f5f9;
         padding: 1.75rem 1.4rem;
       }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .login-page {
         padding: 1rem 0.75rem;
       }
@@ -444,6 +517,7 @@ import { AuthService } from '../../core/services/auth.service';
       }
 
       .login-form-panel {
+        border-top: none;
         padding: 1.5rem 1.2rem;
       }
     }

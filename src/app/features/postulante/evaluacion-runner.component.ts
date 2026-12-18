@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, NgZone, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, OnDestroy, NgZone, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EvaluacionesService } from '../../core/services/evaluaciones.service';
@@ -233,7 +233,7 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
       text-align: center;
       min-width: 170px;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(240, 90, 34, 0.08);
+      box-shadow: 0 2px 8px rgba(245, 132, 38, 0.08);
       transition: all 0.3s ease;
     }
     .timer-label {

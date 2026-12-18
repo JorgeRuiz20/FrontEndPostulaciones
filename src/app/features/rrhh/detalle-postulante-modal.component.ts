@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, Input, Output, EventEmitter, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DetallePostulanteDto, DetalleEvaluacionPostulanteDto, PruebaCatalogoDto } from '../../core/models/models';
@@ -695,7 +695,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       background: #fff7ed;
       border-color: var(--color-primary);
       color: #c2410c;
-      box-shadow: 0 1px 4px rgba(240, 90, 34, 0.12);
+      box-shadow: 0 1px 4px rgba(245, 132, 38, 0.12);
     }
     .eval-row-title {
       display: flex;

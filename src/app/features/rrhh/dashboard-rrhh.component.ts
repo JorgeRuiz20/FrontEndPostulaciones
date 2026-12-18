@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -952,7 +952,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     .bar-track { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
     .fill-blue { background: #2563eb; }
-    .fill-orange { background: #f05a22; }
+    .fill-orange { background: #F58426; }
     .fill-green { background: #16a34a; }
     .alert-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 260px; overflow-y: auto; }
     .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: var(--radius-sm); }

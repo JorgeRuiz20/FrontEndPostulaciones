@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+﻿import { Injectable, inject } from '@angular/core';
 import { DetalleEvaluacionPostulanteDto, DetallePostulanteDto } from '../models/models';
 import { CatalogoService } from './catalogo.service';
 import { firstValueFrom } from 'rxjs';
@@ -305,7 +305,7 @@ export class ReportePostulantePdfService {
               pdf.setFont('helvetica', 'normal'); pdf.text(row === 0 ? 'Superior' : 'Inferior', margin + 55, y + 3 + row * 8);
               for (let n = 0; n <= 6; n++) {
                 const x = margin + 80 + n * 11; const yy = y - 2 + row * 8;
-                if (v[field] === n) { pdf.setFillColor(240, 90, 34); pdf.roundedRect(x, yy, 8, 6, 1, 1, 'F'); pdf.setTextColor(255, 255, 255); }
+                if (v[field] === n) { pdf.setFillColor(245, 132, 38); pdf.roundedRect(x, yy, 8, 6, 1, 1, 'F'); pdf.setTextColor(255, 255, 255); }
                 else { pdf.setDrawColor(180); pdf.roundedRect(x, yy, 8, 6, 1, 1); }
                 pdf.text(String(n), x + 4, yy + 4.5, { align: 'center' }); pdf.setTextColor(35, 47, 63);
               }

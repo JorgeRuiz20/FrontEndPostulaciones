@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit, inject, signal, computed } from '@angular/core';
+﻿import { Component, EventEmitter, Input, Output, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RRHHService } from '../../core/services/rrhh.service';
@@ -598,7 +598,7 @@ interface PruebaSeleccionada {
       background: #fff7ed;
       border-color: var(--color-primary);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(240, 90, 34, 0.12);
+      box-shadow: 0 4px 12px rgba(245, 132, 38, 0.12);
     }
     .motivo-icon {
       font-size: 1.75rem;

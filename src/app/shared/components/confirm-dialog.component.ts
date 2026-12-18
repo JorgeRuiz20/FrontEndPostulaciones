@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+﻿import { Component, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 
@@ -137,10 +137,10 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
     }
     .cd-btn-warning:hover { background: #b45309; }
     .cd-btn-primary {
-      background: #f05a22;
+      background: #F58426;
       color: #ffffff;
     }
-    .cd-btn-primary:hover { background: #d94814; }
+    .cd-btn-primary:hover { background: #DF6E12; }
     @keyframes cdFade {
       from { opacity: 0; }
       to { opacity: 1; }

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -254,7 +254,7 @@ import { AuthService } from '../../core/services/auth.service';
       border: 1px solid #fde2d6;
       border-radius: 18px;
       padding: 3rem 2.5rem;
-      box-shadow: 0 12px 32px rgba(240, 90, 34, 0.08);
+      box-shadow: 0 12px 32px rgba(245, 132, 38, 0.08);
     }
 
     .hero-grid {
@@ -267,7 +267,7 @@ import { AuthService } from '../../core/services/auth.service';
     .hero-badge {
       display: inline-block;
       background: #fff0e9;
-      color: #d94814;
+      color: #DF6E12;
       border: 1px solid #ffd4c2;
       font-size: 0.75rem;
       font-weight: 800;
@@ -305,7 +305,7 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .btn-hero-primary {
-      background: linear-gradient(135deg, #f05a22 0%, #d94814 100%);
+      background: linear-gradient(135deg, #F58426 0%, #DF6E12 100%);
       color: #ffffff;
       text-decoration: none;
       border: none;
@@ -318,7 +318,7 @@ import { AuthService } from '../../core/services/auth.service';
       align-items: center;
       justify-content: center;
       gap: 0.6rem;
-      box-shadow: 0 8px 20px rgba(240, 90, 34, 0.28);
+      box-shadow: 0 8px 20px rgba(245, 132, 38, 0.28);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-hero-pulse:disabled { opacity: 0.65; cursor: not-allowed; }
@@ -345,7 +345,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .btn-hero-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(240, 90, 34, 0.36);
+      box-shadow: 0 10px 24px rgba(245, 132, 38, 0.36);
     }
 
     .btn-hero-secondary {
@@ -382,7 +382,7 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .stat-pill strong {
-      color: #d94814;
+      color: #DF6E12;
       font-size: 0.9rem;
     }
 
@@ -413,7 +413,7 @@ import { AuthService } from '../../core/services/auth.service';
       border: 1px solid #f1dfd6;
       border-radius: 16px;
       padding: 1.75rem;
-      box-shadow: 0 16px 34px rgba(240, 90, 34, 0.1);
+      box-shadow: 0 16px 34px rgba(245, 132, 38, 0.1);
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
@@ -469,7 +469,7 @@ import { AuthService } from '../../core/services/auth.service';
       height: 24px;
       border-radius: 999px;
       background: #fff0e9;
-      color: #d94814;
+      color: #DF6E12;
       font-weight: 800;
       font-size: 0.85rem;
       display: inline-flex;
@@ -504,7 +504,7 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .showcase-link {
-      color: #d94814;
+      color: #DF6E12;
       font-weight: 700;
       text-decoration: none;
     }
@@ -645,11 +645,11 @@ import { AuthService } from '../../core/services/auth.service';
 
     /* CTA BANNER */
     .cta-banner {
-      background: linear-gradient(135deg, #f05a22 0%, #d94814 100%);
+      background: linear-gradient(135deg, #F58426 0%, #DF6E12 100%);
       color: #ffffff;
       border-radius: 16px;
       padding: 2.2rem 2.5rem;
-      box-shadow: 0 12px 28px rgba(240, 90, 34, 0.25);
+      box-shadow: 0 12px 28px rgba(245, 132, 38, 0.25);
     }
 
     .cta-banner-inner {
@@ -672,7 +672,7 @@ import { AuthService } from '../../core/services/auth.service';
 
     .btn-cta-white {
       background: #ffffff;
-      color: #d94814;
+      color: #DF6E12;
       text-decoration: none;
       border: none;
       cursor: pointer;

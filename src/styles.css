@@ -1,8 +1,8 @@
 :root {
-  --color-header: #f05a22;
-  --color-primary: #f05a22;
-  --color-primary-hover: #d94814;
-  --color-primary-light: #fff7ed;
+  --color-header: #F58426;
+  --color-primary: #F58426;
+  --color-primary-hover: #DF6E12;
+  --color-primary-light: #FFF6EE;
   --color-bg: #f4f6f9;
   --color-card-bg: #ffffff;
   --color-text-main: #1e293b;
@@ -48,13 +48,13 @@ body {
 
 /* Header corporativo superior */
 .app-header {
-  background: linear-gradient(135deg, #f05a22 0%, #d94814 100%);
+  background: linear-gradient(135deg, #F58426 0%, #E87619 100%);
   color: #ffffff;
   padding: 0.95rem 2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 3px 12px rgba(217, 72, 20, 0.25);
+  box-shadow: 0 3px 12px rgba(245, 132, 38, 0.25);
   position: sticky;
   top: 0;
   z-index: 50;
