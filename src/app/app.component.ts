@@ -12,15 +12,14 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog.compo
   template: `
     <header class="app-header">
       <a routerLink="/" class="app-brand" title="Inicio - Portal HIALPESA">
-        <span class="brand-logo-wrap" *ngIf="!logoError">
-          <img
-            src="assets/logo-hialpesa.png"
-            alt="Logo HIALPESA"
-            class="brand-logo-img"
-            (error)="logoError = true"
-          />
-        </span>
-        <span class="brand-bold">HIALPESA</span>
+        <img
+          *ngIf="!logoError"
+          src="assets/logo-hialpesa-blanco.png"
+          alt="HIALPESA"
+          class="brand-logo-img"
+          (error)="logoError = true"
+        />
+        <span class="brand-bold" *ngIf="logoError">HIALPESA</span>
         <span class="brand-sep">|</span>
         <span class="brand-sub">PORTAL DE EVALUACIONES</span>
       </a>

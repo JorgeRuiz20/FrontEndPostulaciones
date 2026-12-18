@@ -12,6 +12,12 @@ import { AuthService } from '../../core/services/auth.service';
     <div class="login-wrapper fade-in">
       <div class="login-card">
         <div class="login-header">
+          <img
+            src="assets/logo-hialpesa.png"
+            alt="HIALPESA"
+            class="login-brand-logo"
+            onerror="this.style.display='none'"
+          />
           <h2>Iniciar Sesión</h2>
           <p>Ingresa tu usuario o DNI y contraseña para acceder al portal</p>
         </div>
@@ -104,6 +110,14 @@ import { AuthService } from '../../core/services/auth.service';
     .login-header {
       margin-bottom: 1.75rem;
       text-align: left;
+    }
+    .login-brand-logo {
+      height: 30px;
+      width: auto;
+      max-width: 160px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 0.85rem;
     }
     .login-header h2 {
       font-size: 1.6rem;

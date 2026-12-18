@@ -66,18 +66,15 @@ import { AuthService } from '../../core/services/auth.service';
             </div>
           </div>
 
-          <!-- HERO VISUAL / SLOT PARA FOTO CORPORATIVA -->
+          <!-- HERO VISUAL / FOTO CORPORATIVA HIALPESA -->
           <div class="hero-visual">
             <div class="hero-image-frame" *ngIf="!heroImgError">
               <img
-                src="assets/hero-hialpesa.jpg"
-                alt="Equipo y planta textil HIALPESA"
+                src="assets/hero-hialpesa.png"
+                alt="Bienvenido al portal de evaluaciones de HIALPESA"
                 class="hero-photo"
                 (error)="heroImgError = true"
               />
-              <div class="hero-photo-caption">
-                <span>Pasión por la calidad textil y nuestro equipo humano</span>
-              </div>
             </div>
 
             <div class="hero-showcase-card" *ngIf="heroImgError">
@@ -137,7 +134,7 @@ import { AuthService } from '../../core/services/auth.service';
           <article class="pillar-card">
             <div class="pillar-visual" *ngIf="!pillarImgError[0]">
               <img
-                src="assets/cultura-crecimiento.jpg"
+                src="assets/cultura-crecimiento.png"
                 alt="Crecimiento profesional en HIALPESA"
                 (error)="pillarImgError[0] = true"
               />
@@ -153,7 +150,7 @@ import { AuthService } from '../../core/services/auth.service';
           <article class="pillar-card">
             <div class="pillar-visual" *ngIf="!pillarImgError[1]">
               <img
-                src="assets/cultura-innovacion.jpg"
+                src="assets/cultura-innovacion.png"
                 alt="Innovación y calidad textil en HIALPESA"
                 (error)="pillarImgError[1] = true"
               />
@@ -169,7 +166,7 @@ import { AuthService } from '../../core/services/auth.service';
           <article class="pillar-card">
             <div class="pillar-visual" *ngIf="!pillarImgError[2]">
               <img
-                src="assets/cultura-seguridad.jpg"
+                src="assets/cultura-seguridad.png"
                 alt="Seguridad y equipo humano en HIALPESA"
                 (error)="pillarImgError[2] = true"
               />
@@ -405,21 +402,10 @@ import { AuthService } from '../../core/services/auth.service';
 
     .hero-photo {
       width: 100%;
-      height: 360px;
+      aspect-ratio: 3 / 2;
+      height: auto;
       object-fit: cover;
       display: block;
-    }
-
-    .hero-photo-caption {
-      background: linear-gradient(to top, rgba(17, 24, 39, 0.82), transparent);
-      color: #ffffff;
-      padding: 1.5rem 1.25rem 1rem;
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      font-size: 0.9rem;
-      font-weight: 600;
     }
 
     .hero-showcase-card {
@@ -574,9 +560,10 @@ import { AuthService } from '../../core/services/auth.service';
 
     .pillar-visual {
       margin: -1.6rem -1.6rem 1.15rem;
-      height: 165px;
+      aspect-ratio: 3 / 2;
       overflow: hidden;
       border-radius: 14px 14px 0 0;
+      background: #f8fafc;
     }
 
     .pillar-visual img {
