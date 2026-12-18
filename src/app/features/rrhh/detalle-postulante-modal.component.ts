@@ -130,7 +130,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                     <div class="viz-disc-track">
                       <div class="viz-disc-bar" [style.height.%]="b.pct" [style.background]="b.color"></div>
                     </div>
-                    <span>{{ b.k }}</span>
+                    <span>{{ b.k }} {{ b.val }}</span>
                   </div>
                 </div>
 
@@ -270,48 +270,6 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                       <span *ngIf="disc.codigoSegmento" class="codigo-pill">Código: {{ disc.codigoSegmento }}</span>
                     </div>
                     <p class="banner-sub">{{ disc.mensajeValidacion }}</p>
-                  </div>
-
-                  <!-- Gráfico visual SVG de Segmentos DISC (1 a 7) centrado y sin tabla técnica -->
-                  <div class="disc-audit-layout single-col" *ngIf="disc.validoParaPerfil">
-                    <div class="disc-chart-box disc-chart-wide">
-                      <h4>Perfil de Segmentos (1–7)</h4>
-                      <svg viewBox="0 0 240 190" class="disc-svg-chart" role="img" [attr.aria-label]="'Perfil DISC código ' + disc.codigoSegmento">
-                        <!-- Líneas horizontales de segmentos 1 a 7 -->
-                        <g stroke="#e2e8f0" stroke-width="1">
-                          <line x1="30" y1="20" x2="225" y2="20"/>
-                          <line x1="30" y1="42" x2="225" y2="42"/>
-                          <line x1="30" y1="64" x2="225" y2="64"/>
-                          <line x1="30" y1="86" x2="225" y2="86" stroke="#94a3b8" stroke-dasharray="4 3"/>
-                          <line x1="30" y1="108" x2="225" y2="108"/>
-                          <line x1="30" y1="130" x2="225" y2="130"/>
-                          <line x1="30" y1="152" x2="225" y2="152"/>
-                        </g>
-                        <!-- Etiquetas eje Y -->
-                        <g fill="#64748b" font-size="10" text-anchor="end">
-                          <text x="24" y="23">7</text><text x="24" y="45">6</text><text x="24" y="67">5</text>
-                          <text x="24" y="89" font-weight="bold">4</text>
-                          <text x="24" y="111">3</text><text x="24" y="133">2</text><text x="24" y="155">1</text>
-                        </g>
-                        <!-- Barras D, I, S, C -->
-                        <rect x="46" [attr.y]="discBarY(disc.segD)" width="28" [attr.height]="156 - discBarY(disc.segD)" rx="4" fill="#dc2626"/>
-                        <rect x="92" [attr.y]="discBarY(disc.segI)" width="28" [attr.height]="156 - discBarY(disc.segI)" rx="4" fill="#f59e0b"/>
-                        <rect x="138" [attr.y]="discBarY(disc.segS)" width="28" [attr.height]="156 - discBarY(disc.segS)" rx="4" fill="#16a34a"/>
-                        <rect x="184" [attr.y]="discBarY(disc.segC)" width="28" [attr.height]="156 - discBarY(disc.segC)" rx="4" fill="#2563eb"/>
-                        <!-- Valores encima de cada barra -->
-                        <g font-size="11" font-weight="bold" text-anchor="middle" fill="#0f172a">
-                          <text x="60" [attr.y]="discBarY(disc.segD) - 5">{{ disc.segD }}</text>
-                          <text x="106" [attr.y]="discBarY(disc.segI) - 5">{{ disc.segI }}</text>
-                          <text x="152" [attr.y]="discBarY(disc.segS) - 5">{{ disc.segS }}</text>
-                          <text x="198" [attr.y]="discBarY(disc.segC) - 5">{{ disc.segC }}</text>
-                        </g>
-                        <!-- Etiquetas eje X -->
-                        <g font-size="12" font-weight="bold" text-anchor="middle" fill="#1e293b">
-                          <text x="60" y="175">D</text><text x="106" y="175">I</text><text x="152" y="175">S</text><text x="198" y="175">C</text>
-                        </g>
-                      </svg>
-                      <span class="chart-caption">Línea punteada = Segmento 4 (punto medio)</span>
-                    </div>
                   </div>
 
                   <!-- Ficha descriptiva oficial del patrón -->
@@ -678,7 +636,8 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       font-size: 0.76rem;
     }
     .mini-viz {
-      margin: 0.25rem 0 0.15rem;
+      margin: auto 0 0.15rem;
+      padding-top: 0.25rem;
     }
     .viz-disc {
       display: grid;
@@ -1868,15 +1827,15 @@ export class DetallePostulanteModalComponent implements OnInit {
     return res;
   }
 
-  getDiscMiniBars(ev: DetalleEvaluacionPostulanteDto): Array<{ k: string; pct: number; color: string }> {
+  getDiscMiniBars(ev: DetalleEvaluacionPostulanteDto): Array<{ k: string; val: number; pct: number; color: string }> {
     const d = ev.analisisDisc;
     if (!d) return [];
     const scale = (v: number) => Math.max(12, Math.min(100, Math.round((v / 7) * 100)));
     return [
-      { k: 'D', pct: scale(d.segD || 0), color: '#dc2626' },
-      { k: 'I', pct: scale(d.segI || 0), color: '#f59e0b' },
-      { k: 'S', pct: scale(d.segS || 0), color: '#16a34a' },
-      { k: 'C', pct: scale(d.segC || 0), color: '#2563eb' }
+      { k: 'D', val: d.segD || 0, pct: scale(d.segD || 0), color: '#dc2626' },
+      { k: 'I', val: d.segI || 0, pct: scale(d.segI || 0), color: '#f59e0b' },
+      { k: 'S', val: d.segS || 0, pct: scale(d.segS || 0), color: '#16a34a' },
+      { k: 'C', val: d.segC || 0, pct: scale(d.segC || 0), color: '#2563eb' }
     ];
   }
 
@@ -1933,7 +1892,7 @@ export class DetallePostulanteModalComponent implements OnInit {
       const tone = ic.categoria === 'Adecuado' ? 'ok' : (ic.categoria === 'Regular' ? 'warn' : 'err');
       return {
         valor: `Bruto: ${ic.puntajeBruto} (${ic.categoria})`,
-        detalle: `E:${ic.errores} · O:${ic.omisiones}`,
+        detalle: `${ic.aciertos}/${ic.totalEsperadas} aciertos`,
         tone
       };
     }
