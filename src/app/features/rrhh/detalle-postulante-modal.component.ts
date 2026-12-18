@@ -1,4 +1,4 @@
-﻿import { Component, Input, Output, EventEmitter, OnInit, inject, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DetallePostulanteDto, DetalleEvaluacionPostulanteDto, PruebaCatalogoDto } from '../../core/models/models';
@@ -50,6 +50,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             <div class="meta-item" *ngIf="postulante.codigoTrabajador"><span class="meta-label">Código de Trabajador:</span><span class="meta-val">{{ postulante.codigoTrabajador }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Motivo:</span><span class="meta-val">{{ postulante.motivoCambio || 'Cambio de Puesto' }}</span></div>
             <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
+            <div class="meta-item"><span class="meta-label">Género:</span><span class="meta-val">{{ postulante.genero || 'No registrado' }}</span></div>
             <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Cargo / Puesto actual:</span><span class="meta-val">{{ postulante.puesto || 'No registrado' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nueva área a la que postula:</span><span class="meta-val">{{ postulante.areaDestino || 'No registrada' }}</span></div>

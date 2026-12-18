@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -144,6 +144,10 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <span class="metric-num">{{ totalBloqueados() }}</span>
                 <span class="metric-title">Bloqueados</span>
               </div>
+              <div class="metric-card">
+                <span class="metric-num">{{ edadPromedio().texto }}</span>
+                <span class="metric-title">Edad Promedio</span>
+              </div>
             </div>
 
             <div class="dash-kpi-strip">
@@ -161,9 +165,9 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <small>{{ totalNoIniciados() }} aún sin iniciar</small>
               </div>
               <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Pruebas Completadas</span>
-                <div class="dash-kpi-val text-orange">{{ totalPruebasCompletadas() }}</div>
-                <small>De {{ reporteFilas().length }} evaluaciones asignadas</small>
+                <span class="dash-kpi-lbl">Edad Promedio</span>
+                <div class="dash-kpi-val text-orange">{{ edadPromedio().texto }}</div>
+                <small>{{ edadPromedio().sub }}</small>
               </div>
               <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Tiempo Promedio / Prueba</span>
@@ -212,6 +216,29 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 </div>
               </div>
 
+              <!-- Distribución por Género -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Porcentaje por Género</h3>
+                  <span class="chart-sub">Distribución Hombre / Mujer</span>
+                </div>
+                <div class="bars-list">
+                  @for (item of distribucionGenero(); track item.label) {
+                    <div class="bar-row">
+                      <div class="bar-meta">
+                        <span class="bar-label">{{ item.label }}</span>
+                        <strong class="bar-count">{{ item.count }} ({{ item.pct }}%)</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill" [style.background]="item.color" [style.width.%]="item.pct"></div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin datos de género registrados aún.</p>
+                  }
+                </div>
+              </div>
+
               <!-- Top Áreas -->
               <div class="chart-card">
                 <div class="chart-header">
@@ -231,6 +258,29 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                     </div>
                   } @empty {
                     <p class="empty-muted">Sin datos de áreas.</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Top Puestos -->
+              <div class="chart-card">
+                <div class="chart-header">
+                  <h3>Postulantes por Puesto</h3>
+                  <span class="chart-sub">Cargos más solicitados</span>
+                </div>
+                <div class="bars-list">
+                  @for (item of topPuestos(); track item.label) {
+                    <div class="bar-row">
+                      <div class="bar-meta">
+                        <span class="bar-label" [title]="item.label">{{ item.label }}</span>
+                        <strong class="bar-count">{{ item.count }}</strong>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill fill-green" [style.width.%]="item.pctMax"></div>
+                      </div>
+                    </div>
+                  } @empty {
+                    <p class="empty-muted">Sin datos de puestos.</p>
                   }
                 </div>
               </div>
@@ -1024,10 +1074,6 @@ export class DashboardRRHHComponent implements OnInit {
     return total > 0 ? Math.round((this.totalCompletados() / total) * 100) : 0;
   });
 
-  totalPruebasCompletadas = computed(() =>
-    this.reporteFilas().filter(r => r.estadoPrueba === 'Completado').length
-  );
-
   tiempoPromedioGlobal = computed(() => {
     const fin = this.reporteFilas().filter(r => r.estadoPrueba === 'Completado' && r.minutosUtilizados > 0);
     if (fin.length === 0) return '0.0';
@@ -1059,6 +1105,60 @@ export class DashboardRRHHComponent implements OnInit {
       acumulado += len;
       return seg;
     });
+  });
+
+  edadPromedio = computed(() => {
+    const hoy = new Date();
+    const edades: number[] = [];
+    for (const p of this.postulantes()) {
+      if (!p.fechaNacimiento) continue;
+      const fn = new Date(p.fechaNacimiento);
+      if (isNaN(fn.getTime())) continue;
+      let edad = hoy.getFullYear() - fn.getFullYear();
+      const m = hoy.getMonth() - fn.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < fn.getDate())) edad--;
+      if (edad >= 16 && edad <= 100) edades.push(edad);
+    }
+    if (edades.length === 0) return { texto: '-', sub: 'Sin fechas de nacimiento' };
+    const prom = (edades.reduce((a, b) => a + b, 0) / edades.length).toFixed(1);
+    return { texto: `${prom} años`, sub: `Basado en ${edades.length} postulante(s)` };
+  });
+
+  distribucionGenero = computed(() => {
+    const lista = this.postulantes();
+    if (lista.length === 0) return [];
+    let hombres = 0;
+    let mujeres = 0;
+    let sinDato = 0;
+    for (const p of lista) {
+      const g = (p.genero || '').trim().toUpperCase();
+      if (g === 'MASCULINO' || g === 'HOMBRE' || g === 'M') hombres++;
+      else if (g === 'FEMENINO' || g === 'MUJER' || g === 'F') mujeres++;
+      else sinDato++;
+    }
+    const total = lista.length;
+    const rows = [
+      { label: 'Hombre (Masculino)', count: hombres, pct: Math.round((hombres / total) * 100), color: '#2563eb' },
+      { label: 'Mujer (Femenino)', count: mujeres, pct: Math.round((mujeres / total) * 100), color: '#ec4899' }
+    ];
+    if (sinDato > 0) {
+      rows.push({ label: 'Sin registrar', count: sinDato, pct: Math.round((sinDato / total) * 100), color: '#94a3b8' });
+    }
+    return rows;
+  });
+
+  topPuestos = computed(() => {
+    const mapa = new Map<string, number>();
+    for (const p of this.postulantes()) {
+      const puesto = p.puesto?.trim() || 'Sin puesto';
+      mapa.set(puesto, (mapa.get(puesto) ?? 0) + 1);
+    }
+    const sorted = Array.from(mapa.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+    const max = sorted[0]?.count || 1;
+    return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
   });
 
   topAreas = computed(() => {

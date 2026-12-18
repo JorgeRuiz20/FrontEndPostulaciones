@@ -36,11 +36,11 @@ export class EvaluacionesService {
     return this.http.get<EvaluacionResumenDto>(`${this.apiUrl}/evaluacion/${evaluacionId}/estado?postulanteId=${postulanteId}`);
   }
 
-  obtenerMiFicha(postulanteId: string): Observable<{ fechaNacimiento?: string | null; formacionAcademica?: string | null; especialidad?: string | null; celular?: string | null; tieneCv?: boolean; nombreArchivoCv?: string | null; modalidad?: string; fichaCompleta: boolean }> {
-    return this.http.get<{ fechaNacimiento?: string | null; formacionAcademica?: string | null; especialidad?: string | null; celular?: string | null; tieneCv?: boolean; nombreArchivoCv?: string | null; modalidad?: string; fichaCompleta: boolean }>(`${this.apiUrl}/mi-ficha/${postulanteId}`);
+  obtenerMiFicha(postulanteId: string): Observable<{ fechaNacimiento?: string | null; genero?: string | null; formacionAcademica?: string | null; especialidad?: string | null; celular?: string | null; tieneCv?: boolean; nombreArchivoCv?: string | null; modalidad?: string; fichaCompleta: boolean }> {
+    return this.http.get<{ fechaNacimiento?: string | null; genero?: string | null; formacionAcademica?: string | null; especialidad?: string | null; celular?: string | null; tieneCv?: boolean; nombreArchivoCv?: string | null; modalidad?: string; fichaCompleta: boolean }>(`${this.apiUrl}/mi-ficha/${postulanteId}`);
   }
 
-  guardarMiFicha(postulanteId: string, datos: { fechaNacimiento: string; formacionAcademica: string; especialidad: string; celular: string }): Observable<{ fichaCompleta: boolean }> {
+  guardarMiFicha(postulanteId: string, datos: { fechaNacimiento: string; genero?: string | null; formacionAcademica: string; especialidad: string; celular: string }): Observable<{ fichaCompleta: boolean }> {
     return this.http.post<{ fichaCompleta: boolean }>(`${this.apiUrl}/mi-ficha/${postulanteId}`, datos);
   }
 

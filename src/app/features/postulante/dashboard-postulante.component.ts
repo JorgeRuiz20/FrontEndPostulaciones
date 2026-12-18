@@ -64,6 +64,14 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
             <input type="date" [(ngModel)]="fechaNacimiento" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
           <div>
+            <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Género *</label>
+            <select [(ngModel)]="genero" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
+              <option value="">Seleccione género</option>
+              <option value="MASCULINO">MASCULINO</option>
+              <option value="FEMENINO">FEMENINO</option>
+            </select>
+          </div>
+          <div>
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Número celular *</label>
             <input type="tel" [ngModel]="celular" (ngModelChange)="celular = ($event || '').replace(/\D/g, '').slice(0, 9)" inputmode="numeric" maxlength="9" required placeholder="Ej: 987654321" style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
@@ -570,6 +578,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   guardandoFicha = signal(false);
   errorFicha = signal<string | null>(null);
   fechaNacimiento = '';
+  genero = '';
   formacionAcademica = '';
   especialidad = '';
   celular = '';
@@ -596,6 +605,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
       next: (f) => {
         this.fichaCompleta.set(f.fichaCompleta);
         this.fechaNacimiento = f.fechaNacimiento ?? '';
+        this.genero = f.genero ?? '';
         this.formacionAcademica = f.formacionAcademica ?? '';
         this.especialidad = f.especialidad ?? '';
         this.celular = f.celular ?? '';
@@ -679,7 +689,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   async guardarFicha(): Promise<void> {
     const user = this.authService.currentUser();
     if (!user?.postulanteId || this.guardandoFicha()) return;
-    if (!this.fechaNacimiento || !this.formacionAcademica || !this.especialidad.trim() || !this.celular.trim()) {
+    if (!this.fechaNacimiento || !this.genero || !this.formacionAcademica || !this.especialidad.trim() || !this.celular.trim()) {
       this.errorFicha.set('Por favor completa todos los campos obligatorios.');
       return;
     }
@@ -708,6 +718,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     const postulanteId = user.postulanteId;
     this.evaluacionesService.guardarMiFicha(postulanteId, {
       fechaNacimiento: this.fechaNacimiento,
+      genero: this.genero.toUpperCase(),
       formacionAcademica: this.formacionAcademica.toUpperCase(),
       especialidad: this.especialidad.trim().toUpperCase(),
       celular: this.celular.trim()

@@ -54,6 +54,7 @@ export interface PostulanteResumenDto {
   tipoPostulante?: string | null;
   areaTrabajo?: string | null;
   fuenteReclutamiento?: string | null;
+  genero?: string | null;
   fechaNacimiento?: string | null;
   formacionAcademica?: string | null;
   especialidad?: string | null;
@@ -92,6 +93,7 @@ export interface CrearPostulanteRequest {
   tipoPostulante: string;
   areaTrabajo: string;
   fuenteReclutamiento: string;
+  genero?: string | null;
   fechaNacimiento?: string | null;
   formacionAcademica?: string | null;
   especialidad?: string | null;
@@ -114,6 +116,7 @@ export interface DetallePostulanteDto {
   tipoPostulante?: string | null;
   areaTrabajo?: string | null;
   fuenteReclutamiento?: string | null;
+  genero?: string | null;
   fechaNacimiento?: string | null;
   formacionAcademica?: string | null;
   especialidad?: string | null;

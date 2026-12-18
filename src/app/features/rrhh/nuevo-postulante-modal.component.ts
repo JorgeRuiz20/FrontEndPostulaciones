@@ -1,4 +1,4 @@
-﻿import { Component, EventEmitter, Input, Output, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RRHHService } from '../../core/services/rrhh.service';
@@ -110,6 +110,15 @@ interface PruebaSeleccionada {
             <div class="form-group">
               <label>Apellidos *</label>
               <input type="text" [(ngModel)]="apellidos" name="apellidos" placeholder="Apellidos" required />
+            </div>
+
+            <div class="form-group">
+              <label>Género *</label>
+              <select [(ngModel)]="genero" name="genero" required>
+                <option value="">Seleccione género</option>
+                <option value="MASCULINO">MASCULINO</option>
+                <option value="FEMENINO">FEMENINO</option>
+              </select>
             </div>
 
             @if (modalidad === 'CambioPuesto') {
@@ -959,6 +968,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
   dni = '';
   nombres = '';
   apellidos = '';
+  genero = '';
   email = '';
   puesto = signal('');
   areaTrabajo = signal('');
@@ -1373,7 +1383,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const requiereAreaDest = esCambio && tipoM === 'CambioArea';
     const requierePuestoDest = esCambio && (tipoM === 'CambioPuesto' || tipoM === 'CambioArea');
 
-    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || (tipoM === 'Otros' && !this.motivoPersonalizado.trim()) || (requiereAreaDest && !this.areaDestino().trim()) || (requierePuestoDest && !this.puestoDestino().trim())))) {
+    if (!this.dni.trim() || !this.nombres.trim() || !this.apellidos.trim() || !this.genero || !this.email.trim() || !this.puesto().trim() || !this.areaTrabajo().trim() || (!esCambio && !this.fuenteReclutamiento) || (esCambio && (!this.codigoTrabajador.trim() || (tipoM === 'Otros' && !this.motivoPersonalizado.trim()) || (requiereAreaDest && !this.areaDestino().trim()) || (requierePuestoDest && !this.puestoDestino().trim())))) {
       this.errorMsg.set('Por favor complete todos los campos obligatorios (*).');
       return;
     }
@@ -1435,6 +1445,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
       dni: this.dni,
       nombres: this.nombres,
       apellidos: this.apellidos,
+      genero: this.genero,
       email: this.email,
       puesto: puestoCanonico,
       tipoPostulante: this.tipoPostulante,
