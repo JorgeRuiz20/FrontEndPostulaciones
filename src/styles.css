@@ -48,7 +48,7 @@ body {
 
 /* Header corporativo superior */
 .app-header {
-  background: linear-gradient(135deg, #F58426 0%, #E87619 100%);
+  background: #F58426;
   color: #ffffff;
   padding: 0.95rem 2rem;
   display: flex;
