@@ -103,10 +103,11 @@ import { AuthService } from '../../core/services/auth.service';
     .login-page {
       position: relative;
       min-height: calc(100vh - 128px);
-      display: flex;
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
       align-items: center;
-      justify-content: flex-end;
-      padding: 1rem 2rem;
+      justify-items: center;
+      padding: 1rem 1.5rem;
       background: transparent;
     }
 
@@ -122,15 +123,14 @@ import { AuthService } from '../../core/services/auth.service';
       z-index: 0;
     }
 
-    /* Panel Derecho Flotante (zona centro-derecha) */
+    /* Panel Derecho Flotante centrado en la mitad derecha */
     .login-form-panel {
+      grid-column: 2;
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 560px;
-      margin-left: auto;
-      margin-right: clamp(0.75rem, 4.5vw, 4.5rem);
-      padding: 2.85rem 2.75rem;
+      max-width: 590px;
+      padding: 3rem 2.85rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -314,14 +314,13 @@ import { AuthService } from '../../core/services/auth.service';
 
     @media (max-width: 960px) {
       .login-page {
-        justify-content: center;
+        grid-template-columns: 1fr;
         padding: 1.5rem 1rem;
       }
 
       .login-form-panel {
+        grid-column: 1;
         max-width: 480px;
-        margin-left: auto;
-        margin-right: auto;
         padding: 2rem 1.65rem;
       }
     }
