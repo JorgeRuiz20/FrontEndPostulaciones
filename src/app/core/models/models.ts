@@ -314,6 +314,7 @@ export interface ActualizarPostulanteAdminRequest {
   areaTrabajo?: string | null;
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
+  genero?: string | null;
   codigoTrabajador?: string | null;
   motivoCambio?: string | null;
   areaDestino?: string | null;
@@ -457,6 +458,7 @@ export interface ActualizarPostulanteAdminRequest {
   areaTrabajo?: string | null;
   tipoPostulante?: string | null;
   fuenteReclutamiento?: string | null;
+  genero?: string | null;
   codigoTrabajador?: string | null;
   motivoCambio?: string | null;
   areaDestino?: string | null;

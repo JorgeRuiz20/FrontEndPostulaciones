@@ -843,6 +843,23 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
               <div class="form-row">
                 <div class="form-group">
+                  <label>Género</label>
+                  <select [(ngModel)]="formPostulante.genero" name="pGenero">
+                    <option value="">Sin especificar</option>
+                    <option value="MASCULINO">MASCULINO</option>
+                    <option value="FEMENINO">FEMENINO</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Tipo de postulante</label>
+                  <select [(ngModel)]="formPostulante.tipoPostulante" name="pTipo">
+                    <option value="Administrativo">Administrativo</option>
+                    <option value="Operativo">Operativo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
                   <label>{{ editandoEsCambioPuesto() ? 'Área actual *' : 'Área de trabajo *' }}</label>
                   <input type="text" [(ngModel)]="formPostulante.areaTrabajo" name="pArea" required maxlength="150" />
                 </div>
@@ -1149,6 +1166,7 @@ export class AdminPanelComponent implements OnInit {
     areaTrabajo: '',
     tipoPostulante: 'Administrativo',
     fuenteReclutamiento: '',
+    genero: '',
     codigoTrabajador: '',
     motivoCambio: '',
     areaDestino: '',
@@ -1569,6 +1587,7 @@ export class AdminPanelComponent implements OnInit {
       areaTrabajo: p.areaTrabajo ?? '',
       tipoPostulante: p.tipoPostulante ?? 'Administrativo',
       fuenteReclutamiento: p.fuenteReclutamiento ?? '',
+      genero: p.genero ?? '',
       codigoTrabajador: p.codigoTrabajador ?? '',
       motivoCambio: p.motivoCambio ?? 'Cambio de Puesto',
       areaDestino: p.areaDestino ?? '',
@@ -1599,6 +1618,7 @@ export class AdminPanelComponent implements OnInit {
       areaTrabajo: this.formPostulante.areaTrabajo.trim() || null,
       tipoPostulante: this.formPostulante.tipoPostulante || null,
       fuenteReclutamiento: this.formPostulante.fuenteReclutamiento.trim() || null,
+      genero: this.formPostulante.genero || null,
       codigoTrabajador: this.editandoEsCambioPuesto() ? (this.formPostulante.codigoTrabajador.trim().toUpperCase() || null) : undefined,
       motivoCambio: this.editandoEsCambioPuesto() ? (this.formPostulante.motivoCambio.trim() || null) : undefined,
       areaDestino: this.editandoEsCambioPuesto() ? (this.formPostulante.areaDestino.trim() || null) : undefined,
