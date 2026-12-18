@@ -11,6 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="login-page fade-in">
       <img src="assets/login-bg-algodon.jpg" alt="" class="login-bg-blur" aria-hidden="true" />
+      <div class="login-bg-veil" aria-hidden="true"></div>
       <div class="login-shell">
         <!-- Panel izquierdo: estética luminosa HIALPESA -->
         <aside class="login-brand-panel">
@@ -137,24 +138,33 @@ import { AuthService } from '../../core/services/auth.service';
       position: relative;
       width: 100vw;
       margin: -2rem calc(50% - 50vw);
-      min-height: calc(100vh - 68px);
+      min-height: calc(100vh - 60px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem 1.25rem;
+      padding: 2.25rem 2rem;
       overflow: hidden;
-      background: linear-gradient(145deg, #fff8f1 0%, #f8fafc 50%, #ffedd9 100%);
+      background: #fdf9f5;
     }
 
     .login-bg-blur {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
       object-fit: cover;
       object-position: center;
-      filter: blur(2px);
-      opacity: 0.92;
+      filter: blur(4px) brightness(1.03);
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .login-bg-veil {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 250, 245, 0.18) 65%, rgba(245, 132, 38, 0.05) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -163,22 +173,24 @@ import { AuthService } from '../../core/services/auth.service';
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1060px;
+      max-width: 1180px;
       background: #ffffff;
-      border-radius: 22px;
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.12);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 28px 64px rgba(15, 23, 42, 0.13),
+        0 8px 24px rgba(245, 132, 38, 0.08);
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      min-height: 540px;
+      grid-template-columns: 1.2fr 0.8fr;
+      min-height: 600px;
     }
 
     /* Panel Izquierdo Luminoso */
     .login-brand-panel {
       position: relative;
       background: #ffffff;
-      padding: 2.35rem 2.25rem 1.5rem;
+      padding: 2.85rem 2.75rem 1.85rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -202,43 +214,36 @@ import { AuthService } from '../../core/services/auth.service';
       z-index: 1;
       pointer-events: none;
       background:
-        linear-gradient(100deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.96) 41%, rgba(255, 255, 255, 0.72) 51%, rgba(255, 255, 255, 0) 64%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 28%, rgba(255, 255, 255, 0) 62%);
+        linear-gradient(100deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.97) 42%, rgba(255, 255, 255, 0.76) 52%, rgba(255, 255, 255, 0) 65%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.58) 28%, rgba(255, 255, 255, 0) 62%);
     }
 
     .brand-panel-top {
       position: relative;
       z-index: 2;
-      max-width: 285px;
-    }
-
-    .panel-logo {
-      height: 32px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-      margin-bottom: 0.7rem;
+      max-width: 325px;
     }
 
     .panel-pill {
       display: inline-block;
-      background: #f1f5f9;
+      background: #f8fafc;
       border: 1px solid #e2e8f0;
       color: #475569;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 0.28rem 0.7rem;
+      letter-spacing: 0.07em;
+      padding: 0.32rem 0.8rem;
       border-radius: 999px;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.25rem;
     }
 
     .brand-panel-top h1 {
-      font-size: 1.85rem;
+      font-size: 2.12rem;
       font-weight: 800;
-      line-height: 1.15;
-      margin: 0 0 0.85rem;
+      line-height: 1.14;
+      margin: 0 0 0.95rem;
       color: #334155;
+      letter-spacing: -0.015em;
     }
 
     .panel-title-accent {
@@ -249,8 +254,8 @@ import { AuthService } from '../../core/services/auth.service';
 
     .brand-panel-top p {
       margin: 0;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      font-size: 0.97rem;
+      line-height: 1.6;
       color: #475569;
     }
 
@@ -265,28 +270,29 @@ import { AuthService } from '../../core/services/auth.service';
       align-self: flex-end;
       display: inline-flex;
       align-items: center;
-      gap: 0.55rem;
-      background: rgba(245, 132, 38, 0.92);
+      gap: 0.6rem;
+      background: rgba(245, 132, 38, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
-      padding: 0.55rem 0.95rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
+      padding: 0.6rem 1.05rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 600;
       line-height: 1.3;
-      max-width: 270px;
-      box-shadow: 0 6px 16px rgba(245, 132, 38, 0.28);
-      backdrop-filter: blur(4px);
+      max-width: 310px;
+      box-shadow: 0 8px 20px rgba(245, 132, 38, 0.25);
+      backdrop-filter: blur(6px);
     }
 
     .panel-wave-badge svg {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
     }
 
     /* Panel Derecho */
     .login-form-panel {
-      padding: 2.35rem 2.25rem;
+      padding: 2.85rem 2.75rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -299,19 +305,19 @@ import { AuthService } from '../../core/services/auth.service';
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 1.6rem;
+      margin-bottom: 1.85rem;
     }
 
     .login-brand-logo {
-      height: 26px;
+      height: 30px;
       width: auto;
-      max-width: 140px;
+      max-width: 155px;
       object-fit: contain;
       display: block;
     }
 
     .back-portal-link {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: #64748b;
       text-decoration: none;
@@ -323,19 +329,20 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     .login-header {
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.5rem;
       text-align: left;
     }
 
     .login-header h2 {
-      font-size: 1.55rem;
+      font-size: 1.72rem;
       font-weight: 800;
       color: var(--color-text-main);
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.35rem;
+      letter-spacing: -0.01em;
     }
 
     .login-header p {
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       color: var(--color-text-muted);
     }
 
