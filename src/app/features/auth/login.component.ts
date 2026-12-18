@@ -10,127 +10,99 @@ import { AuthService } from '../../core/services/auth.service';
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="login-page fade-in">
-      <img src="assets/login-bg-algodon.jpg" alt="" class="login-bg-blur" aria-hidden="true" />
-      <div class="login-bg-veil" aria-hidden="true"></div>
-      <div class="login-shell">
-        <!-- Panel izquierdo: estética luminosa HIALPESA -->
-        <aside class="login-brand-panel">
+      <img
+        src="assets/login-fondo-hialpesa.jpg"
+        alt=""
+        class="login-full-bg"
+        aria-hidden="true"
+      />
+
+      <!-- Tarjeta única de formulario alineada a la derecha -->
+      <section class="login-form-panel">
+        <div class="form-top-bar">
           <img
-            src="assets/hero-hialpesa.png"
-            alt=""
-            class="panel-bg-photo"
-            aria-hidden="true"
+            src="assets/logo-hialpesa.png"
+            alt="HIALPESA"
+            class="login-brand-logo"
             onerror="this.style.display='none'"
           />
-          <div class="panel-soft-mask" aria-hidden="true"></div>
+          <a routerLink="/" class="back-portal-link">&larr; Volver al portal</a>
+        </div>
 
-          <div class="brand-panel-top">
-            <span class="panel-pill">HILANDERÍA DE ALGODÓN PERUANO S.A.</span>
-            <h1>
-              Bienvenido al
-              <span class="panel-title-accent">Portal de Evaluaciones</span>
-            </h1>
+        <div class="login-header">
+          <h2>Iniciar Sesión</h2>
+          <p>Ingresa tu usuario o DNI y contraseña para continuar</p>
+        </div>
+
+        <!-- Alerta de Error -->
+        <div *ngIf="errorMessage()" class="alert-box error" role="alert">
+          <span>{{ errorMessage() }}</span>
+        </div>
+
+        <form (ngSubmit)="iniciarSesion()" class="login-form">
+          <div class="form-group">
+            <label for="usuario">Usuario o DNI</label>
+            <input
+              id="usuario"
+              type="text"
+              name="usuario"
+              [(ngModel)]="usuario"
+              placeholder="Ej. 72715192 o usuario"
+              maxlength="60"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                [type]="mostrarPassword() ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="••••••••"
+                required
+                autocomplete="current-password"
+                data-no-uppercase
+              />
+              <button
+                type="button"
+                class="btn-toggle-pass"
+                (click)="mostrarPassword.set(!mostrarPassword())"
+                [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Ver contraseña'"
+              >
+                {{ mostrarPassword() ? 'Ocultar' : 'Ver' }}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary btn-submit"
+            [disabled]="loading() || !usuario || !password"
+          >
+            <span *ngIf="!loading()">INGRESAR AL PORTAL</span>
+            <span *ngIf="loading()">VALIDANDO ACCESO...</span>
+          </button>
+        </form>
+
+        <div class="login-help-box">
+          <div class="help-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+            </svg>
+          </div>
+          <div>
+            <strong>¿Eres postulante o colaborador evaluado?</strong>
             <p>
-              Un espacio seguro y amigable para que realices tus pruebas psicolaborales y avances
-              en tu desarrollo profesional en <strong>Hialpesa</strong>.
+              Revisa tu correo de invitación: allí encontrarás tu <strong>DNI</strong> y
+              <strong>contraseña temporal</strong> (vigente por 24 horas).
             </p>
           </div>
-
-          <div class="panel-wave-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>Valoramos tu talento y te acompañamos en tu crecimiento.</span>
-          </div>
-        </aside>
-
-        <!-- Panel derecho: formulario de acceso -->
-        <section class="login-form-panel">
-          <div class="form-top-bar">
-            <img
-              src="assets/logo-hialpesa.png"
-              alt="HIALPESA"
-              class="login-brand-logo"
-              onerror="this.style.display='none'"
-            />
-            <a routerLink="/" class="back-portal-link">&larr; Volver al portal</a>
-          </div>
-
-          <div class="login-header">
-            <h2>Iniciar Sesión</h2>
-            <p>Ingresa tu usuario o DNI y contraseña para continuar</p>
-          </div>
-
-          <!-- Alerta de Error -->
-          <div *ngIf="errorMessage()" class="alert-box error" role="alert">
-            <span>{{ errorMessage() }}</span>
-          </div>
-
-          <form (ngSubmit)="iniciarSesion()" class="login-form">
-            <div class="form-group">
-              <label for="usuario">Usuario o DNI</label>
-              <input
-                id="usuario"
-                type="text"
-                name="usuario"
-                [(ngModel)]="usuario"
-                placeholder="Ej. 72715192 o usuario"
-                maxlength="60"
-                required
-                autocomplete="username"
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="password">Contraseña</label>
-              <div class="password-wrap">
-                <input
-                  id="password"
-                  [type]="mostrarPassword() ? 'text' : 'password'"
-                  name="password"
-                  [(ngModel)]="password"
-                  placeholder="••••••••"
-                  required
-                  autocomplete="current-password"
-                  data-no-uppercase
-                />
-                <button
-                  type="button"
-                  class="btn-toggle-pass"
-                  (click)="mostrarPassword.set(!mostrarPassword())"
-                  [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Ver contraseña'"
-                >
-                  {{ mostrarPassword() ? 'Ocultar' : 'Ver' }}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              class="btn-primary btn-submit"
-              [disabled]="loading() || !usuario || !password"
-            >
-              <span *ngIf="!loading()">INGRESAR AL PORTAL</span>
-              <span *ngIf="loading()">VALIDANDO ACCESO...</span>
-            </button>
-          </form>
-
-          <div class="login-help-box">
-            <div class="help-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-              </svg>
-            </div>
-            <div>
-              <strong>¿Eres postulante o colaborador evaluado?</strong>
-              <p>
-                Revisa tu correo de invitación: allí encontrarás tu <strong>DNI</strong> y
-                <strong>contraseña temporal</strong> (vigente por 24 horas).
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   `,
   styles: [`
@@ -139,163 +111,38 @@ import { AuthService } from '../../core/services/auth.service';
       min-height: calc(100vh - 128px);
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 1rem 0.5rem;
+      justify-content: flex-end;
+      padding: 1rem 1.5rem;
       background: transparent;
     }
 
-    .login-bg-blur {
+    .login-full-bg {
       position: fixed;
-      inset: 0;
+      top: 56px;
+      left: 0;
       width: 100%;
-      height: 100%;
+      height: calc(100% - 56px);
       object-fit: cover;
-      object-position: center;
-      filter: blur(4px) brightness(1.03);
-      opacity: 0.82;
+      object-position: left center;
       pointer-events: none;
       z-index: 0;
     }
 
-    .login-bg-veil {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 250, 245, 0.18) 65%, rgba(245, 132, 38, 0.05) 100%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .login-shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 1280px;
-      background: #ffffff;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 28px 64px rgba(15, 23, 42, 0.13),
-        0 8px 24px rgba(245, 132, 38, 0.08);
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1.22fr 0.78fr;
-      min-height: 640px;
-    }
-
-    /* Panel Izquierdo Luminoso */
-    .login-brand-panel {
-      position: relative;
-      background: #ffffff;
-      padding: 3.15rem 3rem 2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .panel-bg-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: right center;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .panel-soft-mask {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        linear-gradient(100deg, #ffffff 0%, #ffffff 43%, rgba(255, 255, 255, 0.88) 52%, rgba(255, 255, 255, 0) 65%),
-        linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.65) 32%, rgba(255, 255, 255, 0) 65%);
-    }
-
-    .brand-panel-top {
-      position: relative;
-      z-index: 2;
-      max-width: 355px;
-    }
-
-    .panel-pill {
-      display: inline-block;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      color: #475569;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      padding: 0.34rem 0.85rem;
-      border-radius: 999px;
-      margin-bottom: 1.35rem;
-    }
-
-    .brand-panel-top h1 {
-      font-size: 2.35rem;
-      font-weight: 800;
-      line-height: 1.12;
-      margin: 0 0 1.05rem;
-      color: #334155;
-      letter-spacing: -0.015em;
-    }
-
-    .panel-title-accent {
-      display: block;
-      color: #F58426;
-      margin-top: 0.15rem;
-    }
-
-    .brand-panel-top p {
-      margin: 0;
-      font-size: 1.02rem;
-      line-height: 1.62;
-      color: #475569;
-    }
-
-    .brand-panel-top p strong {
-      color: #F58426;
-      font-weight: 700;
-    }
-
-    .panel-wave-badge {
-      position: relative;
-      z-index: 2;
-      align-self: flex-end;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      background: #F58426;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      padding: 0.6rem 1.05rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 1.3;
-      max-width: 310px;
-      box-shadow: 0 8px 20px rgba(245, 132, 38, 0.28);
-    }
-
-    .panel-wave-badge svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-
-    /* Panel Derecho */
+    /* Panel Derecho Flotante */
     .login-form-panel {
-      padding: 3.15rem 3rem;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 455px;
+      padding: 2.5rem 2.35rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: #ffffff;
-      border-left: 1px solid #f1f5f9;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.16);
     }
 
     .form-top-bar {
@@ -479,33 +326,14 @@ import { AuthService } from '../../core/services/auth.service';
     }
 
     @media (max-width: 960px) {
-      .login-shell {
-        grid-template-columns: 1fr;
-        max-width: 540px;
-        min-height: auto;
-      }
-
-      .login-brand-panel {
-        min-height: 280px;
-        padding: 1.5rem 1.4rem;
-      }
-
-      .brand-panel-top {
-        max-width: 240px;
-      }
-
-      .brand-panel-top h1 {
-        font-size: 1.4rem;
-      }
-
-      .panel-wave-badge {
-        display: none;
+      .login-page {
+        justify-content: center;
+        padding: 1.5rem 1rem;
       }
 
       .login-form-panel {
-        border-left: none;
-        border-top: 1px solid #f1f5f9;
-        padding: 1.75rem 1.4rem;
+        max-width: 480px;
+        padding: 2rem 1.65rem;
       }
     }
 
@@ -515,13 +343,14 @@ import { AuthService } from '../../core/services/auth.service';
         min-height: calc(100vh - 100px);
       }
 
-      .login-brand-panel {
-        display: none;
+      .login-full-bg {
+        top: 0;
+        height: 100%;
+        object-position: center;
       }
 
       .login-form-panel {
-        border-top: none;
-        padding: 1.5rem 1.2rem;
+        padding: 1.5rem 1.25rem;
       }
     }
   `]
