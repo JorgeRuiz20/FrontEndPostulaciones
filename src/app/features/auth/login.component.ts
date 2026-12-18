@@ -20,12 +20,6 @@ import { AuthService } from '../../core/services/auth.service';
       <!-- Tarjeta única de formulario alineada a la derecha -->
       <section class="login-form-panel">
         <div class="form-top-bar">
-          <img
-            src="assets/logo-hialpesa.png"
-            alt="HIALPESA"
-            class="login-brand-logo"
-            onerror="this.style.display='none'"
-          />
           <a routerLink="/" class="back-portal-link">&larr; Volver al portal</a>
         </div>
 
@@ -150,17 +144,8 @@ import { AuthService } from '../../core/services/auth.service';
     .form-top-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 1.85rem;
-    }
-
-    .login-brand-logo {
-      height: 30px;
-      width: auto;
-      max-width: 155px;
-      object-fit: contain;
-      display: block;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
     }
 
     .back-portal-link {
