@@ -74,7 +74,39 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             </div>
           </div>
 
-          <!-- Mini-Dashboard de Resultados por Prueba (clic para ver resultado directo) -->
+          <!-- Franja de Resumen Global y Comparativo -->
+          <div class="expediente-overview-bar" *ngIf="postulante.evaluaciones.length > 0">
+            <div class="ov-stats">
+              <div class="ov-kpi">
+                <span class="ov-lbl">Avance del proceso</span>
+                <div class="ov-val">{{ getResumenGlobal().completadas }} / {{ getResumenGlobal().total }} pruebas</div>
+                <div class="ov-track">
+                  <div class="ov-fill fill-ok" [style.width.%]="getResumenGlobal().pctAvance"></div>
+                </div>
+              </div>
+              <div class="ov-kpi">
+                <span class="ov-lbl">Tiempo total utilizado</span>
+                <div class="ov-val">{{ formatMin(getResumenGlobal().minUsados) }} / {{ getResumenGlobal().minAsignados }} min</div>
+                <div class="ov-track">
+                  <div class="ov-fill fill-orange" [style.width.%]="getResumenGlobal().pctTiempo"></div>
+                </div>
+              </div>
+            </div>
+            <div class="ov-compare" *ngIf="getComparativoCognitivo().length > 0">
+              <span class="ov-lbl">Comparativo rápido de rendimiento</span>
+              <div class="ov-compare-list">
+                <div *ngFor="let c of getComparativoCognitivo()" class="ov-comp-row">
+                  <span class="ov-comp-name">{{ c.label }}</span>
+                  <div class="ov-comp-track">
+                    <div class="ov-comp-fill" [style.background]="c.color" [style.width.%]="c.pct"></div>
+                  </div>
+                  <strong class="ov-comp-val">{{ c.valor }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini-Dashboard de Resultados por Prueba con gráficos (clic para ver resultado directo) -->
           <div class="eval-mini-grid">
             <button
               *ngFor="let ev of postulante.evaluaciones; let idx = index"
@@ -89,9 +121,63 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
               </div>
               <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
               <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
+
+              <!-- Mini-gráfico propio según el tipo de prueba -->
+              <div class="mini-viz" *ngIf="ev.estado === 'Completado'">
+                <!-- DISC: 4 barras D/I/S/C -->
+                <div class="viz-disc" *ngIf="ev.tipoPrueba === 'DISC' && ev.analisisDisc?.validoParaPerfil">
+                  <div *ngFor="let b of getDiscMiniBars(ev)" class="viz-disc-col">
+                    <div class="viz-disc-track">
+                      <div class="viz-disc-bar" [style.height.%]="b.pct" [style.background]="b.color"></div>
+                    </div>
+                    <span>{{ b.k }}</span>
+                  </div>
+                </div>
+
+                <!-- I.C.: barra segmentada Aciertos / Errores / Omisiones -->
+                <div class="viz-ic" *ngIf="ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones">
+                  <div class="viz-seg-track">
+                    <div class="viz-seg-ok" [style.width.%]="getIcSegs(ev).ok" [title]="'Aciertos: ' + ev.analisisInstrucciones.aciertos"></div>
+                    <div class="viz-seg-err" [style.width.%]="getIcSegs(ev).err" [title]="'Errores: ' + ev.analisisInstrucciones.errores"></div>
+                    <div class="viz-seg-omi" [style.width.%]="getIcSegs(ev).omi" [title]="'Omisiones: ' + ev.analisisInstrucciones.omisiones"></div>
+                  </div>
+                  <div class="viz-ic-legend">
+                    <span>A:{{ ev.analisisInstrucciones.aciertos }}</span>
+                    <span class="txt-err">E:{{ ev.analisisInstrucciones.errores }}</span>
+                    <span class="txt-warn">O:{{ ev.analisisInstrucciones.omisiones }}</span>
+                  </div>
+                </div>
+
+                <!-- Dominós TIG-2: barra de porcentaje sobre 50 -->
+                <div class="viz-bar-wrap" *ngIf="ev.tipoPrueba === 'DominosTIG' && ev.analisisDominos">
+                  <div class="viz-bar-track">
+                    <div class="viz-bar-fill" [style.width.%]="getDominosPct(ev)" [style.background]="ev.analisisDominos.aciertos >= 9 ? '#16a34a' : (ev.analisisDominos.aciertos >= 5 ? '#f59e0b' : '#dc2626')"></div>
+                  </div>
+                  <span class="viz-bar-lbl">{{ getDominosPct(ev) }}% de logro</span>
+                </div>
+
+                <!-- WAIS: escala visual 1–19 con marcador -->
+                <div class="viz-scale-wrap" *ngIf="(ev.tipoPrueba === 'AnalogiasWAIS' || ev.tipoPrueba === 'ComprensionWAIS') && ev.analisisWais">
+                  <div class="viz-scale-track">
+                    <div class="viz-scale-fill" [style.width.%]="getWaisPct(ev)"></div>
+                    <span class="viz-scale-dot" [style.left.%]="getWaisPct(ev)"></span>
+                  </div>
+                  <div class="viz-scale-labels">
+                    <span>1</span>
+                    <span>Esc. {{ ev.analisisWais.puntajeEscalar }}</span>
+                    <span>19</span>
+                  </div>
+                </div>
+
+                <!-- Wartegg: 8 bloques -->
+                <div class="viz-wartegg" *ngIf="ev.tipoPrueba === 'Wartegg'">
+                  <span *ngFor="let done of getWarteggBlocks(ev)" class="viz-w-block" [class.done]="done"></span>
+                </div>
+              </div>
+
               <div class="mini-card-foot">
                 <span class="mini-card-sub">{{ getMiniResumen(ev).detalle }}</span>
-                <span class="mini-time-chip">{{ ev.minutosUtilizados || 0 }}/{{ ev.minutosDuracion }} min</span>
+                <span class="mini-time-chip">{{ formatMin(ev.minutosUtilizados) }}/{{ ev.minutosDuracion }} min</span>
               </div>
             </button>
           </div>
@@ -186,76 +272,9 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                     <p class="banner-sub">{{ disc.mensajeValidacion }}</p>
                   </div>
 
-                  <!-- Cuadro de Evaluación + Gráfico de Segmentos -->
-                  <div class="disc-audit-layout" [class.single-col]="!disc.validoParaPerfil">
-                    <div class="disc-table-box">
-                      <h4>Cuadro de Evaluación (Fórmulas oficiales MÁS / MENOS / Segmento)</h4>
-                      <table class="audit-table">
-                        <thead>
-                          <tr>
-                            <th>Factor</th>
-                            <th>MÁS (+)</th>
-                            <th>MENOS (−)</th>
-                            <th>Diferencia</th>
-                            <th>Rango aplicado</th>
-                            <th>Segmento (1–7)</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td><span class="fac-pill fac-D">D</span> Dominancia</td>
-                            <td>{{ disc.dMas }}</td>
-                            <td>{{ disc.dMenos }}</td>
-                            <td class="font-bold">{{ disc.difD >= 0 ? '+' + disc.difD : disc.difD }}</td>
-                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegD : '-' }}</td>
-                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segD : '-' }}</td>
-                          </tr>
-                          <tr>
-                            <td><span class="fac-pill fac-I">I</span> Influencia</td>
-                            <td>{{ disc.iMas }}</td>
-                            <td>{{ disc.iMenos }}</td>
-                            <td class="font-bold">{{ disc.difI >= 0 ? '+' + disc.difI : disc.difI }}</td>
-                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegI : '-' }}</td>
-                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segI : '-' }}</td>
-                          </tr>
-                          <tr>
-                            <td><span class="fac-pill fac-S">S</span> Estabilidad</td>
-                            <td>{{ disc.sMas }}</td>
-                            <td>{{ disc.sMenos }}</td>
-                            <td class="font-bold">{{ disc.difS >= 0 ? '+' + disc.difS : disc.difS }}</td>
-                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegS : '-' }}</td>
-                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segS : '-' }}</td>
-                          </tr>
-                          <tr>
-                            <td><span class="fac-pill fac-C">C</span> Cumplimiento</td>
-                            <td>{{ disc.cMas }}</td>
-                            <td>{{ disc.cMenos }}</td>
-                            <td class="font-bold">{{ disc.difC >= 0 ? '+' + disc.difC : disc.difC }}</td>
-                            <td class="text-muted">{{ disc.validoParaPerfil ? disc.rangoSegC : '-' }}</td>
-                            <td class="font-bold">{{ disc.validoParaPerfil ? disc.segC : '-' }}</td>
-                          </tr>
-                          <tr class="row-neutro">
-                            <td><span class="fac-pill fac-N">N</span> Neutro (G10+ / G16−)</td>
-                            <td>{{ disc.nMas }}</td>
-                            <td>{{ disc.nMenos }}</td>
-                            <td>—</td>
-                            <td class="text-muted">No altera D/I/S/C</td>
-                            <td>—</td>
-                          </tr>
-                        </tbody>
-                        <tfoot>
-                          <tr>
-                            <td><strong>Control de suma (debe ser 28)</strong></td>
-                            <td><strong>{{ disc.totalMas }}</strong></td>
-                            <td><strong>{{ disc.totalMenos }}</strong></td>
-                            <td colspan="3"><strong>Grupos válidos: {{ disc.gruposCompletos }} / {{ disc.totalGrupos }}</strong></td>
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>
-
-                    <!-- Gráfico visual SVG de Segmentos DISC (1 a 7) -->
-                    <div *ngIf="disc.validoParaPerfil" class="disc-chart-box">
+                  <!-- Gráfico visual SVG de Segmentos DISC (1 a 7) centrado y sin tabla técnica -->
+                  <div class="disc-audit-layout single-col" *ngIf="disc.validoParaPerfil">
+                    <div class="disc-chart-box disc-chart-wide">
                       <h4>Perfil de Segmentos (1–7)</h4>
                       <svg viewBox="0 0 240 190" class="disc-svg-chart" role="img" [attr.aria-label]="'Perfil DISC código ' + disc.codigoSegmento">
                         <!-- Líneas horizontales de segmentos 1 a 7 -->
@@ -571,6 +590,230 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
     .link-code {
       font-family: monospace;
       color: var(--color-primary);
+    }
+    .expediente-overview-bar {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 1rem;
+      background: #ffffff;
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+    }
+    .ov-stats {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+    .ov-kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .ov-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    .ov-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .ov-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .ov-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .fill-ok { background: #16a34a; }
+    .fill-orange { background: #F58426; }
+    .ov-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      border-left: 1px solid #f1f5f9;
+      padding-left: 1rem;
+    }
+    .ov-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .ov-comp-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 48px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+    }
+    .ov-comp-name {
+      color: #475569;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ov-comp-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+    .ov-comp-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .ov-comp-val {
+      text-align: right;
+      color: #0f172a;
+      font-size: 0.76rem;
+    }
+    .mini-viz {
+      margin: 0.25rem 0 0.15rem;
+    }
+    .viz-disc {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      align-items: end;
+      padding: 0.2rem 0.25rem 0;
+    }
+    .viz-disc-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.18rem;
+    }
+    .viz-disc-track {
+      width: 100%;
+      max-width: 24px;
+      height: 30px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .viz-disc-bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+    }
+    .viz-disc-col span {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #475569;
+    }
+    .viz-seg-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      display: flex;
+      overflow: hidden;
+    }
+    .viz-seg-ok { background: #16a34a; height: 100%; }
+    .viz-seg-err { background: #dc2626; height: 100%; }
+    .viz-seg-omi { background: #f59e0b; height: 100%; }
+    .viz-ic-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #166534;
+      margin-top: 0.25rem;
+    }
+    .viz-ic-legend .txt-err { color: #b91c1c; }
+    .viz-ic-legend .txt-warn { color: #b45309; }
+    .viz-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .viz-bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .viz-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .viz-bar-lbl {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .viz-scale-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      padding-top: 0.2rem;
+    }
+    .viz-scale-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fecaca 0%, #fde68a 45%, #bbf7d0 75%, #86efac 100%);
+    }
+    .viz-scale-fill {
+      display: none;
+    }
+    .viz-scale-dot {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+    .viz-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .viz-wartegg {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 3px;
+      padding-top: 0.35rem;
+    }
+    .viz-w-block {
+      height: 8px;
+      border-radius: 2px;
+      background: #e2e8f0;
+    }
+    .viz-w-block.done {
+      background: #16a34a;
+    }
+    .disc-chart-wide {
+      max-width: 360px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    @media (max-width: 760px) {
+      .expediente-overview-bar {
+        grid-template-columns: 1fr;
+      }
+      .ov-compare {
+        border-left: none;
+        border-top: 1px solid #f1f5f9;
+        padding-left: 0;
+        padding-top: 0.85rem;
+      }
     }
     .eval-mini-grid {
       display: grid;
@@ -1578,6 +1821,95 @@ export class DetallePostulanteModalComponent implements OnInit {
         this.errorPdf.set(err?.error?.mensaje || 'No se pudo descargar el CV del postulante.');
       }
     });
+  }
+
+  formatMin(val?: number | null): string {
+    if (val === null || val === undefined || isNaN(val)) return '0';
+    return Number.isInteger(val) ? String(val) : Number(val).toFixed(1);
+  }
+
+  getResumenGlobal(): { completadas: number; total: number; pctAvance: number; minUsados: number; minAsignados: number; pctTiempo: number } {
+    const evs = this.postulante?.evaluaciones || [];
+    const total = evs.length;
+    const completadas = evs.filter(e => e.estado === 'Completado').length;
+    const minUsados = evs.reduce((acc, e) => acc + (e.minutosUtilizados || 0), 0);
+    const minAsignados = evs.reduce((acc, e) => acc + (e.minutosDuracion || 0), 0);
+    return {
+      completadas,
+      total,
+      pctAvance: total > 0 ? Math.round((completadas / total) * 100) : 0,
+      minUsados,
+      minAsignados,
+      pctTiempo: minAsignados > 0 ? Math.min(100, Math.round((minUsados / minAsignados) * 100)) : 0
+    };
+  }
+
+  getComparativoCognitivo(): Array<{ label: string; pct: number; valor: string; color: string }> {
+    const res: Array<{ label: string; pct: number; valor: string; color: string }> = [];
+    for (const ev of this.postulante?.evaluaciones || []) {
+      if (ev.estado !== 'Completado') continue;
+      if (ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones) {
+        const ic = ev.analisisInstrucciones;
+        const pct = ic.totalEsperadas > 0 ? Math.round((ic.aciertos / ic.totalEsperadas) * 100) : 0;
+        const color = ic.categoria === 'Adecuado' ? '#16a34a' : (ic.categoria === 'Regular' ? '#f59e0b' : '#dc2626');
+        res.push({ label: 'I.C.', pct, valor: `${pct}%`, color });
+      } else if (ev.tipoPrueba === 'DominosTIG' && ev.analisisDominos) {
+        const pct = Math.min(100, Math.round((ev.analisisDominos.aciertos / 50) * 100));
+        const color = ev.analisisDominos.aciertos >= 9 ? '#16a34a' : (ev.analisisDominos.aciertos >= 5 ? '#f59e0b' : '#dc2626');
+        res.push({ label: 'Dominós TIG-2', pct, valor: `${ev.analisisDominos.aciertos}/50`, color });
+      } else if (ev.tipoPrueba === 'AnalogiasWAIS' && ev.analisisWais) {
+        const pct = Math.min(100, Math.round((ev.analisisWais.puntajeEscalar / 19) * 100));
+        res.push({ label: 'Analogías', pct, valor: `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#2563eb' });
+      } else if (ev.tipoPrueba === 'ComprensionWAIS' && ev.analisisWais) {
+        const pct = Math.min(100, Math.round((ev.analisisWais.puntajeEscalar / 19) * 100));
+        res.push({ label: 'Comprensión', pct, valor: `Esc. ${ev.analisisWais.puntajeEscalar}`, color: '#16a34a' });
+      }
+    }
+    return res;
+  }
+
+  getDiscMiniBars(ev: DetalleEvaluacionPostulanteDto): Array<{ k: string; pct: number; color: string }> {
+    const d = ev.analisisDisc;
+    if (!d) return [];
+    const scale = (v: number) => Math.max(12, Math.min(100, Math.round((v / 7) * 100)));
+    return [
+      { k: 'D', pct: scale(d.segD || 0), color: '#dc2626' },
+      { k: 'I', pct: scale(d.segI || 0), color: '#f59e0b' },
+      { k: 'S', pct: scale(d.segS || 0), color: '#16a34a' },
+      { k: 'C', pct: scale(d.segC || 0), color: '#2563eb' }
+    ];
+  }
+
+  getIcSegs(ev: DetalleEvaluacionPostulanteDto): { ok: number; err: number; omi: number } {
+    const ic = ev.analisisInstrucciones;
+    if (!ic) return { ok: 0, err: 0, omi: 0 };
+    const total = Math.max(1, ic.aciertos + ic.errores + ic.omisiones);
+    return {
+      ok: Math.round((ic.aciertos / total) * 100),
+      err: Math.round((ic.errores / total) * 100),
+      omi: Math.round((ic.omisiones / total) * 100)
+    };
+  }
+
+  getDominosPct(ev: DetalleEvaluacionPostulanteDto): number {
+    const dm = ev.analisisDominos;
+    if (!dm) return 0;
+    return Math.min(100, Math.round((dm.aciertos / 50) * 100));
+  }
+
+  getWaisPct(ev: DetalleEvaluacionPostulanteDto): number {
+    const w = ev.analisisWais;
+    if (!w) return 0;
+    return Math.max(5, Math.min(95, Math.round(((w.puntajeEscalar - 1) / 18) * 100)));
+  }
+
+  getWarteggBlocks(ev: DetalleEvaluacionPostulanteDto): boolean[] {
+    try {
+      const parsed = ev.respuestasJson ? JSON.parse(ev.respuestasJson) : null;
+      return [1, 2, 3, 4, 5, 6, 7, 8].map(n => !!parsed?.dibujosBase64?.[n]);
+    } catch {
+      return [false, false, false, false, false, false, false, false];
+    }
   }
 
   getMiniResumen(ev: DetalleEvaluacionPostulanteDto): { valor: string; detalle: string; tone: 'ok' | 'warn' | 'err' | 'info' | 'muted' } {
