@@ -101,6 +101,7 @@ import { AuthService } from '../../core/services/auth.service';
                   placeholder="••••••••"
                   required
                   autocomplete="current-password"
+                  data-no-uppercase
                 />
                 <button
                   type="button"

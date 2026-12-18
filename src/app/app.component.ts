@@ -102,8 +102,11 @@ export class AppComponent implements OnInit, OnDestroy {
     const tag = el.tagName;
     if (tag !== 'INPUT' && tag !== 'TEXTAREA') return;
     if (tag === 'INPUT') {
-      const type = ((el as HTMLInputElement).type || 'text').toLowerCase();
+      const inputEl = el as HTMLInputElement;
+      const type = (inputEl.type || 'text').toLowerCase();
       if (type !== 'text' && type !== 'search') return;
+      const ac = (inputEl.getAttribute('autocomplete') || '').toLowerCase();
+      if (ac.includes('password')) return;
     }
     if (el.hasAttribute('data-no-uppercase')) return;
     const upper = el.value.toUpperCase();

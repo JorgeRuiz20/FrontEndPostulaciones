@@ -260,7 +260,7 @@ body {
 }
 
 /* Estandarización global a MAYÚSCULAS en entradas de texto (excluye correo y contraseña) */
-input[type="text"]:not([data-no-uppercase]),
+input[type="text"]:not([data-no-uppercase]):not([autocomplete*="password"]),
 textarea:not([data-no-uppercase]) {
   text-transform: uppercase;
 }
