@@ -13,35 +13,14 @@ import { AuthService } from '../../core/services/auth.service';
       <img src="assets/login-bg-algodon.jpg" alt="" class="login-bg-blur" aria-hidden="true" />
       <div class="login-bg-veil" aria-hidden="true"></div>
       <div class="login-shell">
-        <!-- Panel izquierdo: estética luminosa HIALPESA -->
+        <!-- Panel izquierdo: imagen corporativa original HIALPESA intacta -->
         <aside class="login-brand-panel">
           <img
             src="assets/hero-hialpesa.png"
-            alt=""
+            alt="Bienvenido al portal de evaluaciones de HIALPESA"
             class="panel-bg-photo"
-            aria-hidden="true"
             onerror="this.style.display='none'"
           />
-          <div class="panel-soft-mask" aria-hidden="true"></div>
-
-          <div class="brand-panel-top">
-            <span class="panel-pill">HILANDERÍA DE ALGODÓN PERUANO S.A.</span>
-            <h1>
-              Bienvenido al
-              <span class="panel-title-accent">Portal de Evaluaciones</span>
-            </h1>
-            <p>
-              Un espacio seguro y amigable para que realices tus pruebas psicolaborales y avances
-              en tu desarrollo profesional en <strong>Hialpesa</strong>.
-            </p>
-          </div>
-
-          <div class="panel-wave-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span>Valoramos tu talento y te acompañamos en tu crecimiento.</span>
-          </div>
         </aside>
 
         <!-- Panel derecho: formulario de acceso -->
@@ -181,117 +160,31 @@ import { AuthService } from '../../core/services/auth.service';
         0 8px 24px rgba(245, 132, 38, 0.08);
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1.22fr 0.78fr;
-      min-height: 640px;
+      grid-template-columns: 1.52fr 1fr;
     }
 
-    /* Panel Izquierdo Luminoso */
+    /* Panel Izquierdo: Imagen original HIALPESA intacta (proporción 3:2) */
     .login-brand-panel {
       position: relative;
       background: #ffffff;
-      padding: 3.15rem 3rem 2rem;
+      padding: 0;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: stretch;
       overflow: hidden;
     }
 
     .panel-bg-photo {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
+      aspect-ratio: 3 / 2;
       object-fit: cover;
-      object-position: right center;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .panel-soft-mask {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background:
-        linear-gradient(100deg, #ffffff 0%, #ffffff 43%, rgba(255, 255, 255, 0.88) 52%, rgba(255, 255, 255, 0) 65%),
-        linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.65) 32%, rgba(255, 255, 255, 0) 65%);
-    }
-
-    .brand-panel-top {
-      position: relative;
-      z-index: 2;
-      max-width: 355px;
-    }
-
-    .panel-pill {
-      display: inline-block;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      color: #475569;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      padding: 0.34rem 0.85rem;
-      border-radius: 999px;
-      margin-bottom: 1.35rem;
-    }
-
-    .brand-panel-top h1 {
-      font-size: 2.35rem;
-      font-weight: 800;
-      line-height: 1.12;
-      margin: 0 0 1.05rem;
-      color: #334155;
-      letter-spacing: -0.015em;
-    }
-
-    .panel-title-accent {
+      object-position: center;
       display: block;
-      color: #F58426;
-      margin-top: 0.15rem;
-    }
-
-    .brand-panel-top p {
-      margin: 0;
-      font-size: 1.02rem;
-      line-height: 1.62;
-      color: #475569;
-    }
-
-    .brand-panel-top p strong {
-      color: #F58426;
-      font-weight: 700;
-    }
-
-    .panel-wave-badge {
-      position: relative;
-      z-index: 2;
-      align-self: flex-end;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      background: rgba(245, 132, 38, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      padding: 0.6rem 1.05rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 1.3;
-      max-width: 310px;
-      box-shadow: 0 8px 20px rgba(245, 132, 38, 0.25);
-      backdrop-filter: blur(6px);
-    }
-
-    .panel-wave-badge svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
     }
 
     /* Panel Derecho */
     .login-form-panel {
-      padding: 3.15rem 3rem;
+      padding: 2.5rem 2.6rem;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -482,25 +375,11 @@ import { AuthService } from '../../core/services/auth.service';
     @media (max-width: 960px) {
       .login-shell {
         grid-template-columns: 1fr;
-        max-width: 540px;
-        min-height: auto;
+        max-width: 560px;
       }
 
       .login-brand-panel {
-        min-height: 280px;
-        padding: 1.5rem 1.4rem;
-      }
-
-      .brand-panel-top {
-        max-width: 240px;
-      }
-
-      .brand-panel-top h1 {
-        font-size: 1.4rem;
-      }
-
-      .panel-wave-badge {
-        display: none;
+        aspect-ratio: 3 / 2;
       }
 
       .login-form-panel {
