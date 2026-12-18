@@ -24,12 +24,6 @@ import { AuthService } from '../../core/services/auth.service';
           <div class="panel-soft-mask" aria-hidden="true"></div>
 
           <div class="brand-panel-top">
-            <img
-              src="assets/logo-hialpesa.png"
-              alt="HIALPESA"
-              class="panel-logo"
-              onerror="this.style.display='none'"
-            />
             <span class="panel-pill">HILANDERÍA DE ALGODÓN PERUANO S.A.</span>
             <h1>
               Bienvenido al
@@ -141,23 +135,25 @@ import { AuthService } from '../../core/services/auth.service';
   styles: [`
     .login-page {
       position: relative;
-      min-height: calc(100vh - 72px);
+      width: 100vw;
+      margin: -2rem calc(50% - 50vw);
+      min-height: calc(100vh - 68px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 2rem 1.25rem;
       overflow: hidden;
-      background: linear-gradient(145deg, #fff9f3 0%, #f8fafc 55%, #fff2e6 100%);
+      background: linear-gradient(145deg, #fff8f1 0%, #f8fafc 50%, #ffedd9 100%);
     }
 
     .login-bg-blur {
       position: absolute;
-      inset: -24px;
-      width: calc(100% + 48px);
-      height: calc(100% + 48px);
+      inset: -32px;
+      width: calc(100% + 64px);
+      height: calc(100% + 64px);
       object-fit: cover;
-      filter: blur(18px) saturate(1.05);
-      opacity: 0.16;
+      filter: blur(14px) saturate(1.12);
+      opacity: 0.34;
       pointer-events: none;
       z-index: 0;
     }
@@ -504,6 +500,12 @@ import { AuthService } from '../../core/services/auth.service';
         border-left: none;
         border-top: 1px solid #f1f5f9;
         padding: 1.75rem 1.4rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .login-page {
+        margin: -0.9rem calc(50% - 50vw);
       }
     }
 
