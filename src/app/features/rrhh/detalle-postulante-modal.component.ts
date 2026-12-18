@@ -74,19 +74,25 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             </div>
           </div>
 
-          <!-- Lista ordenada de Evaluaciones Asignadas (fila a fila) -->
-          <div class="evaluaciones-lista">
-            <button 
-              *ngFor="let ev of postulante.evaluaciones; let idx = index" 
+          <!-- Mini-Dashboard de Resultados por Prueba (clic para ver resultado directo) -->
+          <div class="eval-mini-grid">
+            <button
+              *ngFor="let ev of postulante.evaluaciones; let idx = index"
               type="button"
-              class="eval-row-btn"
+              class="eval-mini-card"
               [class.active]="evaluacionActiva()?.id === ev.id"
+              [ngClass]="'tone-' + getMiniResumen(ev).tone"
               (click)="seleccionarEvaluacion(ev)">
-              <span class="eval-row-title">
-                <span class="eval-row-order">{{ idx + 1 }}.</span>
-                <span>{{ ev.tituloPrueba }}</span>
-              </span>
-              <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
+              <div class="mini-card-top">
+                <span class="mini-card-order">{{ idx + 1 }}</span>
+                <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
+              </div>
+              <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
+              <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
+              <div class="mini-card-foot">
+                <span class="mini-card-sub">{{ getMiniResumen(ev).detalle }}</span>
+                <span class="mini-time-chip">{{ ev.minutosUtilizados || 0 }}/{{ ev.minutosDuracion }} min</span>
+              </div>
             </button>
           </div>
 
@@ -309,38 +315,14 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                     </div>
                   </div>
 
-                  <!-- Trazabilidad de los 28 grupos con factor exacto -->
-                  <h4 style="margin-top: 1.25rem;">Trazabilidad de respuestas por grupo (28 grupos y factor sumado):</h4>
-                  <div class="disc-summary-grid">
-                    <div *ngFor="let g of disc.detalleGrupos" class="disc-item-card" [class.card-invalid]="!g.valido">
-                      <div class="disc-card-head">
-                        <strong>Grupo {{ g.grupo }}</strong>
-                        <span class="grupo-state" [class.state-ok]="g.valido">{{ g.valido ? '✓ Válido' : '⚠ Incompleto' }}</span>
-                      </div>
-                      <div class="disc-choices">
-                        <span class="choice-mas">
-                          MÁS (+): {{ g.palabraMas || '-' }}
-                          <span *ngIf="g.factorMas" class="fac-mini" [ngClass]="'fac-' + g.factorMas">{{ g.factorMas }}+</span>
-                        </span>
-                        <span class="choice-menos">
-                          MENOS (−): {{ g.palabraMenos || '-' }}
-                          <span *ngIf="g.factorMenos" class="fac-mini" [ngClass]="'fac-' + g.factorMenos">{{ g.factorMenos }}−</span>
-                        </span>
-                      </div>
-                    </div>
+                  <div class="detail-hint-bar">
+                    Resultado directo en pantalla. Para ver la trazabilidad completa de los 28 grupos, descarga el <strong>Informe Excel</strong> o el <strong>PDF de evaluaciones</strong>.
                   </div>
                 </ng-container>
 
                 <ng-template #discFallback>
-                  <h4>Respuestas del Test DISC:</h4>
-                  <div class="disc-summary-grid">
-                    <div *ngFor="let num of getDiscGrupos()" class="disc-item-card">
-                      <strong>Grupo {{ num }}</strong>
-                      <div class="disc-choices">
-                        <span class="choice-mas">MÁS (+): {{ getDiscData()[num]?.mas || '-' }}</span>
-                        <span class="choice-menos">MENOS (−): {{ getDiscData()[num]?.menos || '-' }}</span>
-                      </div>
-                    </div>
+                  <div class="empty-answers">
+                    <p>El resultado automático de DISC estará disponible al descargar el PDF o Excel.</p>
                   </div>
                 </ng-template>
               </div>
@@ -381,32 +363,9 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                   </div>
                 </div>
 
-                <h4>Detalle Visual de Fichas Respondidas:</h4>
-                <div class="dominos-answers-grid" *ngIf="evaluacionActiva()?.analisisDominos as analisis; else dominosLegacy">
-                  <div *ngFor="let item of analisis.ejercicios"
-                       class="domino-res-box"
-                       [ngClass]="item.estado === 'Correcto' ? 'domino-ok' : (item.estado === 'Incorrecto' ? 'domino-err' : 'domino-empty')">
-                    <span class="domino-ej-num">Ej. {{ item.numero }}</span>
-                    <div class="domino-mini-ficha">
-                      <span class="sup">{{ item.superior !== null ? item.superior : '-' }}</span>
-                      <div class="sep"></div>
-                      <span class="inf">{{ item.inferior !== null ? item.inferior : '-' }}</span>
-                    </div>
-                    <small *ngIf="item.estado === 'Incorrecto'" class="domino-esp">Esp: {{ item.esperadaSuperior }}/{{ item.esperadaInferior }}</small>
-                  </div>
+                <div class="detail-hint-bar">
+                  Resultado directo en pantalla. Para ver el detalle ficha por ficha de los 50 ejercicios, descarga el <strong>Informe Excel</strong> o el <strong>PDF de evaluaciones</strong>.
                 </div>
-                <ng-template #dominosLegacy>
-                  <div class="dominos-answers-grid">
-                    <div *ngFor="let item of getDominosAnswers()" class="domino-res-box">
-                      <span class="domino-ej-num">Ej. {{ item.ejercicio }}</span>
-                      <div class="domino-mini-ficha">
-                        <span class="sup">{{ item.superior !== null ? item.superior : '-' }}</span>
-                        <div class="sep"></div>
-                        <span class="inf">{{ item.inferior !== null ? item.inferior : '-' }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </ng-template>
               </div>
 
               <!-- 5. Si es WAIS Analogías o Comprensión -->
@@ -441,29 +400,13 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                     </div>
                     <p *ngIf="wais.descripcion" class="banner-sub"><strong>Interpretación:</strong> {{ wais.descripcion }}</p>
                   </div>
-                  <h4>Desglose por Ítem (Alternativa seleccionada y puntaje):</h4>
-                  <div class="text-answers-list">
-                    <div *ngFor="let item of wais.detalleItems" class="text-answer-item">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                        <span class="item-index">{{ item.numero }}. {{ item.enunciado }}</span>
-                        <span class="ic-cell-badge" [ngClass]="item.puntosObtenidos === 2 ? 'ic-ok' : (item.puntosObtenidos === 1 ? 'ic-omi' : 'ic-empty')">
-                          {{ item.respondido ? ('+' + item.puntosObtenidos + ' pts') : 'Sin marcar (0 pts)' }}
-                        </span>
-                      </div>
-                      <p class="item-text">{{ item.textoSeleccionado || 'Sin respuesta' }}</p>
-                    </div>
+                  <div class="detail-hint-bar">
+                    Resultado directo en pantalla. Para ver las respuestas ítem por ítem, descarga el <strong>Informe Excel</strong> o el <strong>PDF de evaluaciones</strong>.
                   </div>
                 </ng-container>
                 <ng-template #waisLegacy>
                   <div class="info-note">
                     <strong>Estado de completitud:</strong> {{ getTextRespondidasCount() }} preguntas respondidas.
-                  </div>
-                  <h4>Respuestas del Postulante:</h4>
-                  <div class="text-answers-list">
-                    <div *ngFor="let item of getTextAnswers()" class="text-answer-item">
-                      <span class="item-index">Pregunta {{ item.numero }}:</span>
-                      <p class="item-text">{{ item.respuesta || 'Sin respuesta' }}</p>
-                    </div>
                   </div>
                 </ng-template>
               </div>
@@ -514,45 +457,8 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                     <p class="banner-sub"><strong>Referencia de baremo:</strong> {{ ic.interpretacionBaremo }}</p>
                   </div>
 
-                  <h4>Comprobación fila por fila contra la plantilla oficial (25 registros)</h4>
-                  <p class="ic-rules-note">
-                    <strong>Col 1:</strong> Incendios/Accidentes, S/ 1,500–4,500, 15/03/1916–10/05/1917 &nbsp;|&nbsp;
-                    <strong>Col 2:</strong> Vida/Accidentes, hasta S/ 3,000, 15/10/1916–20/08/1917 &nbsp;|&nbsp;
-                    <strong>Col 3:</strong> Incendios/Vida, S/ 2,000–5,000, 10/02/1916–15/06/1917 (límites inclusivos).
-                  </p>
-                  <div style="overflow-x:auto">
-                    <table class="revision-ic">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Cantidad</th>
-                          <th>Seguro</th>
-                          <th>Fecha</th>
-                          <th>Columna 1</th>
-                          <th>Columna 2</th>
-                          <th>Columna 3</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr *ngFor="let f of ic.detalleFilas">
-                          <td class="font-bold">{{ f.fila }}</td>
-                          <td>{{ f.cantidadTexto }}</td>
-                          <td>{{ f.claseSeguro }}</td>
-                          <td>{{ f.fechaTexto }}</td>
-                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC1)">{{ textoEstadoIc(f.estadoC1) }}</span></td>
-                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC2)">{{ textoEstadoIc(f.estadoC2) }}</span></td>
-                          <td><span class="ic-cell-badge" [ngClass]="claseEstadoIc(f.estadoC3)">{{ textoEstadoIc(f.estadoC3) }}</span></td>
-                        </tr>
-                      </tbody>
-                      <tfoot>
-                        <tr>
-                          <td colspan="4"><strong>Totales verificados (25 filas × 3 columnas = 75 celdas)</strong></td>
-                          <td colspan="3">
-                            <strong>Aciertos: {{ ic.aciertos }}/{{ ic.totalEsperadas }} · Errores: {{ ic.errores }} · Omisiones: {{ ic.omisiones }} · Puntaje Bruto: {{ ic.puntajeBruto }}</strong>
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
+                  <div class="detail-hint-bar">
+                    Resultado directo en pantalla. Para ver la comprobación fila por fila (25 registros × 3 columnas), descarga el <strong>Informe Excel</strong> o el <strong>PDF de evaluaciones</strong>.
                   </div>
                 </ng-container>
               </div>
@@ -666,50 +572,110 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
       font-family: monospace;
       color: var(--color-primary);
     }
-    .evaluaciones-lista {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
+    .eval-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
     }
-    .eval-row-btn {
+    .eval-mini-card {
       width: 100%;
-      padding: 0.7rem 1rem;
+      padding: 0.9rem 1rem;
       border: 1px solid var(--color-border);
-      border-radius: var(--radius-sm);
-      background: #f8fafc;
-      font-size: 0.9rem;
-      font-weight: 600;
+      border-top: 3px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
       color: var(--color-text-main);
       cursor: pointer;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      flex-direction: column;
+      gap: 0.45rem;
       text-align: left;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
-    .eval-row-btn:hover {
-      background: #f1f5f9;
+    .eval-mini-card:hover {
+      background: #f8fafc;
       border-color: #cbd5e1;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
-    .eval-row-btn.active {
-      background: #fff7ed;
-      border-color: var(--color-primary);
-      color: #c2410c;
-      box-shadow: 0 1px 4px rgba(245, 132, 38, 0.12);
+    .eval-mini-card.tone-ok { border-top-color: #16a34a; }
+    .eval-mini-card.tone-warn { border-top-color: #f59e0b; }
+    .eval-mini-card.tone-err { border-top-color: #dc2626; }
+    .eval-mini-card.tone-info { border-top-color: #2563eb; }
+    .eval-mini-card.active {
+      background: #FFF6EE;
+      border-color: #F58426;
+      border-top-color: #F58426;
+      box-shadow: 0 4px 14px rgba(245, 132, 38, 0.16);
     }
-    .eval-row-title {
+    .mini-card-top {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      justify-content: space-between;
+      gap: 0.5rem;
     }
-    .eval-row-order {
+    .mini-card-order {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.76rem;
       font-weight: 800;
-      color: var(--color-text-muted);
-      min-width: 1.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .eval-row-btn.active .eval-row-order {
-      color: var(--color-primary);
+    .eval-mini-card.active .mini-card-order {
+      background: #F58426;
+      color: #ffffff;
+    }
+    .mini-card-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.3;
+    }
+    .mini-card-result {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+    .eval-mini-card.active .mini-card-result {
+      color: #C85E0A;
+    }
+    .mini-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.25rem;
+    }
+    .mini-card-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+    .mini-time-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .detail-hint-bar {
+      margin-top: 1rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: #64748b;
+      font-size: 0.82rem;
+      line-height: 1.4;
     }
     .evaluaciones-navegacion {
       display: flex;
@@ -1612,6 +1578,64 @@ export class DetallePostulanteModalComponent implements OnInit {
         this.errorPdf.set(err?.error?.mensaje || 'No se pudo descargar el CV del postulante.');
       }
     });
+  }
+
+  getMiniResumen(ev: DetalleEvaluacionPostulanteDto): { valor: string; detalle: string; tone: 'ok' | 'warn' | 'err' | 'info' | 'muted' } {
+    if (ev.estado !== 'Completado') {
+      return {
+        valor: ev.estado === 'EnCurso' ? 'En curso' : 'Pendiente',
+        detalle: ev.estado === 'EnCurso' ? 'Evaluación iniciada' : 'Sin respuestas aún',
+        tone: ev.estado === 'EnCurso' ? 'info' : 'muted'
+      };
+    }
+    if (ev.tipoPrueba === 'DISC' && ev.analisisDisc) {
+      const d = ev.analisisDisc;
+      return {
+        valor: d.validoParaPerfil ? (d.patronClasico || 'Perfil listo') : 'Incompleto',
+        detalle: d.codigoSegmento ? `Cód. ${d.codigoSegmento}` : 'Test DISC',
+        tone: d.requiereValidacion ? 'warn' : 'ok'
+      };
+    }
+    if (ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones) {
+      const ic = ev.analisisInstrucciones;
+      const tone = ic.categoria === 'Adecuado' ? 'ok' : (ic.categoria === 'Regular' ? 'warn' : 'err');
+      return {
+        valor: `Bruto: ${ic.puntajeBruto} (${ic.categoria})`,
+        detalle: `E:${ic.errores} · O:${ic.omisiones}`,
+        tone
+      };
+    }
+    if (ev.tipoPrueba === 'DominosTIG' && ev.analisisDominos) {
+      const dm = ev.analisisDominos;
+      const tone = dm.aciertos >= 9 ? 'ok' : (dm.aciertos >= 5 ? 'warn' : 'err');
+      return {
+        valor: `${dm.aciertos} / 50 pts`,
+        detalle: dm.rangoCategorico || 'Baremo TIG-2',
+        tone
+      };
+    }
+    if ((ev.tipoPrueba === 'AnalogiasWAIS' || ev.tipoPrueba === 'ComprensionWAIS') && ev.analisisWais) {
+      const w = ev.analisisWais;
+      return {
+        valor: `${w.puntajeDirecto} pts · Esc. ${w.puntajeEscalar}`,
+        detalle: w.categoria || 'WAIS-IV',
+        tone: 'ok'
+      };
+    }
+    if (ev.tipoPrueba === 'Wartegg') {
+      try {
+        const parsed = ev.respuestasJson ? JSON.parse(ev.respuestasJson) : null;
+        const count = parsed?.dibujosBase64 ? Object.values(parsed.dibujosBase64).filter(Boolean).length : 0;
+        return {
+          valor: `${count} / 8 dibujos`,
+          detalle: 'Revisión proyectiva',
+          tone: count >= 8 ? 'ok' : 'warn'
+        };
+      } catch {
+        return { valor: 'Completado', detalle: 'Test Wartegg', tone: 'ok' };
+      }
+    }
+    return { valor: 'Completado', detalle: 'Resultado listo', tone: 'ok' };
   }
 
   getTextAnswers(): Array<{ numero: number; respuesta: string }> {
