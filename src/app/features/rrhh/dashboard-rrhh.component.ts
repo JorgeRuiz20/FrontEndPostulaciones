@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from '../../core/models/models';
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
@@ -14,6 +15,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
   standalone: true,
   imports: [
     CommonModule,
+    HoraPeruPipe,
     FormsModule,
     NuevoPostulanteModalComponent,
     DetallePostulanteModalComponent
@@ -496,7 +498,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                         {{ p.estadoEnvioCorreo }}
                       </span>
                       <span class="fecha-envio" *ngIf="p.fechaEnvioCorreo">
-                        {{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}
+                        {{ p.fechaEnvioCorreo | horaPeru }}
                       </span>
                     </td>
                     <td class="td-actions">
@@ -1331,7 +1333,7 @@ export class DashboardRRHHComponent implements OnInit {
     const ok = await this.confirmDialog.confirm({
       title: '¿Reenviar correo de acceso?',
       message: `¿Deseas reenviar las credenciales de acceso a ${p.nombreCompleto}?`,
-      detail: `Correo destino: ${p.email}`,
+      detail: `Correo destino: ${p.email}. Se generará una nueva contraseña y la anterior dejará de funcionar para ingresar.`,
       confirmText: 'Sí, reenviar correo',
       variant: 'primary'
     });

@@ -5,6 +5,7 @@ import { AdminService } from '../../core/services/admin.service';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 import {
   UsuarioInternoDto,
   PostulanteResumenDto,
@@ -20,7 +21,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent],
+  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, HoraPeruPipe],
   template: `
     <div class="admin-wrapper fade-in">
       <div class="admin-shell">
@@ -501,13 +502,13 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             <input
               type="text"
               [ngModel]="busquedaPostulante()"
-              (ngModelChange)="busquedaPostulante.set($event)"
+              (ngModelChange)="busquedaPostulante.set($event); paginaPostulantes.set(1)"
               placeholder="Buscar por DNI, nombre, puesto o correo..."
             />
           </div>
           <div class="filter-select-group">
             <label>Estado:</label>
-            <select [ngModel]="estadoPostulanteFiltro()" (ngModelChange)="estadoPostulanteFiltro.set($event)">
+            <select [ngModel]="estadoPostulanteFiltro()" (ngModelChange)="estadoPostulanteFiltro.set($event); paginaPostulantes.set(1)">
               <option value="Todos">Todos</option>
               <option value="No iniciado">No iniciado</option>
               <option value="En proceso">En proceso</option>
@@ -521,7 +522,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               id="admin-fecha-desde"
               type="date"
               [ngModel]="fechaDesdePostulante()"
-              (ngModelChange)="fechaDesdePostulante.set($event)"
+              (ngModelChange)="fechaDesdePostulante.set($event); paginaPostulantes.set(1)"
             />
           </div>
           <div class="filter-select-group">
@@ -530,7 +531,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               id="admin-fecha-hasta"
               type="date"
               [ngModel]="fechaHastaPostulante()"
-              (ngModelChange)="fechaHastaPostulante.set($event)"
+              (ngModelChange)="fechaHastaPostulante.set($event); paginaPostulantes.set(1)"
             />
           </div>
           <button type="button" class="btn-secondary" (click)="exportarExcelAdmin()" title="Descargar Reporte General en Excel">
@@ -551,7 +552,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </tr>
             </thead>
             <tbody>
-              @for (p of postulantesFiltrados(); track p.id) {
+              @for (p of postulantesPaginados(); track p.id) {
                 <tr>
                   <td><strong>{{ p.dni }}</strong></td>
                   <td>
@@ -576,7 +577,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   <td>
                     <div>{{ p.estadoEnvioCorreo }}</div>
                     @if (p.fechaEnvioCorreo) {
-                      <div class="cand-sub">{{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}</div>
+                      <div class="cand-sub">{{ p.fechaEnvioCorreo | horaPeru }}</div>
                     }
                   </td>
                   <td class="text-right">
@@ -607,6 +608,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </tbody>
           </table>
         </div>
+        <nav class="paginacion-postulantes" aria-label="Páginas de postulantes" *ngIf="postulantesFiltrados().length > 0">
+          <span>{{ postulantesFiltrados().length }} postulantes · Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+          <button type="button" class="btn-secondary" (click)="paginaPostulantes.set(paginaActual() - 1)" [disabled]="paginaActual() <= 1">Anterior</button>
+          <button type="button" class="btn-secondary" (click)="paginaPostulantes.set(paginaActual() + 1)" [disabled]="paginaActual() >= totalPaginas()">Siguiente</button>
+        </nav>
       }
 
       <!-- TAB 3: CAMBIO DE PUESTO -->
@@ -700,7 +706,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                   <td>
                     <div>{{ p.estadoEnvioCorreo }}</div>
                     @if (p.fechaEnvioCorreo) {
-                      <div class="cand-sub">{{ p.fechaEnvioCorreo | date:'dd/MM HH:mm' }}</div>
+                      <div class="cand-sub">{{ p.fechaEnvioCorreo | horaPeru }}</div>
                     }
                   </td>
                   <td class="text-right">
@@ -916,6 +922,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     </div>
   `,
   styles: [`
+    .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }
     .admin-shell { display: flex; gap: 1.5rem; align-items: flex-start; width: 100%; max-width: 100%; }
@@ -1371,6 +1378,11 @@ export class AdminPanelComponent implements OnInit {
     });
   });
 
+  paginaPostulantes = signal(1);
+  totalPaginas = computed(() => Math.max(1, Math.ceil(this.postulantesFiltrados().length / 10)));
+  paginaActual = computed(() => Math.min(this.paginaPostulantes(), this.totalPaginas()));
+  postulantesPaginados = computed(() => this.postulantesFiltrados().slice((this.paginaActual() - 1) * 10, this.paginaActual() * 10));
+
   cambiosPuestoFiltrados = computed(() => {
     const q = this.busquedaPostulante().toLowerCase().trim();
     const est = this.estadoPostulanteFiltro();
@@ -1643,7 +1655,7 @@ export class AdminPanelComponent implements OnInit {
     const ok = await this.confirmDialog.confirm({
       title: '¿Reenviar correo de acceso?',
       message: `¿Deseas reenviar las credenciales de acceso a ${p.nombreCompleto}?`,
-      detail: `Correo destino: ${p.email}`,
+      detail: `Correo destino: ${p.email}. Se generará una nueva contraseña y la anterior dejará de funcionar para ingresar.`,
       confirmText: 'Sí, reenviar correo',
       variant: 'primary'
     });

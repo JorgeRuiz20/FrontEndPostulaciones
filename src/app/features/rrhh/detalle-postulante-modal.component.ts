@@ -6,11 +6,12 @@ import { CatalogoService } from '../../core/services/catalogo.service';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { ReportePostulantePdfService } from '../../core/services/reporte-postulante-pdf.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
+import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 
 @Component({
   selector: 'app-detalle-postulante-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HoraPeruPipe],
   template: `
     <div class="modal-backdrop fade-in">
       <div class="modal-window">
@@ -74,7 +75,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             </div>
             <div class="meta-item">
               <span class="meta-label">Fecha de Envío de Acceso:</span>
-              <span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | date:'dd/MM/yyyy HH:mm') : 'No enviado' }}</span>
+              <span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | horaPeru) : 'No enviado' }}</span>
             </div>
             <div class="meta-item">
               <span class="meta-label">Currículum Vitae:</span>
@@ -154,8 +155,8 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
               <div class="stat-box">
                 <span class="stat-label">Inicio / Fin:</span>
                 <span class="stat-val font-sm">
-                  {{ evaluacionActiva()?.fechaInicio ? (evaluacionActiva()?.fechaInicio | date:'dd/MM HH:mm') : '-' }} al 
-                  {{ evaluacionActiva()?.fechaFin ? (evaluacionActiva()?.fechaFin | date:'dd/MM HH:mm') : '-' }}
+                  {{ evaluacionActiva()?.fechaInicio ? (evaluacionActiva()?.fechaInicio | horaPeru) : '-' }} al
+                  {{ evaluacionActiva()?.fechaFin ? (evaluacionActiva()?.fechaFin | horaPeru) : '-' }}
                 </span>
               </div>
             </div>
