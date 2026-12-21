@@ -21,7 +21,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             <h2>Expediente del Postulante</h2>
             <p class="subtitle">{{ postulante.nombres }} {{ postulante.apellidos }} &mdash; DNI: {{ postulante.dni }} ({{ postulante.puesto }})</p>
           </div>
-          <button type="button" class="btn-close" (click)="cerrar()">✕</button>
+          <button type="button" class="btn-close" aria-label="Cerrar expediente" (click)="cerrar()">✕</button>
         </div>
 
         <div class="modal-body">
@@ -46,12 +46,19 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
             </div>
           </section>
 
+          <div class="seccion-titulo">Datos personales</div>
+          <div class="datos-personales">
+            <div><span>Fecha de nacimiento</span><strong>{{ postulante.fechaNacimiento ? (postulante.fechaNacimiento | slice:0:10 | date:'dd/MM/yyyy':'UTC') : 'No registrada' }}</strong></div>
+            <div><span>Género</span><strong>{{ postulante.genero || 'No registrado' }}</strong></div>
+            <div><span>Celular</span><strong>{{ postulante.celular || 'No registrado' }}</strong></div>
+            <div><span>Formación académica</span><strong>{{ postulante.formacionAcademica || 'No registrada' }}</strong></div>
+            <div><span>Especialidad</span><strong>{{ postulante.especialidad || 'No registrada' }}</strong></div>
+          </div>
           <!-- Metadatos generales -->
           <div class="postulante-meta-card">
             <div class="meta-item" *ngIf="postulante.codigoTrabajador"><span class="meta-label">Código de Trabajador:</span><span class="meta-val">{{ postulante.codigoTrabajador }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Motivo:</span><span class="meta-val">{{ postulante.motivoCambio || 'Cambio de Puesto' }}</span></div>
             <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
-            <div class="meta-item"><span class="meta-label">Género:</span><span class="meta-val">{{ postulante.genero || 'No registrado' }}</span></div>
             <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Cargo / Puesto actual:</span><span class="meta-val">{{ postulante.puesto || 'No registrado' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nueva área a la que postula:</span><span class="meta-val">{{ postulante.areaDestino || 'No registrada' }}</span></div>
@@ -401,6 +408,11 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
   `,
   styles: [`
     .exp-brand { display: inline-block; color: #f58216; font-size: 1.05rem; font-weight: 800; margin-bottom: .35rem; }
+    .seccion-titulo { color: #102d50; font-size: 1rem; font-weight: 800; margin: .25rem 0 -.3rem; }
+    .datos-personales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .65rem; }
+    .datos-personales > div { min-width: 0; padding: .8rem 1rem; background: #f1f6fc; border: 1px solid #dbe5f2; border-radius: 10px; }
+    .datos-personales span { display: block; font-size: .72rem; color: #637792; font-weight: 700; margin-bottom: .3rem; }
+    .datos-personales strong { display: block; color: #142844; font-size: .9rem; overflow-wrap: anywhere; }
     .pruebas-heading { background: #102d50; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0 .5rem; }
     .pruebas-heading span { background: #e5f8ec; color: #147b3a; border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; font-weight: 700; }
     .eval-mini-grid { display: flex !important; flex-direction: column; gap: .35rem !important; }
