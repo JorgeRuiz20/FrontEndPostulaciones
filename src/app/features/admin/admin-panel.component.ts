@@ -1375,7 +1375,7 @@ export class AdminPanelComponent implements OnInit {
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
-    });
+    }).sort((a, b) => (a.fechaCreacion || '9999').localeCompare(b.fechaCreacion || '9999') || a.id.localeCompare(b.id));
   });
 
   paginaPostulantes = signal(1);
