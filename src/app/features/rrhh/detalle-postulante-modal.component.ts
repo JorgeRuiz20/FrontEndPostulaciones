@@ -92,18 +92,6 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
                 </div>
               </div>
             </div>
-            <div class="ov-compare" *ngIf="getComparativoCognitivo().length > 0">
-              <span class="ov-lbl">Comparativo rápido de rendimiento</span>
-              <div class="ov-compare-list">
-                <div *ngFor="let c of getComparativoCognitivo()" class="ov-comp-row">
-                  <span class="ov-comp-name">{{ c.label }}</span>
-                  <div class="ov-comp-track">
-                    <div class="ov-comp-fill" [style.background]="c.color" [style.width.%]="c.pct"></div>
-                  </div>
-                  <strong class="ov-comp-val">{{ c.valor }}</strong>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Mini-Dashboard de Resultados por Prueba con gráficos (clic para ver resultado directo) -->
@@ -122,62 +110,8 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
               <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
               <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
 
-              <!-- Mini-gráfico propio según el tipo de prueba -->
-              <div class="mini-viz" *ngIf="ev.estado === 'Completado'">
-                <!-- DISC: 4 barras D/I/S/C -->
-                <div class="viz-disc" *ngIf="ev.tipoPrueba === 'DISC' && ev.analisisDisc?.validoParaPerfil">
-                  <div *ngFor="let b of getDiscMiniBars(ev)" class="viz-disc-col">
-                    <div class="viz-disc-track">
-                      <div class="viz-disc-bar" [style.height.%]="b.pct" [style.background]="b.color"></div>
-                    </div>
-                    <span>{{ b.k }} {{ b.val }}</span>
-                  </div>
-                </div>
-
-                <!-- I.C.: barra segmentada Aciertos / Errores / Omisiones -->
-                <div class="viz-ic" *ngIf="ev.tipoPrueba === 'InstruccionesComplejas' && ev.analisisInstrucciones">
-                  <div class="viz-seg-track">
-                    <div class="viz-seg-ok" [style.width.%]="getIcSegs(ev).ok" [title]="'Aciertos: ' + ev.analisisInstrucciones.aciertos"></div>
-                    <div class="viz-seg-err" [style.width.%]="getIcSegs(ev).err" [title]="'Errores: ' + ev.analisisInstrucciones.errores"></div>
-                    <div class="viz-seg-omi" [style.width.%]="getIcSegs(ev).omi" [title]="'Omisiones: ' + ev.analisisInstrucciones.omisiones"></div>
-                  </div>
-                  <div class="viz-ic-legend">
-                    <span>A:{{ ev.analisisInstrucciones.aciertos }}</span>
-                    <span class="txt-err">E:{{ ev.analisisInstrucciones.errores }}</span>
-                    <span class="txt-warn">O:{{ ev.analisisInstrucciones.omisiones }}</span>
-                  </div>
-                </div>
-
-                <!-- Dominós TIG-2: barra de porcentaje sobre 50 -->
-                <div class="viz-bar-wrap" *ngIf="ev.tipoPrueba === 'DominosTIG' && ev.analisisDominos">
-                  <div class="viz-bar-track">
-                    <div class="viz-bar-fill" [style.width.%]="getDominosPct(ev)" [style.background]="ev.analisisDominos.aciertos >= 9 ? '#16a34a' : (ev.analisisDominos.aciertos >= 5 ? '#f59e0b' : '#dc2626')"></div>
-                  </div>
-                  <span class="viz-bar-lbl">{{ getDominosPct(ev) }}% de logro</span>
-                </div>
-
-                <!-- WAIS: escala visual 1–19 con marcador -->
-                <div class="viz-scale-wrap" *ngIf="(ev.tipoPrueba === 'AnalogiasWAIS' || ev.tipoPrueba === 'ComprensionWAIS') && ev.analisisWais">
-                  <div class="viz-scale-track">
-                    <div class="viz-scale-fill" [style.width.%]="getWaisPct(ev)"></div>
-                    <span class="viz-scale-dot" [style.left.%]="getWaisPct(ev)"></span>
-                  </div>
-                  <div class="viz-scale-labels">
-                    <span>1</span>
-                    <span>Esc. {{ ev.analisisWais.puntajeEscalar }}</span>
-                    <span>19</span>
-                  </div>
-                </div>
-
-                <!-- Wartegg: 8 bloques -->
-                <div class="viz-wartegg" *ngIf="ev.tipoPrueba === 'Wartegg'">
-                  <span *ngFor="let done of getWarteggBlocks(ev)" class="viz-w-block" [class.done]="done"></span>
-                </div>
-              </div>
-
               <div class="mini-card-foot">
                 <span class="mini-card-sub">{{ getMiniResumen(ev).detalle }}</span>
-                <span class="mini-time-chip">{{ formatMin(ev.minutosUtilizados) }}/{{ ev.minutosDuracion }} min</span>
               </div>
             </button>
           </div>
@@ -1908,8 +1842,8 @@ export class DetallePostulanteModalComponent implements OnInit {
       const catPrincipal = (ic.categoria || '').split('(')[0].trim();
       const catDetalle = /\(([^)]+)\)/.exec(ic.categoria || '')?.[1];
       return {
-        valor: `Bruto: ${ic.puntajeBruto} · ${catPrincipal || ic.categoria}`,
-        detalle: catDetalle ? `${catDetalle} · ${ic.aciertos}/${ic.totalEsperadas}` : `${ic.aciertos}/${ic.totalEsperadas} aciertos`,
+        valor: ic.categoria || 'Categoría no disponible',
+        detalle: `${ic.aciertos}/${ic.totalEsperadas} aciertos`,
         tone
       };
     }
@@ -1917,16 +1851,16 @@ export class DetallePostulanteModalComponent implements OnInit {
       const dm = ev.analisisDominos;
       const tone = dm.aciertos >= 9 ? 'ok' : (dm.aciertos >= 5 ? 'warn' : 'err');
       return {
-        valor: `${dm.aciertos} / 50 pts`,
-        detalle: dm.rangoCategorico || 'Baremo TIG-2',
+        valor: dm.rangoCategorico || 'Rango no disponible',
+        detalle: `${dm.aciertos} / 50 puntos`,
         tone
       };
     }
     if ((ev.tipoPrueba === 'AnalogiasWAIS' || ev.tipoPrueba === 'ComprensionWAIS') && ev.analisisWais) {
       const w = ev.analisisWais;
       return {
-        valor: `${w.puntajeDirecto} pts · Esc. ${w.puntajeEscalar}`,
-        detalle: w.categoria || 'WAIS-IV',
+        valor: w.categoria || 'Categoría no disponible',
+        detalle: `Puntaje escalar: ${w.puntajeEscalar}`,
         tone: 'ok'
       };
     }
