@@ -391,14 +391,17 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
 
         <div class="modal-footer">
           <span *ngIf="errorPdf()" role="alert" class="pdf-error">{{ errorPdf() }}</span>
-          <button *ngIf="postulante.tieneCv" type="button" class="btn-secondary" [disabled]="descargandoCv()" (click)="descargarCv()">
-            {{ descargandoCv() ? 'Descargando CV...' : '📄 Descargar CV' }}
+          <button *ngIf="postulante.tieneCv" type="button" class="btn-secondary download-btn cv-btn" [disabled]="descargandoCv()" (click)="descargarCv()">
+            <span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 15h6M9 18h4"/></svg></span>
+            <span>{{ descargandoCv() ? 'Descargando CV...' : 'Descargar CV' }}</span>
           </button>
-          <button type="button" class="btn-secondary" (click)="descargarInformeExcel()">
-            📊 Descargar Informe Excel
+          <button type="button" class="btn-secondary download-btn excel-btn" (click)="descargarInformeExcel()">
+            <span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM15 3v5h4M11 11l4 6m0-6-4 6"/></svg></span>
+            <span>Descargar informe Excel</span>
           </button>
-          <button type="button" class="btn-secondary" [disabled]="generandoPdf()" (click)="descargarPdf()">
-            {{ generandoPdf() ? 'Generando PDF...' : 'Descargar PDF de evaluaciones' }}
+          <button type="button" class="btn-secondary download-btn pdf-btn" [disabled]="generandoPdf()" (click)="descargarPdf()">
+            <span class="download-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v7M14 3v5h4M12 12v8m-3-3 3 3 3-3M5 21h14"/></svg></span>
+            <span>{{ generandoPdf() ? 'Generando PDF...' : 'Descargar PDF de evaluaciones' }}</span>
           </button>
           <button type="button" class="btn-primary" (click)="cerrar()">Cerrar</button>
         </div>
@@ -407,6 +410,13 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
     </div>
   `,
   styles: [`
+    .download-btn { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 46px; border-radius: 9px; transition: background .16s ease, border-color .16s ease, transform .16s ease; }
+    .download-btn:not(:disabled):hover { transform: translateY(-1px); background: #f8fafc; border-color: #aebed2; }
+    .download-btn:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
+    .download-icon { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 7px; background: #edf3fb; color: #28588a; }
+    .download-icon svg { width: 20px; height: 20px; }
+    .excel-btn .download-icon { background: #e6f5ec; color: #137a43; }
+    .pdf-btn .download-icon { background: #fff0ee; color: #c83d37; }
     .exp-brand { display: inline-block; color: #f58216; font-size: 1.05rem; font-weight: 800; margin-bottom: .35rem; }
     .seccion-titulo { color: #102d50; font-size: 1rem; font-weight: 800; margin: .25rem 0 -.3rem; }
     .datos-personales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .65rem; }
