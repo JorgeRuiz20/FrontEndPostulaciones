@@ -17,6 +17,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
         
         <div class="modal-header">
           <div>
+            <span class="exp-brand">▰ Hialpesa</span>
             <h2>Expediente del Postulante</h2>
             <p class="subtitle">{{ postulante.nombres }} {{ postulante.apellidos }} &mdash; DNI: {{ postulante.dni }} ({{ postulante.puesto }})</p>
           </div>
@@ -95,6 +96,7 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
           </div>
 
           <!-- Mini-Dashboard de Resultados por Prueba con gráficos (clic para ver resultado directo) -->
+          <div class="pruebas-heading"><strong>✓ &nbsp; Pruebas aplicadas</strong><span>{{ getResumenGlobal().completadas }} de {{ getResumenGlobal().total }} completadas</span></div>
           <div class="eval-mini-grid">
             <button
               *ngFor="let ev of postulante.evaluaciones; let idx = index"
@@ -398,6 +400,18 @@ import { ConfirmDialogService } from '../../core/services/confirm-dialog.service
     </div>
   `,
   styles: [`
+    .exp-brand { display: inline-block; color: #f58216; font-size: 1.05rem; font-weight: 800; margin-bottom: .35rem; }
+    .pruebas-heading { background: #102d50; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: .75rem; border-radius: 10px; padding: .8rem 1rem; margin: 1rem 0 .5rem; }
+    .pruebas-heading span { background: #e5f8ec; color: #147b3a; border-radius: 999px; padding: .3rem .75rem; font-size: .8rem; font-weight: 700; }
+    .eval-mini-grid { display: flex !important; flex-direction: column; gap: .35rem !important; }
+    .eval-mini-card { display: grid !important; grid-template-columns: 110px minmax(0, 1fr) minmax(140px, auto); align-items: center; gap: .7rem; min-height: 64px; padding: .7rem 1rem !important; border-top: 1px solid #dce4ef !important; border-left: 4px solid #f58216 !important; text-align: left; }
+    .eval-mini-card.tone-ok { border-left-color: #16a34a !important; }
+    .eval-mini-card.tone-warn { border-left-color: #f59e0b !important; }
+    .eval-mini-card.tone-err { border-left-color: #dc2626 !important; }
+    .mini-card-top { gap: .5rem; }
+    .mini-card-result { color: #102d50; font-weight: 800; }
+    .mini-card-foot { grid-column: 2 / 4; margin-top: 0 !important; }
+    @media (max-width: 640px) { .eval-mini-card { grid-template-columns: 1fr; } .mini-card-foot { grid-column: auto; } .pruebas-heading { flex-wrap: wrap; } }
     .modal-backdrop {
       position: fixed;
       inset: 0;
