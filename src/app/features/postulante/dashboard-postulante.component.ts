@@ -156,7 +156,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
             <span class="regla-icon">🔒</span>
             <div>
               <strong>Acceso Único y Confidencial</strong>
-              <p>Tu acceso tiene vigencia de 24 horas y es de un solo uso; al completar todas las pruebas o cerrar sesión quedará bloqueado.</p>
+              <p>Tus credenciales tienen vigencia de 24 horas. Durante ese plazo puedes cerrar sesión y volver a ingresar.</p>
             </div>
           </div>
         </div>
@@ -223,7 +223,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           <p><strong>Instrucciones:</strong> {{ instruccionesIntro() || 'Cargando instrucciones...' }}</p>
           <p><strong>Tiempo asignado:</strong> {{ intro.minutosDuracion }} minutos. El tiempo empezará al pulsar «Comenzar prueba».</p>
           <p style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:0.75rem 0.9rem;border-radius:6px;font-size:0.88rem;">
-            ⚠️ <strong>Importante:</strong> Durante la prueba no está permitido cambiar de pestaña o salir de la ventana (al 3er intento se cerrará y bloqueará tu acceso).
+            ⚠️ <strong>Importante:</strong> Durante la prueba no está permitido cambiar de pestaña o salir de la ventana (al tercer intento se cerrará tu sesión).
           </p>
           <div class="intro-actions">
             <button type="button" class="btn-secondary" (click)="introduccion.set(null)">Volver</button>
@@ -248,11 +248,11 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
       <!-- Bloqueo por cambio de pestaña -->
       <div *ngIf="sesionBloqueadaPestana()" class="intro-backdrop">
         <div class="intro-card">
-          <h3 style="color:#b91c1c;">🚫 Sesión cerrada y bloqueada por seguridad</h3>
+          <h3 style="color:#b91c1c;">Sesión cerrada por seguridad</h3>
           <p style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:0.85rem;border-radius:6px;">
-            Se detectaron {{ maxCambiosPestana }} cambios de pestaña o ventana durante tu sesión de evaluación. Por seguridad, tu sesión se ha cerrado y tu acceso quedó bloqueado.
+            Se detectaron {{ maxCambiosPestana }} cambios de pestaña o ventana durante tu sesión de evaluación. Por seguridad, tu sesión se ha cerrado.
           </p>
-          <p>Comunícate con Recursos Humanos si necesitas restablecer tus credenciales.</p>
+          <p>Puedes volver a ingresar mientras tus credenciales estén vigentes.</p>
           <div class="intro-actions">
             <button type="button" class="btn-primary" (click)="irALogin()">Ir al inicio de sesión</button>
           </div>
@@ -654,7 +654,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
     if (nuevosIntentos === 1) {
       this.avisoPestana.set('Se detectó que saliste de la ventana del portal (intento 1 de 3). Si alcanzas 3 intentos, tu sesión se cerrará y bloqueará automáticamente.');
     } else {
-      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu sesión se cerrará y tu acceso quedará bloqueado.');
+      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu sesión se cerrará.');
     }
   }
 

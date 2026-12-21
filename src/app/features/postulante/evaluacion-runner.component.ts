@@ -164,12 +164,12 @@ import { InstruccionesTestComponent } from './components/instrucciones-test.comp
     <!-- Estado de bloqueo por cambio de pestaña -->
     <div *ngIf="sesionBloqueadaPestana()" class="modal-overlay">
       <div class="modal-card">
-        <h3 style="color:#b91c1c;">🚫 Sesión cerrada y bloqueada por seguridad</h3>
+        <h3 style="color:#b91c1c;">Sesión cerrada por seguridad</h3>
         <div class="modal-warning-box" role="alert" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">
           Se detectaron {{ maxCambiosPestana }} cambios de pestaña o ventana durante la evaluación.
         </div>
         <p>
-          Por políticas de seguridad de <strong>HIALPESA</strong>, tu avance fue guardado, la sesión se ha cerrado automáticamente y tu acceso quedó bloqueado. No podrás volver a ingresar salvo que Recursos Humanos restablezca tus credenciales.
+          Por políticas de seguridad de <strong>HIALPESA</strong>, se cerró tu sesión. Puedes volver a ingresar mientras tus credenciales estén vigentes.
         </p>
         <div class="modal-actions">
           <button type="button" class="btn-primary" (click)="irALogin()">
@@ -552,7 +552,7 @@ export class EvaluacionRunnerComponent implements OnInit, OnDestroy {
     if (nuevosIntentos === 1) {
       this.avisoPestana.set('Se detectó que saliste de la ventana de evaluación (intento 1 de 3). Si alcanzas 3 intentos, tu sesión se cerrará y bloqueará automáticamente.');
     } else {
-      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu evaluación se cerrará y tu acceso quedará bloqueado.');
+      this.avisoPestana.set('Última advertencia (intento 2 de 3): si vuelves a cambiar de pestaña o ventana, tu sesión se cerrará.');
     }
   }
 
