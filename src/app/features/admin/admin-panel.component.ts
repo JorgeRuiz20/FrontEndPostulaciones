@@ -200,6 +200,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <small>{{ totalBloqueados() }} de {{ postulantes().length }} postulantes</small>
               </div>
               <div class="dash-kpi">
+                <span class="dash-kpi-lbl">Abandono por acceso vencido</span>
+                <div class="dash-kpi-val">{{ porcentajeAbandono() }}%</div>
+                <small>{{ totalAbandono() }} con pruebas sin completar y acceso vencido</small>
+              </div>
+              <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Edad Promedio</span>
                 <div class="dash-kpi-val text-orange">{{ edadPromedio().texto }}</div>
                 <small>{{ edadPromedio().sub }}</small>
@@ -388,7 +393,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                     <div class="cand-sub">DNI {{ p.dni }} · {{ p.estadoGeneral }} · Correo: {{ p.estadoEnvioCorreo }}</div>
                   </div>
                   <div class="actions-group">
-                    @if (p.estadoGeneral === 'Bloqueado') {
+                    @if (p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono') {
                       <button type="button" class="btn-action" (click)="restablecerPostulante(p)">🔑 Restablecer</button>
                     } @else {
                       <button type="button" class="btn-action" (click)="reenviarPostulante(p)">📧 Reenviar</button>
@@ -542,6 +547,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               <option value="En proceso">En proceso</option>
               <option value="Completado">Completado</option>
               <option value="Bloqueado">Bloqueado</option>
+              <option value="Abandono">Abandono</option>
             </select>
           </div>
           <div class="filter-select-group">
@@ -597,7 +603,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                       [class.badge-completado]="p.estadoGeneral === 'Completado'"
                       [class.badge-en-curso]="p.estadoGeneral === 'En proceso'"
                       [class.badge-pendiente]="p.estadoGeneral === 'No iniciado'"
-                      [class.badge-bloqueado]="p.estadoGeneral === 'Bloqueado'"
+                      [class.badge-bloqueado]="p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono'"
                     >
                       {{ p.estadoGeneral }}
                     </span>
@@ -663,6 +669,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               <option value="En proceso">En proceso</option>
               <option value="Completado">Completado</option>
               <option value="Bloqueado">Bloqueado</option>
+              <option value="Abandono">Abandono</option>
             </select>
           </div>
           <div class="filter-select-group">
@@ -726,7 +733,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                       [class.badge-completado]="p.estadoGeneral === 'Completado'"
                       [class.badge-en-curso]="p.estadoGeneral === 'En proceso'"
                       [class.badge-pendiente]="p.estadoGeneral === 'No iniciado'"
-                      [class.badge-bloqueado]="p.estadoGeneral === 'Bloqueado'"
+                      [class.badge-bloqueado]="p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono'"
                     >
                       {{ p.estadoGeneral }}
                     </span>
@@ -1249,6 +1256,8 @@ export class AdminPanelComponent implements OnInit {
   };
 
   totalBloqueados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Bloqueado').length);
+  totalAbandono = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Abandono').length);
+  porcentajeAbandono = computed(() => this.postulantes().length ? Math.round(this.totalAbandono() * 100 / this.postulantes().length) : 0);
   totalCompletados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Completado').length);
   totalEnProceso = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'En proceso').length);
   totalNoIniciados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'No iniciado').length);
@@ -1277,7 +1286,8 @@ export class AdminPanelComponent implements OnInit {
       { label: 'Completado', count: this.totalCompletados(), color: '#16a34a' },
       { label: 'En proceso', count: this.totalEnProceso(), color: '#2563eb' },
       { label: 'No iniciado', count: this.totalNoIniciados(), color: '#d97706' },
-      { label: 'Bloqueado', count: this.totalBloqueados(), color: '#dc2626' }
+      { label: 'Bloqueado', count: this.totalBloqueados(), color: '#dc2626' },
+      { label: 'Abandono', count: this.totalAbandono(), color: '#8b5cf6' }
     ];
     let acumulado = 0;
     return defs.map(d => {
@@ -1401,7 +1411,7 @@ export class AdminPanelComponent implements OnInit {
 
   postulantesAlerta = computed(() =>
     this.postulantes()
-      .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoEnvioCorreo !== 'Enviado')
+      .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono' || p.estadoEnvioCorreo !== 'Enviado')
       .slice(0, 8)
   );
 
@@ -1883,6 +1893,8 @@ export class AdminPanelComponent implements OnInit {
         const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
         const statusTexto = p.estadoGeneral === 'Completado'
           ? 'COMPLETÓ EVALUACIÓN'
+          : p.estadoGeneral === 'Abandono'
+            ? `ABANDONO (${p.pruebasCompletadas}/${p.totalPruebas})`
           : p.estadoGeneral === 'Bloqueado'
             ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
             : p.estadoGeneral === 'En proceso'

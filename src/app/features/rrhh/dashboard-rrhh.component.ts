@@ -349,7 +349,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                         <div class="cand-sub">DNI {{ p.dni }} · {{ p.estadoGeneral }} · Correo: {{ p.estadoEnvioCorreo }}</div>
                       </div>
                       <div class="actions-group">
-                        @if (p.estadoGeneral === 'Bloqueado') {
+                        @if (p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono') {
                           <button type="button" class="btn-action" (click)="restablecerAcceso(p)" [disabled]="correoEnProceso() === p.id">🔑 Restablecer</button>
                         } @else {
                           <button type="button" class="btn-action" (click)="reenviarCorreo(p)" [disabled]="correoEnProceso() === p.id">📧 Reenviar</button>
@@ -407,6 +407,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   <option value="En proceso">En proceso</option>
                   <option value="Completado">Completado</option>
                   <option value="Bloqueado">Bloqueado</option>
+                  <option value="Abandono">Abandono</option>
                 </select>
               </div>
 
@@ -488,7 +489,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                           'badge-completado': p.estadoGeneral === 'Completado',
                           'badge-en-curso': p.estadoGeneral === 'En proceso',
                           'badge-pendiente': p.estadoGeneral === 'No iniciado',
-                          'badge-bloqueado': p.estadoGeneral === 'Bloqueado'
+                          'badge-bloqueado': p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono'
                         }">
                         {{ p.estadoGeneral }}
                       </span>
@@ -1084,6 +1085,7 @@ export class DashboardRRHHComponent implements OnInit {
   totalCompletados = signal(0);
   totalNoIniciados = signal(0);
   totalBloqueados = signal(0);
+  totalAbandono = signal(0);
 
   tasaFinalizacion = computed(() => {
     const total = this.postulantes().length;
@@ -1105,7 +1107,8 @@ export class DashboardRRHHComponent implements OnInit {
       { label: 'Completado', count: this.totalCompletados(), color: '#16a34a' },
       { label: 'En proceso', count: this.totalEnProceso(), color: '#2563eb' },
       { label: 'No iniciado', count: this.totalNoIniciados(), color: '#d97706' },
-      { label: 'Bloqueado', count: this.totalBloqueados(), color: '#dc2626' }
+      { label: 'Bloqueado', count: this.totalBloqueados(), color: '#dc2626' },
+      { label: 'Abandono', count: this.totalAbandono(), color: '#8b5cf6' }
     ];
     let acumulado = 0;
     return defs.map(d => {
@@ -1229,7 +1232,7 @@ export class DashboardRRHHComponent implements OnInit {
 
   postulantesAlerta = computed(() =>
     this.postulantes()
-      .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoEnvioCorreo !== 'Enviado')
+      .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono' || p.estadoEnvioCorreo !== 'Enviado')
       .slice(0, 8)
   );
 
@@ -1282,6 +1285,7 @@ export class DashboardRRHHComponent implements OnInit {
     this.totalCompletados.set(lista.filter(p => p.estadoGeneral === 'Completado').length);
     this.totalNoIniciados.set(lista.filter(p => p.estadoGeneral === 'No iniciado').length);
     this.totalBloqueados.set(lista.filter(p => p.estadoGeneral === 'Bloqueado').length);
+    this.totalAbandono.set(lista.filter(p => p.estadoGeneral === 'Abandono').length);
   }
 
   filtrar(): void {
@@ -1476,6 +1480,8 @@ export class DashboardRRHHComponent implements OnInit {
       const fechaNacStr = p.fechaNacimiento ? new Date(p.fechaNacimiento).toLocaleDateString('es-PE') : '';
       const statusTexto = p.estadoGeneral === 'Completado'
         ? 'COMPLETÓ EVALUACIÓN'
+        : p.estadoGeneral === 'Abandono'
+          ? `ABANDONO (${p.pruebasCompletadas}/${p.totalPruebas})`
         : p.estadoGeneral === 'Bloqueado'
           ? `BLOQUEADO (${p.pruebasCompletadas}/${p.totalPruebas})`
           : p.estadoGeneral === 'En proceso'
