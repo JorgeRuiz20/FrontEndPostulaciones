@@ -18,7 +18,7 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
         
         <div class="modal-header">
           <div class="exp-header-title">
-            <span class="exp-brand"><span aria-hidden="true">▰▰</span> Hialpesa</span>
+            <span class="exp-brand"><img src="assets/logo-hialpesa.png" alt="Hialpesa"></span>
             <h2>Expediente del Postulante</h2>
           </div>
           <button type="button" class="btn-close" aria-label="Cerrar expediente" (click)="cerrar()">✕</button>
@@ -51,10 +51,10 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 
           <!-- Metadatos generales -->
           <div class="postulante-meta-card">
-            <div class="meta-item meta-principal meta-tipo"><span class="meta-label">Tipo de postulante</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
-            <div class="meta-item meta-principal meta-area"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual' : 'Área de trabajo' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
-            <div class="meta-item meta-principal meta-fecha"><span class="meta-label">Fecha de envío de acceso</span><span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | horaPeru) : 'No enviado' }}</span></div>
-            <div class="meta-item meta-principal meta-correo"><span class="meta-label">Correo electrónico</span><span class="meta-val">{{ postulante.email }}</span></div>
+            <div class="meta-item meta-principal meta-tipo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2z"/></svg><span class="meta-label">Tipo de postulante</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
+            <div class="meta-item meta-principal meta-area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3V5a2 2 0 0 1 2-2zm0 3h6V5H9z"/></svg><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual' : 'Área de trabajo' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
+            <div class="meta-item meta-principal meta-fecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v11h14V9zM7 11h3v3H7zm5 0h3v3h-3zm-5 5h3v2H7zm5 0h3v2h-3z"/></svg><span class="meta-label">Fecha de envío de acceso</span><span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | horaPeru) : 'No enviado' }}</span></div>
+            <div class="meta-item meta-principal meta-correo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2 9 6 9-6H3zm18 10V9l-9 6-9-6v8z"/></svg><span class="meta-label">Correo electrónico</span><span class="meta-val">{{ postulante.email }}</span></div>
           </div>
           <details class="datos-expandibles">
             <summary>Datos personales y del proceso</summary>
@@ -116,6 +116,7 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
               <div class="mini-card-top">
                 <span class="mini-card-order">{{ idx + 1 }}</span>
               </div>
+              <span class="prueba-icono" aria-hidden="true">{{ ev.tipoPrueba === 'DISC' ? '●' : ev.tipoPrueba === 'InstruccionesComplejas' ? '▤' : ev.tipoPrueba === 'DominosTIG' ? '✣' : ev.tipoPrueba === 'AnalogiasWAIS' ? '▥' : ev.tipoPrueba === 'ComprensionWAIS' ? '♥' : '✎' }}</span>
               <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
               <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
               <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
@@ -1303,6 +1304,8 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .exp-brand span { color: #f58216; letter-spacing: -.3rem; margin-right: .45rem; }
     .modal-header h2 { color: #0e1e3b; font-size: clamp(1.25rem, 2vw, 2rem); margin: 0; }
     .modal-body { gap: .85rem; overflow-x: hidden; }
+    .modal-body > * { flex-shrink: 0; }
+    .exp-brand img { display: block; width: 185px; max-height: 54px; object-fit: contain; }
     .asignar-card { background: #f0f5fd; border: none; border-left: 4px solid #f58216; padding: 1rem 1.2rem; }
     .identidad-postulante { min-width: 0; display: grid; gap: .25rem; }
     .identidad-postulante strong { color: #0c1935; font-size: 1.3rem; overflow-wrap: anywhere; }
@@ -1315,6 +1318,9 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .postulante-meta-card .meta-item { min-width: 0; background: #f1f6fd; border: 1px solid #dbe5f2; border-radius: 11px; padding: .85rem 1rem; }
     .postulante-meta-card .meta-principal { position: relative; min-height: 88px; padding-left: 3.7rem; display: flex; flex-direction: column; justify-content: center; }
     .meta-principal::before { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.65rem; font-weight: 800; }
+    .meta-principal::before { display: none; }
+    .meta-principal svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 37px; height: 37px; fill: currentColor; }
+    .meta-tipo { color: #398af4; } .meta-area { color: #f58216; } .meta-fecha { color: #63799d; } .meta-correo { color: #10a653; }
     .meta-tipo::before { content: '●'; color: #398af4; } .meta-area::before { content: '▣'; color: #f58216; }
     .meta-fecha::before { content: '▦'; color: #63799d; } .meta-correo::before { content: '✉'; color: #10a653; }
     .meta-principal .meta-label { font-size: .78rem; text-transform: none; color: #233957; }
@@ -1325,7 +1331,12 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .meta-val { overflow-wrap: anywhere; }
     .pruebas-heading { margin: .15rem 0 0; min-height: 54px; }
     .eval-mini-grid { gap: 0 !important; border: 1px solid #dce4ef; border-radius: 12px; overflow: hidden; }
-    .eval-mini-card { grid-template-columns: 34px minmax(0, 1fr) minmax(100px, auto) auto; border-radius: 0 !important; border-bottom: 0 !important; min-height: 57px; }
+    .eval-mini-card { grid-template-columns: 38px 38px minmax(0, 1fr) minmax(100px, auto) auto; border-radius: 0 !important; border-bottom: 0 !important; min-height: 57px; flex: 0 0 auto; }
+    .prueba-icono { font-size: 1.5rem; color: #f58216; text-align: center; }
+    .eval-mini-card:nth-child(2) .prueba-icono { color: #398af4; } .eval-mini-card:nth-child(3) .prueba-icono { color: #8145b4; }
+    .eval-mini-card:nth-child(4) .prueba-icono { color: #16a34a; } .eval-mini-card:nth-child(5) .prueba-icono { color: #ed4889; }
+    .eval-mini-card:nth-child(1) { border-left-color: #f58216 !important; } .eval-mini-card:nth-child(2) { border-left-color: #398af4 !important; }
+    .eval-mini-card:nth-child(3) { border-left-color: #8145b4 !important; } .eval-mini-card:nth-child(4) { border-left-color: #16a34a !important; } .eval-mini-card:nth-child(5) { border-left-color: #ed4889 !important; }
     .eval-mini-card .tab-badge { justify-self: end; white-space: nowrap; }
     .eval-mini-card:focus-visible { outline: 3px solid #2863a9; outline-offset: -3px; }
     .eval-summary-header { background: #f3f6fb; border-color: #dde5f0; }
@@ -1333,9 +1344,9 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
       .exp-header-title { gap: .6rem; flex-wrap: wrap; }
       .exp-brand { font-size: 1rem; padding-right: .6rem; }
       .identidad-postulante strong { font-size: 1.05rem; }
-      .eval-mini-card { grid-template-columns: 30px minmax(0, 1fr) auto; }
-      .eval-mini-card .mini-card-result { grid-column: 2; }
-      .eval-mini-card .tab-badge { grid-column: 3; grid-row: 1; }
+      .eval-mini-card { grid-template-columns: 30px 28px minmax(0, 1fr) auto; }
+      .eval-mini-card .mini-card-result { grid-column: 3 / 5; }
+      .eval-mini-card .tab-badge { grid-column: 4; grid-row: 1; }
       .postulante-meta-card:not(.meta-adicional) { grid-template-columns: 1fr; }
     }
     @media (max-width: 900px) {
