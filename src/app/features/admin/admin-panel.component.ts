@@ -145,7 +145,8 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
 
           <!-- TAB 0: DASHBOARD Y MÉTRICAS -->
           @if (tabActiva() === 'dashboard') {
-            <div class="dashboard-section-title">Resumen ejecutivo</div>
+            <div class="dashboard-layout">
+            <div class="dashboard-section-title resumen-title">Resumen ejecutivo</div>
             <!-- Tarjetas resumen de postulantes y demografía -->
             <div class="metrics-grid">
               <div class="metric-card">
@@ -170,7 +171,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
             </div>
 
-            <div class="dashboard-section-title">Indicadores clave del proceso</div>
+            <div class="dashboard-section-title indicadores-title">Indicadores clave del proceso</div>
             <div class="dash-kpi-strip">
               <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Tasa de Finalización</span>
@@ -408,6 +409,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </div>
           </div>
         </div>
+            </div>
       }
 
       <!-- TAB 1: USUARIOS INTERNOS -->
@@ -940,6 +942,9 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     </div>
   `,
   styles: [`
+    .dashboard-layout { display: flex; flex-direction: column; }
+    .resumen-title { order: 0; } .metrics-grid { order: 1; }
+    .charts-grid { order: 2; } .indicadores-title { order: 3; } .dash-kpi-strip { order: 4; } .bottom-grid { order: 5; }
     .dashboard-section-title { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); padding: .45rem 1.1rem; border-radius: 10px 10px 10px 0; font-size: .95rem; font-weight: 800; margin: .25rem 0 .55rem; }
     .funnel-card { min-width: 0; }
     .funnel-row { display: flex; align-items: center; gap: .7rem; margin: .3rem 0; }
@@ -948,7 +953,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .funnel-shape { flex: 0 0 35%; text-align: center; color: #fff; font-weight: 800; padding: .65rem .3rem; clip-path: polygon(0 0,100% 0,88% 100%,12% 100%); }
     .funnel-total { background: #173d73; } .funnel-start { background: #237db8; } .funnel-done { background: #159d50; }
     .metrics-grid { gap: .6rem !important; margin-bottom: 1.15rem !important; }
-    .metric-card { min-height: 88px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
+    .metric-card { position: relative; min-height: 88px; display: flex; flex-direction: column; justify-content: center; padding-left: 3.8rem !important; border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
+    .metric-card::before { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.8rem; color: #f58216; }
+    .metric-card:nth-child(1)::before { content: '●'; } .metric-card:nth-child(2)::before { content: '◷'; color: #287ed5; }
+    .metric-card:nth-child(3)::before { content: '✓'; color: #159d50; } .metric-card:nth-child(4)::before { content: '●'; color: #d62929; } .metric-card:nth-child(5)::before { content: '◉'; }
     .metric-num { font-size: 1.8rem !important; line-height: 1.05; }
     .dash-kpi-strip { gap: .6rem !important; }
     .dash-kpi { border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
@@ -958,7 +966,17 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     .chart-header h3 { display: table; color: #fff !important; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 0 0 10px 0; padding: .45rem .85rem; margin: 0 0 .45rem -1rem; font-size: .98rem !important; }
     .chart-sub { display: block; }
     .bar-track, .dash-progress-track { border-radius: 999px; }
-    @media (min-width: 1200px) { .charts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+    @media (min-width: 1200px) { .charts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .charts-grid > .chart-card:last-child { grid-column: span 2; } }
+    @media (min-width: 1200px) {
+      .dashboard-layout { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
+      .resumen-title, .metrics-grid, .indicadores-title, .dash-kpi-strip { grid-column: 1 / -1; margin-bottom: 0 !important; }
+      .charts-grid, .bottom-grid { display: contents !important; }
+      .charts-grid > .chart-card, .bottom-grid > .chart-card { grid-column: span 2; min-width: 0; }
+      .charts-grid > .chart-card:nth-child(-n+3) { order: 2; }
+      .indicadores-title { order: 3; } .dash-kpi-strip { order: 4; }
+      .charts-grid > .chart-card:nth-child(n+4) { order: 5; }
+      .bottom-grid > .chart-card { order: 6; grid-column: span 3; }
+    }
     .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }
