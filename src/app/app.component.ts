@@ -21,7 +21,7 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog.compo
         />
         <span class="brand-bold" *ngIf="logoError">HIALPESA</span>
         <span class="brand-sep">|</span>
-        <span class="brand-sub">PORTAL DE EVALUACIONES</span>
+        <span class="brand-sub">PORTAL DE RECLUTAMIENTO</span>
       </a>
 
       <div class="header-user-badge" *ngIf="authService.isAuthenticated()">

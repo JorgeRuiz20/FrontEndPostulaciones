@@ -51,7 +51,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               (click)="tabActiva.set('resumen')"
               title="Dashboard y Métricas"
             >
-              <span class="nav-icon">📊</span>
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z"/></svg></span>
               @if (sidebarAbierto()) {
                 <span class="nav-label">Dashboard y Métricas</span>
               }
@@ -63,7 +63,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               (click)="tabActiva.set('postulantes'); paginaListado.set(1)"
               title="Postulantes"
             >
-              <span class="nav-icon">🧑‍💼</span>
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>
               @if (sidebarAbierto()) {
                 <span class="nav-label">Postulantes</span>
               }
@@ -75,7 +75,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               (click)="tabActiva.set('cambio-puesto'); paginaListado.set(1)"
               title="Trabajadores"
             >
-              <span class="nav-icon">👷</span>
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16 M6 14v-2a6 6 0 0 1 12 0v2 M12 6V3 M8 17a4 4 0 0 0 8 0"/></svg></span>
               @if (sidebarAbierto()) {
                 <span class="nav-label">Trabajadores</span>
               }
@@ -87,7 +87,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               (click)="tabActiva.set('indicadores')"
               title="Indicadores"
             >
-              <span class="nav-icon">📈</span>
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16 M5 16l5-5 3 3 6-7 M15 7h4v4"/></svg></span>
               @if (sidebarAbierto()) {
                 <span class="nav-label">Indicadores</span>
               }
@@ -562,6 +562,11 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     </div>
   `,
   styles: [`
+    .sidebar-item .nav-icon { width:2.1rem; height:2.1rem; display:grid; place-items:center; border-radius:9px; color:#31557f; background:#eef4fa; }
+    .sidebar-item .nav-icon svg { width:1.22rem; height:1.22rem; }
+    .sidebar-item.active .nav-icon { color:#d56b00; background:#ffead1; }
+    .sidebar-item { border-radius:10px; }
+
     .list-heading { min-width:720px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.15rem 1.35rem; background:linear-gradient(105deg,#fffaf5,#fff); border-bottom:1px solid #e2e8f0; }
     .list-heading h2 { color:#112848; font-size:1.13rem; margin:.15rem 0; }
     .list-heading p { color:#63738b; font-size:.82rem; margin:0; }

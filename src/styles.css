@@ -269,3 +269,12 @@ input[type="text"]:not([data-no-uppercase]):not([autocomplete*="password"]),
 textarea:not([data-no-uppercase]) {
   text-transform: uppercase;
 }
+
+/* Identidad visual común del Portal de Reclutamiento */
+.app-header { background: linear-gradient(105deg, #ef760b 0%, #f58220 55%, #fb9438 100%); }
+.app-brand { gap: .85rem; }
+.app-brand .brand-sub { letter-spacing: .055em; font-weight: 700; }
+.btn-primary { border-radius: 9px; box-shadow: 0 4px 12px rgba(223,110,18,.16); }
+.btn-secondary { border-radius: 9px; }
+.btn-header-logout { border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }

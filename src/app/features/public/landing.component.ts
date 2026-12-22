@@ -71,7 +71,7 @@ import { AuthService } from '../../core/services/auth.service';
             <div class="hero-image-frame" *ngIf="!heroImgError">
               <img
                 src="assets/hero-hialpesa.png"
-                alt="Bienvenido al portal de evaluaciones de HIALPESA"
+                alt="Bienvenido al portal de reclutamiento de HIALPESA"
                 class="hero-photo"
                 (error)="heroImgError = true"
               />

@@ -28,7 +28,7 @@ export class ReportePostulantePdfService {
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(11);
       pdf.setTextColor(255, 255, 255);
-      pdf.text('HIALPESA  |  Portal de Evaluaciones', margin, 11);
+      pdf.text('HIALPESA  |  Portal de Reclutamiento', margin, 11);
       pdf.setTextColor(35, 47, 63);
     };
     const footer = (): void => {
