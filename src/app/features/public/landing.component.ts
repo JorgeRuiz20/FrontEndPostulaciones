@@ -202,7 +202,7 @@ import { AuthService } from '../../core/services/auth.service';
     /* HERO */
     .hero-section {
       background: #ffffff;
-      max-width: 1600px;
+      max-width: min(1200px, max(320px, calc(177.58vh - 320px)));
       margin-inline: auto;
       border: 1px solid #fde2d6;
       border-radius: 18px;
@@ -755,7 +755,8 @@ import { AuthService } from '../../core/services/auth.service';
         gap: 2rem;
       }
       .hero-section {
-        padding: 1.4rem 1.1rem;
+        max-width: 100%;
+        padding: 0;
       }
 
       .hero-title {
