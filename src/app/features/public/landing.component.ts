@@ -11,110 +11,58 @@ import { AuthService } from '../../core/services/auth.service';
     <div class="landing-page fade-in">
       <!-- HERO SECTION -->
       <section class="hero-section">
-        <div class="hero-grid">
-          <div class="hero-content">
-            <span class="hero-badge">
-              HILANDERÍA DE ALGODÓN PERUANO S.A. · TALENTO HIALPESA
-            </span>
-            <h1 class="hero-title">
-              Forma parte de una empresa líder en la industria
-              <span class="hero-highlight">textil peruana</span>
-            </h1>
-            <p class="hero-subtitle">
-              En <strong>HIALPESA</strong> impulsamos el talento, la innovación y el desarrollo
-              profesional. Si recibiste tu invitación de postulación o eres colaborador en proceso
-              de crecimiento interno, este es tu punto de partida.
-            </p>
+        <div class="hero-banner-media" *ngIf="!heroImgError">
+          <img
+            src="assets/hero-hialpesa-bienvenida.jpg"
+            alt="¡Bienvenido! al Portal de Reclutamiento de HIALPESA"
+            class="hero-banner-full"
+            (error)="heroImgError = true"
+          />
+        </div>
 
-            <div class="hero-actions">
-              <a
-                *ngIf="!authService.isAuthenticated()"
-                routerLink="/login"
-                class="btn-hero-primary"
-              >
-                <span>Ingresar a mi evaluación</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
+        <div class="hero-banner-fallback" *ngIf="heroImgError">
+          <span class="hero-badge">
+            HILANDERÍA DE ALGODÓN PERUANO S.A. · TALENTO HIALPESA
+          </span>
+          <h1 class="hero-title">
+            Forma parte de una empresa líder en la industria
+            <span class="hero-highlight">textil peruana</span>
+          </h1>
+          <p class="hero-subtitle">
+            En <strong>HIALPESA</strong> impulsamos el talento, la innovación y el desarrollo
+            profesional. Si recibiste tu invitación de postulación o eres colaborador en proceso
+            de crecimiento interno, este es tu punto de partida.
+          </p>
+        </div>
 
-              <a
-                *ngIf="authService.isAuthenticated()"
-                [routerLink]="getDashboardRoute()"
-                class="btn-hero-primary"
-              >
-                <span>Ir a mi panel</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-
-              <button type="button" (click)="scrollToProceso()" class="btn-hero-secondary">
-                ¿Cómo funciona el proceso?
-              </button>
-            </div>
-
-            <div class="hero-stats">
-              <div class="stat-pill">
-                <strong>100% Digital</strong>
-                <span>Acceso desde PC o celular</span>
-              </div>
-              <div class="stat-pill">
-                <strong>Proceso Ágil</strong>
-                <span>Evaluación rápida y segura</span>
-              </div>
-              <div class="stat-pill">
-                <strong>Cultura HIALPESA</strong>
-                <span>Crecimiento y excelencia</span>
-              </div>
-            </div>
+        <div class="hero-banner-bar">
+          <div class="hero-bar-highlights">
+            <span class="bar-chip"><strong>100% Digital</strong> · PC o celular</span>
+            <span class="bar-chip"><strong>Proceso Ágil</strong> · Rápido y seguro</span>
+            <span class="bar-chip"><strong>Cultura HIALPESA</strong> · Excelencia textil</span>
           </div>
+          <div class="hero-bar-actions">
+            <a
+              *ngIf="!authService.isAuthenticated()"
+              routerLink="/login"
+              class="btn-hero-primary"
+            >
+              <span>Ingresar a mi evaluación</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
 
-          <!-- HERO VISUAL / FOTO CORPORATIVA HIALPESA -->
-          <div class="hero-visual">
-            <div class="hero-image-frame" *ngIf="!heroImgError">
-              <img
-                src="assets/hero-hialpesa-bienvenida.jpg"
-                alt="¡Bienvenido! al Portal de Reclutamiento de HIALPESA"
-                class="hero-photo"
-                (error)="heroImgError = true"
-              />
-            </div>
+            <a
+              *ngIf="authService.isAuthenticated()"
+              [routerLink]="getDashboardRoute()"
+              class="btn-hero-primary"
+            >
+              <span>Ir a mi panel</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
 
-            <div class="hero-showcase-card" *ngIf="heroImgError">
-              <div class="showcase-top">
-                <div class="showcase-icon">🧵</div>
-                <div>
-                  <div class="showcase-kicker">OPORTUNIDAD LABORAL</div>
-                  <div class="showcase-heading">Tu talento mueve nuestra industria</div>
-                </div>
-              </div>
-
-              <div class="showcase-list">
-                <div class="showcase-item">
-                  <span class="check-badge">&#10003;</span>
-                  <div>
-                    <strong>Evaluación transparente</strong>
-                    <p>Pruebas diseñadas para conocer tu potencial y perfil profesional.</p>
-                  </div>
-                </div>
-                <div class="showcase-item">
-                  <span class="check-badge">&#10003;</span>
-                  <div>
-                    <strong>Desarrollo continuo</strong>
-                    <p>Oportunidades para postulantes externos y colaboradores internos.</p>
-                  </div>
-                </div>
-                <div class="showcase-item">
-                  <span class="check-badge">&#10003;</span>
-                  <div>
-                    <strong>Respaldo corporativo</strong>
-                    <p>Empresa sólida comprometida con la seguridad y bienestar laboral.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="showcase-footer">
-                <span>¿Listo para comenzar?</span>
-                <a routerLink="/login" class="showcase-link">Iniciar sesión &rarr;</a>
-              </div>
-            </div>
+            <button type="button" (click)="scrollToProceso()" class="btn-hero-secondary">
+              ¿Cómo funciona el proceso?
+            </button>
           </div>
         </div>
       </section>
@@ -250,11 +198,93 @@ import { AuthService } from '../../core/services/auth.service';
 
     /* HERO */
     .hero-section {
-      background: linear-gradient(135deg, #fff8f5 0%, #ffffff 60%, #fff1eb 100%);
+      background: #ffffff;
       border: 1px solid #fde2d6;
       border-radius: 18px;
-      padding: 3rem 2.5rem;
-      box-shadow: 0 12px 32px rgba(245, 132, 38, 0.08);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(245, 132, 38, 0.1);
+    }
+
+    .hero-banner-media {
+      width: 100%;
+      background: #ffffff;
+    }
+
+    .hero-banner-full {
+      width: 100%;
+      height: auto;
+      max-height: 640px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-banner-fallback {
+      padding: 2.5rem 2.5rem 1rem;
+      background: linear-gradient(135deg, #fff8f5 0%, #ffffff 60%, #fff1eb 100%);
+    }
+
+    .hero-banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.75rem;
+      background: linear-gradient(180deg, #fffaf5 0%, #ffffff 100%);
+      border-top: 1px solid #fde2d6;
+    }
+
+    .hero-bar-highlights {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .bar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.82rem;
+      color: #4b5563;
+      background: #ffffff;
+      border: 1px solid #f3e4da;
+      border-radius: 999px;
+      padding: 0.38rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    .bar-chip strong {
+      color: #DF6E12;
+      font-weight: 800;
+    }
+
+    .hero-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      .hero-banner-bar {
+        padding: 0.9rem 1rem;
+        justify-content: center;
+      }
+      .hero-bar-highlights {
+        justify-content: center;
+      }
+      .hero-bar-actions {
+        width: 100%;
+        justify-content: center;
+      }
+      .hero-bar-actions a,
+      .hero-bar-actions button {
+        width: 100%;
+        justify-content: center;
+      }
     }
 
     .hero-grid {
