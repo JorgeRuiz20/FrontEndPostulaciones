@@ -13,9 +13,12 @@ import { AuthService } from '../../core/services/auth.service';
       <section class="hero-section">
         <div class="hero-banner-media" *ngIf="!heroImgError">
           <img
-            src="assets/hero-hialpesa-bienvenida.jpg"
+            src="assets/bienvenida-reclutamiento.jpg"
             alt="¡Bienvenido! al Portal de Reclutamiento de HIALPESA"
             class="hero-banner-full"
+            width="1600"
+            height="901"
+            fetchpriority="high"
             (error)="heroImgError = true"
           />
         </div>
@@ -199,6 +202,8 @@ import { AuthService } from '../../core/services/auth.service';
     /* HERO */
     .hero-section {
       background: #ffffff;
+      max-width: 1600px;
+      margin-inline: auto;
       border: 1px solid #fde2d6;
       border-radius: 18px;
       padding: 0;
@@ -214,9 +219,6 @@ import { AuthService } from '../../core/services/auth.service';
     .hero-banner-full {
       width: 100%;
       height: auto;
-      max-height: 640px;
-      object-fit: cover;
-      object-position: center;
       display: block;
     }
 
