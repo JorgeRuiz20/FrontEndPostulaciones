@@ -462,9 +462,9 @@ import {
               <tr>
                 <th>Usuario</th>
                 <th>Nombre Completo</th>
-                <th>Correo</th>
-                <th>Rol</th>
-                <th>Estado</th>
+                <th class="text-center">Correo</th>
+                <th class="text-center">Rol</th>
+                <th class="text-center">Estado</th>
                 <th class="text-right">Acciones</th>
               </tr>
             </thead>
@@ -488,15 +488,15 @@ import {
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td class="text-center">
                     <span class="cell-email">{{ u.email || 'Sin correo' }}</span>
                   </td>
-                  <td>
+                  <td class="text-center">
                     <span class="badge-rol" [class.rol-admin]="u.rol === 'Administrador' || u.rol === 'SuperAdmin'">
                       {{ u.rol === 'SuperAdmin' ? 'Super Admin' : (u.rol === 'Administrador' ? 'Administrador' : 'Recursos Humanos') }}
                     </span>
                   </td>
-                  <td>
+                  <td class="text-center">
                     <span class="badge-estado" [class.inactivo]="!u.activo">
                       <span class="status-dot" aria-hidden="true"></span>
                       {{ u.activo ? 'Activo' : 'Inactivo' }}
@@ -585,8 +585,13 @@ import {
               (ngModelChange)="fechaHastaPostulante.set($event); paginaPostulantes.set(1)"
             />
           </div>
-          <button type="button" class="btn-secondary" (click)="exportarExcelAdmin()" title="Descargar Reporte General en Excel">
-            📊 Exportar Reporte Excel
+          <button type="button" class="btn-secondary btn-excel" (click)="exportarExcelAdmin()" title="Descargar Reporte General en Excel">
+            <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
+              <path fill="#21A366" d="M14 2v6h6l-6-6Z"/>
+              <path fill="#fff" d="M8.7 17.5 11.1 14l-2.2-3.5h1.8l1.3 2.3 1.3-2.3h1.7L12.8 14l2.4 3.5h-1.8L12 15.1l-1.5 2.4H8.7Z"/>
+            </svg>
+            <span>Exportar Reporte Excel</span>
           </button>
         </div>
 
@@ -611,7 +616,7 @@ import {
                 <th>DNI</th>
                 <th>Postulante</th>
                 <th>Área / Puesto</th>
-                <th>Estado</th>
+                <th class="text-center">Estado</th>
                 <th>Correo / Envío</th>
                 <th class="text-right">Acciones</th>
               </tr>
@@ -638,7 +643,7 @@ import {
                     <div>{{ p.areaTrabajo || '-' }}</div>
                     <div class="cand-sub">{{ p.puesto }}</div>
                   </td>
-                  <td>
+                  <td class="text-center">
                     <span
                       class="badge-status"
                       [class.badge-completado]="p.estadoGeneral === 'Completado'"
@@ -734,8 +739,13 @@ import {
               (ngModelChange)="fechaHastaPostulante.set($event); paginaTrabajadores.set(1)"
             />
           </div>
-          <button type="button" class="btn-secondary" (click)="exportarExcelAdmin('CambioPuesto')" title="Descargar Reporte de Cambio de Puesto en Excel">
-            📊 Exportar Reporte Excel
+          <button type="button" class="btn-secondary btn-excel" (click)="exportarExcelAdmin('CambioPuesto')" title="Descargar Reporte de Cambio de Puesto en Excel">
+            <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
+              <path fill="#21A366" d="M14 2v6h6l-6-6Z"/>
+              <path fill="#fff" d="M8.7 17.5 11.1 14l-2.2-3.5h1.8l1.3 2.3 1.3-2.3h1.7L12.8 14l2.4 3.5h-1.8L12 15.1l-1.5 2.4H8.7Z"/>
+            </svg>
+            <span>Exportar Reporte Excel</span>
           </button>
         </div>
 
@@ -761,7 +771,7 @@ import {
                 <th>Trabajador</th>
                 <th>Área / Cargo Actual</th>
                 <th>Nueva Área / Puesto</th>
-                <th>Estado</th>
+                <th class="text-center">Estado</th>
                 <th>Correo / Envío</th>
                 <th class="text-right">Acciones</th>
               </tr>
@@ -795,7 +805,7 @@ import {
                     <div>{{ p.areaDestino || '-' }}</div>
                     <div class="cand-sub">{{ p.puestoDestino || '-' }}</div>
                   </td>
-                  <td>
+                  <td class="text-center">
                     <span
                       class="badge-status"
                       [class.badge-completado]="p.estadoGeneral === 'Completado'"
@@ -1296,6 +1306,10 @@ import {
     .data-table th, .data-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--color-border); text-align: left; }
     .data-table th { background: #f8fafc; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; color: var(--color-text-muted); }
     .text-right { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .btn-excel { border-color: #b7dfc6 !important; color: #0f5f32 !important; background: #f3fbf6 !important; padding: 0.58rem 0.95rem !important; font-weight: 700 !important; gap: 0.48rem !important; }
+    .btn-excel:hover { background: #e6f6ec !important; border-color: #107c41 !important; color: #0b4a26 !important; }
+    .excel-icon { width: 18px; height: 18px; flex-shrink: 0; display: block; }
     .cand-name { font-weight: 700; }
     .cand-sub { font-size: 0.8rem; color: var(--color-text-muted); }
     .badge-rol { display: inline-flex; align-items: center; white-space: nowrap; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }

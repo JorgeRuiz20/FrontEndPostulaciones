@@ -117,8 +117,13 @@ import {
                 <p class="subtitle">Evaluaciones internas por cambio de puesto, cambio de área u otros motivos &mdash; HIALPESA</p>
               </div>
               <div class="header-action-btns">
-                <button type="button" class="btn-secondary" (click)="exportarExcel('CambioPuesto')">
-                  📊 Exportar a Excel
+                <button type="button" class="btn-secondary btn-excel" (click)="exportarExcel('CambioPuesto')">
+                  <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
+                    <path fill="#21A366" d="M14 2v6h6l-6-6Z"/>
+                    <path fill="#fff" d="M8.7 17.5 11.1 14l-2.2-3.5h1.8l1.3 2.3 1.3-2.3h1.7L12.8 14l2.4 3.5h-1.8L12 15.1l-1.5 2.4H8.7Z"/>
+                  </svg>
+                  <span>Exportar a Excel</span>
                 </button>
                 <button type="button" class="btn-primary" (click)="abrirModalNuevo('CambioPuesto')">
                   + Nuevo Cambio
@@ -135,8 +140,13 @@ import {
                 <p class="subtitle">Monitoreo y administración de evaluaciones para selección de personal &mdash; HIALPESA</p>
               </div>
               <div class="header-action-btns">
-                <button type="button" class="btn-secondary" (click)="exportarExcel('Postulante')">
-                  📊 Exportar a Excel
+                <button type="button" class="btn-secondary btn-excel" (click)="exportarExcel('Postulante')">
+                  <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
+                    <path fill="#21A366" d="M14 2v6h6l-6-6Z"/>
+                    <path fill="#fff" d="M8.7 17.5 11.1 14l-2.2-3.5h1.8l1.3 2.3 1.3-2.3h1.7L12.8 14l2.4 3.5h-1.8L12 15.1l-1.5 2.4H8.7Z"/>
+                  </svg>
+                  <span>Exportar a Excel</span>
                 </button>
                 <button type="button" class="btn-primary" (click)="abrirModalNuevo('Postulante')">
                   + Registrar Postulante
@@ -453,7 +463,7 @@ import {
                     <th>{{ tabActiva() === 'cambio-puesto' ? 'Área / Cargo Actual' : 'Puesto / Proceso' }}</th>
                     <th *ngIf="tabActiva() === 'cambio-puesto'">Nueva Área / Puesto</th>
                     <th>Avance de Pruebas</th>
-                    <th>Estado General</th>
+                    <th class="text-center">Estado General</th>
                     <th>Correo y Envío</th>
                     <th style="text-align: right;">Acciones</th>
                   </tr>
@@ -508,7 +518,7 @@ import {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td class="text-center">
                       <span 
                         class="badge-status" 
                         [ngClass]="{
@@ -634,6 +644,10 @@ import {
     .chart-card { border-radius: 12px !important; overflow: hidden; }
     .chart-header h3 { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 8px 8px 8px 0; padding: .45rem .8rem; }
     .metric-card, .dash-kpi { border-radius: 12px !important; }
+    .text-center { text-align: center !important; }
+    .btn-excel { border-color: #b7dfc6 !important; color: #0f5f32 !important; background: #f3fbf6 !important; font-weight: 700 !important; gap: 0.48rem !important; }
+    .btn-excel:hover { background: #e6f6ec !important; border-color: #107c41 !important; color: #0b4a26 !important; }
+    .excel-icon { width: 18px; height: 18px; flex-shrink: 0; display: block; }
     .paginacion-listado {
       display:flex;
       justify-content:space-between;
