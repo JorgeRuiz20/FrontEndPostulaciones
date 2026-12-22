@@ -99,8 +99,8 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
           <div class="top-header">
             @if (tabActiva() === 'dashboard') {
               <div>
-                <h1>Dashboard y Métricas</h1>
-                <p class="subtitle">Resumen general del sistema, indicadores de evaluaciones y alertas</p>
+                <h1>Dashboard de Evaluaciones</h1>
+                <p class="subtitle">Gestión del proceso de evaluación de postulantes</p>
               </div>
             } @else if (tabActiva() === 'usuarios') {
               <div>
@@ -145,6 +145,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
 
           <!-- TAB 0: DASHBOARD Y MÉTRICAS -->
           @if (tabActiva() === 'dashboard') {
+            <div class="dashboard-section-title">Resumen ejecutivo</div>
             <!-- Tarjetas resumen de postulantes y demografía -->
             <div class="metrics-grid">
               <div class="metric-card">
@@ -169,6 +170,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </div>
             </div>
 
+            <div class="dashboard-section-title">Indicadores clave del proceso</div>
             <div class="dash-kpi-strip">
               <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Tasa de Finalización</span>
@@ -196,6 +198,12 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </div>
 
         <div class="charts-grid">
+          <div class="chart-card funnel-card">
+            <div class="chart-header"><h3>Embudo del proceso de evaluación</h3><span class="chart-sub">Avance de los postulantes registrados</span></div>
+            <div class="funnel-row"><div class="funnel-shape funnel-total">{{ postulantes().length }}</div><span><strong>Postulantes registrados</strong><small>Total del proceso</small></span></div>
+            <div class="funnel-row"><div class="funnel-shape funnel-start">{{ postulantesIniciados() }}</div><span><strong>Evaluaciones iniciadas</strong><small>Al menos una prueba iniciada</small></span></div>
+            <div class="funnel-row"><div class="funnel-shape funnel-done">{{ totalCompletados() }}</div><span><strong>Evaluaciones finalizadas</strong><small>Completaron todas las pruebas</small></span></div>
+          </div>
           <!-- Donut Chart: Distribución por Estado -->
           <div class="chart-card">
             <div class="chart-header">
@@ -932,6 +940,25 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
     </div>
   `,
   styles: [`
+    .dashboard-section-title { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); padding: .45rem 1.1rem; border-radius: 10px 10px 10px 0; font-size: .95rem; font-weight: 800; margin: .25rem 0 .55rem; }
+    .funnel-card { min-width: 0; }
+    .funnel-row { display: flex; align-items: center; gap: .7rem; margin: .3rem 0; }
+    .funnel-row > span { display: grid; gap: .15rem; font-size: .8rem; color: #142a48; }
+    .funnel-row small { color: #61738c; }
+    .funnel-shape { flex: 0 0 35%; text-align: center; color: #fff; font-weight: 800; padding: .65rem .3rem; clip-path: polygon(0 0,100% 0,88% 100%,12% 100%); }
+    .funnel-total { background: #173d73; } .funnel-start { background: #237db8; } .funnel-done { background: #159d50; }
+    .metrics-grid { gap: .6rem !important; margin-bottom: 1.15rem !important; }
+    .metric-card { min-height: 88px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
+    .metric-num { font-size: 1.8rem !important; line-height: 1.05; }
+    .dash-kpi-strip { gap: .6rem !important; }
+    .dash-kpi { border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
+    .charts-grid, .bottom-grid { gap: .75rem !important; }
+    .chart-card { padding: 0 1rem 1rem !important; border-radius: 12px !important; overflow: hidden; }
+    .chart-header { margin: 0 -1rem .85rem !important; padding: 0 1rem; }
+    .chart-header h3 { display: table; color: #fff !important; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 0 0 10px 0; padding: .45rem .85rem; margin: 0 0 .45rem -1rem; font-size: .98rem !important; }
+    .chart-sub { display: block; }
+    .bar-track, .dash-progress-track { border-radius: 999px; }
+    @media (min-width: 1200px) { .charts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
     .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }
@@ -1194,6 +1221,7 @@ export class AdminPanelComponent implements OnInit {
   totalCompletados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Completado').length);
   totalEnProceso = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'En proceso').length);
   totalNoIniciados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'No iniciado').length);
+  postulantesIniciados = computed(() => this.postulantes().filter(p => !!p.fechaInicioEvaluacion || p.pruebasCompletadas > 0 || p.pruebasEnCurso > 0).length);
 
   tasaFinalizacion = computed(() => {
     const total = this.postulantes().length;
