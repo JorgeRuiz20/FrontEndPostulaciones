@@ -558,7 +558,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
-          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Directorio de postulantes</h2><p>Consulta el estado y gestiona cada expediente</p></div><span class="list-count">{{ postulantesFiltrados().length }} registros</span></div>
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Directorio de postulantes</h2><p>Consulta el estado y gestiona cada expediente</p></div><span class="list-count">{{ postulantesFiltrados().length }} {{ postulantesFiltrados().length === 1 ? 'registro' : 'registros' }}</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -600,22 +600,20 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
                     }
                   </td>
                   <td class="text-right">
-                    <div class="actions-group">
-                      <button type="button" class="btn-action" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
-                        📋 Expediente
+                    <div class="record-actions">
+                      <button type="button" class="record-primary" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7z M14 3v5h4 M10 12h5 M10 16h5"/></svg>
+                        Ver expediente
                       </button>
-                      <button type="button" class="btn-action" (click)="abrirEditarPostulante(p)">
-                        ✏️ Editar
-                      </button>
-                      <button type="button" class="btn-action" (click)="reenviarPostulante(p)">
-                        📧 Reenviar
-                      </button>
-                      <button type="button" class="btn-action" (click)="restablecerPostulante(p)">
-                        🔑 Restablecer
-                      </button>
-                      <button type="button" class="btn-action btn-danger" (click)="eliminarPostulante(p)">
-                        🗑️ Eliminar
-                      </button>
+                      <details class="record-more">
+                        <summary>Más acciones <span aria-hidden="true">⌄</span></summary>
+                        <div class="record-more-list">
+                          <button type="button" (click)="abrirEditarPostulante(p)">Editar datos</button>
+                          <button type="button" (click)="reenviarPostulante(p)">Reenviar credenciales</button>
+                          <button type="button" (click)="restablecerPostulante(p)">Restablecer acceso</button>
+                          <button type="button" class="record-delete" (click)="eliminarPostulante(p)">Eliminar registro</button>
+                        </div>
+                      </details>
                     </div>
                   </td>
                 </tr>
@@ -681,7 +679,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
-          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Evaluaciones de trabajadores</h2><p>Seguimiento de procesos y cambios internos</p></div><span class="list-count">{{ cambiosPuestoFiltrados().length }} registros</span></div>
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Evaluaciones de trabajadores</h2><p>Seguimiento de procesos y cambios internos</p></div><span class="list-count">{{ cambiosPuestoFiltrados().length }} {{ cambiosPuestoFiltrados().length === 1 ? 'registro' : 'registros' }}</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -731,22 +729,20 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
                     }
                   </td>
                   <td class="text-right">
-                    <div class="actions-group">
-                      <button type="button" class="btn-action" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
-                        📋 Expediente
+                    <div class="record-actions">
+                      <button type="button" class="record-primary" (click)="abrirExpediente(p)" title="Ver resultados, Excel individual y PDF">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h7l4 4v14H7z M14 3v5h4 M10 12h5 M10 16h5"/></svg>
+                        Ver expediente
                       </button>
-                      <button type="button" class="btn-action" (click)="abrirEditarPostulante(p)">
-                        ✏️ Editar
-                      </button>
-                      <button type="button" class="btn-action" (click)="reenviarPostulante(p)">
-                        📧 Reenviar
-                      </button>
-                      <button type="button" class="btn-action" (click)="restablecerPostulante(p)">
-                        🔑 Restablecer
-                      </button>
-                      <button type="button" class="btn-action btn-danger" (click)="eliminarPostulante(p)">
-                        🗑️ Eliminar
-                      </button>
+                      <details class="record-more">
+                        <summary>Más acciones <span aria-hidden="true">⌄</span></summary>
+                        <div class="record-more-list">
+                          <button type="button" (click)="abrirEditarPostulante(p)">Editar datos</button>
+                          <button type="button" (click)="reenviarPostulante(p)">Reenviar credenciales</button>
+                          <button type="button" (click)="restablecerPostulante(p)">Restablecer acceso</button>
+                          <button type="button" class="record-delete" (click)="eliminarPostulante(p)">Eliminar registro</button>
+                        </div>
+                      </details>
                     </div>
                   </td>
                 </tr>
@@ -1039,6 +1035,27 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     .data-table tbody tr:hover { background:#fff9f3; }
     .btn-action { background:#fff; border-color:#d9e3ed; color:#203854; transition:background .15s,border-color .15s; }
     .btn-action:hover:not(:disabled) { border-color:#f2a65d; background:#fff7ef; }
+
+    .table-container .data-table { min-width: 980px; }
+    .table-container .data-table th { white-space: normal; line-height: 1.25; }
+    .table-container .data-table td { vertical-align: middle; line-height: 1.45; }
+    .table-container .data-table tbody tr { transition: background .15s ease; }
+    .table-container .cand-name { color:#142a49; font-weight:750; }
+    .table-container .cand-sub { margin-top:.2rem; color:#627794; }
+    .record-actions { display:flex; align-items:flex-start; justify-content:flex-end; flex-wrap:wrap; gap:.5rem; min-width:250px; }
+    .record-primary, .record-more summary { min-height:38px; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.55rem .8rem; border-radius:8px; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .record-primary { border:1px solid #174574; color:#fff; background:#163b68; }
+    .record-primary:hover { background:#23568b; }
+    .record-primary svg { width:17px; height:17px; flex-shrink:0; }
+    .record-more { min-width:115px; text-align:left; }
+    .record-more summary { width:100%; color:#27435f; background:#fff; border:1px solid #d8e2ed; list-style:none; }
+    .record-more summary::-webkit-details-marker { display:none; }
+    .record-more[open] summary { border-color:#e9a663; background:#fff7ee; }
+    .record-more-list { display:flex; flex-direction:column; padding:.3rem; margin-top:.3rem; border:1px solid #e0e7ef; border-radius:9px; background:#fff; box-shadow:0 5px 16px #16304b12; }
+    .record-more-list button { border:0; padding:.55rem .65rem; border-radius:6px; background:transparent; color:#263e5c; text-align:left; white-space:nowrap; cursor:pointer; font-size:.78rem; }
+    .record-more-list button:hover { background:#fff4e9; }
+    .record-more-list .record-delete { color:#b42318; border-top:1px solid #edf1f5; border-radius:0 0 6px 6px; }
+    .record-more summary:focus-visible, .record-more-list button:focus-visible { outline:3px solid #f7a452; outline-offset:2px; }
     .paginacion-postulantes { background:#fff; border:1px solid #e1e8f0; border-radius:10px; padding:.7rem 1rem; }
     .sidebar-item.active { box-shadow:inset 3px 0 #f58216; }
     @media (max-width:640px) { .top-header > div:first-child { padding-left:.7rem; } .list-heading { min-width:650px; } }
