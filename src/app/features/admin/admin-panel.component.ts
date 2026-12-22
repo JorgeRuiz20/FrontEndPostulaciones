@@ -199,43 +199,6 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               </div>
             </div>
 
-            <div class="dashboard-section-title indicadores-title">Indicadores clave del proceso</div>
-            <div class="dash-kpi-strip">
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Tasa de Finalización</span>
-                <div class="dash-kpi-val">{{ tasaFinalizacion() }}%</div>
-                <div class="dash-progress-track">
-                  <div class="dash-progress-fill fill-green" [style.width.%]="tasaFinalizacion()"></div>
-                </div>
-                <small>{{ totalCompletados() }} de {{ postulantes().length }} postulantes completaron</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">En Evaluación Activa</span>
-                <div class="dash-kpi-val text-blue">{{ totalEnProceso() }}</div>
-                <small>{{ totalNoIniciados() }} aún sin iniciar</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Accesos bloqueados</span>
-                <div class="dash-kpi-val">{{ porcentajeBloqueados() }}%</div>
-                <small>{{ totalBloqueados() }} de {{ postulantes().length }} postulantes</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Abandono por acceso vencido</span>
-                <div class="dash-kpi-val">{{ porcentajeAbandono() }}%</div>
-                <small>{{ totalAbandono() }} con pruebas sin completar y acceso vencido</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Edad Promedio</span>
-                <div class="dash-kpi-val text-orange">{{ edadPromedio().texto }}</div>
-                <small>{{ edadPromedio().sub }}</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Tiempo Promedio / Prueba</span>
-                <div class="dash-kpi-val">{{ tiempoPromedioGlobal() }} min</div>
-                <small>En pruebas finalizadas</small>
-              </div>
-            </div>
-
         <div class="charts-grid">
           <div class="chart-card funnel-card">
             <div class="chart-header"><h3>Embudo del proceso de evaluación</h3><span class="chart-sub">Avance de los postulantes registrados</span></div>
@@ -989,7 +952,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
   styles: [`
     .dashboard-layout { display: flex; flex-direction: column; }
     .resumen-title { order: 0; } .metrics-grid { order: 1; }
-    .charts-grid { order: 2; } .indicadores-title { order: 3; } .dash-kpi-strip { order: 4; } .bottom-grid { order: 5; }
+    .charts-grid { order: 2; } .bottom-grid { order: 3; }
     .dashboard-section-title { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); padding: .45rem 1.1rem; border-radius: 10px 10px 10px 0; font-size: .95rem; font-weight: 800; margin: .25rem 0 .55rem; }
     .funnel-card { min-width: 0; }
     .funnel-row { display: flex; align-items: center; gap: .7rem; margin: .3rem 0; }
@@ -1014,13 +977,12 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     @media (min-width: 1200px) { .charts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .charts-grid > .chart-card:last-child { grid-column: span 2; } }
     @media (min-width: 1200px) {
       .dashboard-layout { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
-      .resumen-title, .metrics-grid, .indicadores-title, .dash-kpi-strip { grid-column: 1 / -1; margin-bottom: 0 !important; }
+      .resumen-title, .metrics-grid { grid-column: 1 / -1; margin-bottom: 0 !important; }
       .charts-grid, .bottom-grid { display: contents !important; }
       .charts-grid > .chart-card, .bottom-grid > .chart-card { grid-column: span 2; min-width: 0; }
       .charts-grid > .chart-card:nth-child(-n+3) { order: 2; }
-      .indicadores-title { order: 3; } .dash-kpi-strip { order: 4; }
-      .charts-grid > .chart-card:nth-child(n+4) { order: 5; }
-      .bottom-grid > .chart-card { order: 6; grid-column: span 3; }
+      .charts-grid > .chart-card:nth-child(n+4) { order: 3; }
+      .bottom-grid > .chart-card { order: 4; grid-column: span 3; }
     }
 
     /* Presentación compartida del panel, sin alterar las acciones ni sus datos. */
@@ -1044,6 +1006,17 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     @media (max-width: 1350px) { .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
     @media (max-width: 640px) { .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .metric-card { padding-left: 3.55rem !important; } .metric-icon { width: 1.85rem; height: 1.85rem; left: .8rem; } }
 
+    /* Espaciado y jerarquía comunes en los módulos de gestión. */
+    .top-header { margin-bottom: 1.15rem; }
+    .filters-bar { gap: .75rem; padding: .85rem 1rem; border-radius: 12px; }
+    .search-input-group input, .filter-select-group select, .filter-select-group input[type="date"] { min-height: 42px; border-radius: 8px; }
+    .table-container { border-radius: 12px; }
+    .data-table th { letter-spacing: .025em; }
+    .data-table td { vertical-align: middle; }
+    .btn-action { min-height: 34px; border-radius: 7px; }
+    .dashboard-layout { row-gap: .8rem; }
+    .chart-card { padding-bottom: 1.15rem !important; }
+    .chart-sub { line-height: 1.4; }
     .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }

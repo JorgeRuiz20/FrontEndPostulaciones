@@ -172,33 +172,6 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               </div>
             </div>
 
-            <div class="section-ribbon">Indicadores clave del proceso</div>
-            <div class="dash-kpi-strip">
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Tasa de Finalización</span>
-                <div class="dash-kpi-val">{{ tasaFinalizacion() }}%</div>
-                <div class="dash-progress-track">
-                  <div class="dash-progress-fill fill-green" [style.width.%]="tasaFinalizacion()"></div>
-                </div>
-                <small>{{ totalCompletados() }} de {{ totalPostulantes() }} postulantes completaron</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">En Evaluación Activa</span>
-                <div class="dash-kpi-val text-blue">{{ totalEnProceso() }}</div>
-                <small>{{ totalNoIniciados() }} aún sin iniciar</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Edad Promedio</span>
-                <div class="dash-kpi-val text-orange">{{ edadPromedio().texto }}</div>
-                <small>{{ edadPromedio().sub }}</small>
-              </div>
-              <div class="dash-kpi">
-                <span class="dash-kpi-lbl">Tiempo Promedio / Prueba</span>
-                <div class="dash-kpi-val">{{ tiempoPromedioGlobal() }} min</div>
-                <small>En pruebas finalizadas</small>
-              </div>
-            </div>
-
             <div class="charts-grid">
               <!-- Donut Chart: Distribución por Estado -->
               <div class="chart-card">
