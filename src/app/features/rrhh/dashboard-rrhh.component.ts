@@ -144,6 +144,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
 
           <!-- MÓDULO DASHBOARD Y MÉTRICAS -->
           @if (tabActiva() === 'resumen') {
+            <div class="section-ribbon">Resumen ejecutivo</div>
             <div class="metrics-grid">
               <div class="metric-card">
                 <span class="metric-num">{{ totalPostulantes() }}</span>
@@ -171,6 +172,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
               </div>
             </div>
 
+            <div class="section-ribbon">Indicadores clave del proceso</div>
             <div class="dash-kpi-strip">
               <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Tasa de Finalización</span>
@@ -586,6 +588,14 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     </div>
   `,
   styles: [`
+    .section-ribbon { display: table; color: #fff; background: linear-gradient(110deg,#ff921e,#ed6c00); padding: .4rem 1.2rem; border-radius: 10px 10px 10px 0; font-weight: 800; margin: .25rem 0 .6rem; }
+    .metric-card, .dash-kpi { background: linear-gradient(#fff,#f7f8fa) !important; border-color: #d9dde3 !important; }
+    .chart-card { border-color: #d9dde3 !important; box-shadow: 0 2px 4px #172d4512; }
+    .filters-bar, .table-container, .rrhh-sidebar { border-color: #dce2e9; box-shadow: 0 2px 5px #142f4a0b; }
+    .data-table th { background: #f3f6fa; color: #334b69; }
+    .data-table tbody tr:hover { background: #fff8f1; }
+    .sidebar-item.active { background: #fff3e7; border-color: #ffc88d; }
+
     .chart-card { border-radius: 12px !important; overflow: hidden; }
     .chart-header h3 { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 8px 8px 8px 0; padding: .45rem .8rem; }
     .metric-card, .dash-kpi { border-radius: 12px !important; }

@@ -168,30 +168,32 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
             <!-- Tarjetas resumen de postulantes y demografía -->
             <div class="metrics-grid">
               <div class="metric-card">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span class="metric-num">{{ postulantes().length }}</span>
                 <span class="metric-title">Postulantes Totales</span>
               </div>
               <div class="metric-card accent-blue">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 M12 7v5l3 2 M17 3v4h4"/></svg>
                 <span class="metric-num">{{ totalEnProceso() }}</span>
                 <span class="metric-title">En Evaluación</span>
               </div>
               <div class="metric-card">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4 M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 <span class="metric-num">{{ totalCompletados() }}</span>
                 <span class="metric-title">Completados</span>
               </div>
-              <div class="metric-card accent-blue">
-                <span class="metric-num">{{ pruebasCompletadas() }} / {{ pruebasAsignadas() }}</span>
-                <span class="metric-title">Pruebas completadas</span>
-              </div>
               <div class="metric-card accent-red">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M8 11V7a4 4 0 1 1 8 0v4 M12 15v2"/></svg>
                 <span class="metric-num">{{ totalBloqueados() }}</span>
                 <span class="metric-title">Bloqueados</span>
               </div>
               <div class="metric-card accent-orange">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3 M16 3v3 M4 8h16 M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1 M8 12h2 M14 12h2 M8 16h2"/></svg>
                 <span class="metric-num">{{ edadPromedio().texto }}</span>
                 <span class="metric-title">Edad Promedio</span>
               </div>
               <div class="metric-card accent-orange">
+                <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5l3 2 M9 2h6 M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16"/></svg>
                 <span class="metric-num">{{ tiempoPromedioGlobal() }} min</span>
                 <span class="metric-title">Tiempo promedio por prueba</span>
               </div>
@@ -997,7 +999,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     .funnel-total { background: #173d73; } .funnel-start { background: #237db8; } .funnel-done { background: #159d50; }
     .metrics-grid { gap: .6rem !important; margin-bottom: 1.15rem !important; }
     .metric-card { position: relative; min-height: 88px; display: flex; flex-direction: column; justify-content: center; padding-left: 3.8rem !important; border-radius: 12px !important; background: linear-gradient(#fff, #f7f8fa) !important; }
-    .metric-card::before { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.8rem; color: #f58216; }
+    .metric-card::before { display: none; position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.8rem; color: #f58216; }
     .metric-card:nth-child(1)::before { content: '●'; } .metric-card:nth-child(2)::before { content: '◷'; color: #287ed5; }
     .metric-card:nth-child(3)::before { content: '✓'; color: #159d50; } .metric-card:nth-child(4)::before { content: '●'; color: #d62929; } .metric-card:nth-child(5)::before { content: '◉'; }
     .metric-num { font-size: 1.8rem !important; line-height: 1.05; }
@@ -1020,6 +1022,28 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
       .charts-grid > .chart-card:nth-child(n+4) { order: 5; }
       .bottom-grid > .chart-card { order: 6; grid-column: span 3; }
     }
+
+    /* Presentación compartida del panel, sin alterar las acciones ni sus datos. */
+    .dashboard-section-title { width: fit-content; display: inline-block; padding: .4rem 1.2rem; }
+    .metrics-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+    .metric-card { padding: .85rem .75rem .85rem 4.35rem !important; min-width: 0; min-height: 94px; border-left-width: 1px !important; }
+    .metric-icon { position: absolute; width: 2.35rem; height: 2.35rem; left: 1rem; top: 50%; transform: translateY(-50%); color: #ef7900; }
+    .metric-card:nth-child(2) .metric-icon { color: #247cc1; }
+    .metric-card:nth-child(3) .metric-icon { color: #159b46; }
+    .metric-card:nth-child(4) .metric-icon { color: #c91925; }
+    .metric-card:nth-child(5) .metric-icon { color: #397bc6; }
+    .metric-num { font-size: clamp(1.15rem, 1.45vw, 1.8rem) !important; white-space: nowrap; }
+    .metric-title { color: #1b2940; line-height: 1.2; font-size: .8rem; }
+    .chart-card { border-color: #d9dde3; box-shadow: 0 2px 4px #172d4512; }
+    .chart-header h3 { padding: .38rem 1rem; font-size: 1rem !important; }
+    .dash-kpi { border-color: #d9dde3; padding: 1rem; }
+    .filters-bar, .table-container, .admin-sidebar { border-color: #dce2e9; box-shadow: 0 2px 5px #142f4a0b; }
+    .data-table th { background: #f3f6fa; color: #334b69; }
+    .data-table tbody tr:hover { background: #fff8f1; }
+    .sidebar-item.active { background: #fff3e7; border-color: #ffc88d; }
+    @media (max-width: 1350px) { .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+    @media (max-width: 640px) { .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .metric-card { padding-left: 3.55rem !important; } .metric-icon { width: 1.85rem; height: 1.85rem; left: .8rem; } }
+
     .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }
