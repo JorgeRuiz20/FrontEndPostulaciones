@@ -562,6 +562,9 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     </div>
   `,
   styles: [`
+    .chart-card { border-radius: 12px !important; overflow: hidden; }
+    .chart-header h3 { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 8px 8px 8px 0; padding: .45rem .8rem; }
+    .metric-card, .dash-kpi { border-radius: 12px !important; }
     .paginacion-listado { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; padding:1rem; color:#52657d; font-size:.85rem; }
     .rrhh-dashboard-wrapper {
       width: 100%;

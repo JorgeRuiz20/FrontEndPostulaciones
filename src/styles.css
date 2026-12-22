@@ -46,6 +46,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid #f7a452;
+  outline-offset: 2px;
+}
+
 /* Header corporativo superior */
 .app-header {
   background: #F58426;

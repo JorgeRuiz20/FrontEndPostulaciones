@@ -161,6 +161,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <span class="metric-num">{{ totalCompletados() }}</span>
                 <span class="metric-title">Completados</span>
               </div>
+              <div class="metric-card accent-blue">
+                <span class="metric-num">{{ pruebasCompletadas() }} / {{ pruebasAsignadas() }}</span>
+                <span class="metric-title">Pruebas completadas</span>
+              </div>
               <div class="metric-card accent-red">
                 <span class="metric-num">{{ totalBloqueados() }}</span>
                 <span class="metric-title">Bloqueados</span>
@@ -168,6 +172,10 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               <div class="metric-card accent-orange">
                 <span class="metric-num">{{ edadPromedio().texto }}</span>
                 <span class="metric-title">Edad Promedio</span>
+              </div>
+              <div class="metric-card accent-orange">
+                <span class="metric-num">{{ tiempoPromedioGlobal() }} min</span>
+                <span class="metric-title">Tiempo promedio por prueba</span>
               </div>
             </div>
 
@@ -185,6 +193,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <span class="dash-kpi-lbl">En Evaluación Activa</span>
                 <div class="dash-kpi-val text-blue">{{ totalEnProceso() }}</div>
                 <small>{{ totalNoIniciados() }} aún sin iniciar</small>
+              </div>
+              <div class="dash-kpi">
+                <span class="dash-kpi-lbl">Accesos bloqueados</span>
+                <div class="dash-kpi-val">{{ porcentajeBloqueados() }}%</div>
+                <small>{{ totalBloqueados() }} de {{ postulantes().length }} postulantes</small>
               </div>
               <div class="dash-kpi">
                 <span class="dash-kpi-lbl">Edad Promedio</span>
@@ -1239,6 +1252,9 @@ export class AdminPanelComponent implements OnInit {
   totalCompletados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Completado').length);
   totalEnProceso = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'En proceso').length);
   totalNoIniciados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'No iniciado').length);
+  pruebasAsignadas = computed(() => this.postulantes().reduce((total, p) => total + p.totalPruebas, 0));
+  pruebasCompletadas = computed(() => this.postulantes().reduce((total, p) => total + p.pruebasCompletadas, 0));
+  porcentajeBloqueados = computed(() => this.postulantes().length ? Math.round(this.totalBloqueados() * 100 / this.postulantes().length) : 0);
   postulantesIniciados = computed(() => this.postulantes().filter(p => !!p.fechaInicioEvaluacion || p.pruebasCompletadas > 0 || p.pruebasEnCurso > 0).length);
 
   tasaFinalizacion = computed(() => {
