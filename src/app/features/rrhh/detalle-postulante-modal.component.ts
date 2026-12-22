@@ -141,22 +141,27 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
             
             <div class="eval-summary-header">
               <div class="stat-box">
+                <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 10h18M7 14h2m3 0h2m3 0h1M7 18h2m3 0h2m3 0h1"/></svg>
                 <span class="stat-label">Estado:</span>
                 <span class="stat-val font-bold">{{ evaluacionActiva()?.estado }}</span>
               </div>
               <div class="stat-box">
+                <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg>
                 <span class="stat-label">Duración Configurada:</span>
                 <span class="stat-val">{{ evaluacionActiva()?.minutosDuracion }} min</span>
               </div>
               <div class="stat-box">
+                <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14M5 22h14M7 2v4c0 3 2 4 5 6-3 2-5 3-5 6v4M17 2v4c0 3-2 4-5 6 3 2 5 3 5 6v4M8 19h8"/></svg>
                 <span class="stat-label">Tiempo Utilizado:</span>
                 <span class="stat-val">{{ evaluacionActiva()?.minutosUtilizados }} min</span>
               </div>
               <div class="stat-box">
+                <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5z" fill="currentColor" stroke="currentColor"/><path d="m8 12 3 3 5-6" stroke="#fff"/></svg>
                 <span class="stat-label">Condición de Cierre:</span>
                 <span class="stat-val">{{ evaluacionActiva()?.condicionCierre || '-' }}</span>
               </div>
               <div class="stat-box">
+                <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 22V2m1 2h8l5 4-5 4H6"/></svg>
                 <span class="stat-label">Inicio / Fin:</span>
                 <span class="stat-val font-sm">
                   {{ evaluacionActiva()?.fechaInicio ? (evaluacionActiva()?.fechaInicio | horaPeru) : '-' }} al
@@ -1342,13 +1347,14 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .prueba-icono { font-size: 1.5rem; color: #f58216; text-align: center; }
     .prueba-icono svg { width: 27px; height: 27px; fill: currentColor; display: block; margin: auto; }
     .eval-summary-header .stat-box { position: relative; padding-left: 2.8rem; min-height: 54px; display: flex; flex-direction: column; justify-content: center; }
-    .eval-summary-header .stat-box::before { position: absolute; left: .45rem; top: 50%; transform: translateY(-50%); color: #0d468f; font-size: 1.6rem; line-height: 1; }
-    .eval-summary-header .stat-box:nth-child(1)::before { content: '▦'; }
-    .eval-summary-header .stat-box:nth-child(2)::before { content: '◷'; }
-    .eval-summary-header .stat-box:nth-child(3)::before { content: '⌛'; }
-    .eval-summary-header .stat-box:nth-child(4)::before { content: '⬟'; }
-    .eval-summary-header .stat-box:nth-child(5)::before { content: '⚑'; }
+    .stat-icon { position: absolute; left: .45rem; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; fill: none; stroke: #0d468f; color: #0d468f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .eval-summary-header .stat-box + .stat-box { border-left: 1px solid #d5dfec; }
+    .modal-body { font-size: 1rem; }
+    .mini-card-title { font-size: 1rem !important; }
+    .mini-card-result { font-size: 1rem !important; }
+    .stat-label { font-size: .84rem !important; }
+    .stat-val { font-size: 1rem !important; }
+    .tab-badge { font-size: .8rem !important; }
     .eval-mini-card:nth-child(2) .prueba-icono { color: #398af4; } .eval-mini-card:nth-child(3) .prueba-icono { color: #8145b4; }
     .eval-mini-card:nth-child(4) .prueba-icono { color: #16a34a; } .eval-mini-card:nth-child(5) .prueba-icono { color: #ed4889; }
     .eval-mini-card:nth-child(1) { border-left-color: #f58216 !important; } .eval-mini-card:nth-child(2) { border-left-color: #398af4 !important; }
