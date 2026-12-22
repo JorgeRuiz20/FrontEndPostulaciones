@@ -116,7 +116,14 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
               <div class="mini-card-top">
                 <span class="mini-card-order">{{ idx + 1 }}</span>
               </div>
-              <span class="prueba-icono" aria-hidden="true">{{ ev.tipoPrueba === 'DISC' ? '●' : ev.tipoPrueba === 'InstruccionesComplejas' ? '▤' : ev.tipoPrueba === 'DominosTIG' ? '✣' : ev.tipoPrueba === 'AnalogiasWAIS' ? '▥' : ev.tipoPrueba === 'ComprensionWAIS' ? '♥' : '✎' }}</span>
+              <span class="prueba-icono" aria-hidden="true" [ngSwitch]="ev.tipoPrueba">
+                <svg *ngSwitchCase="'DISC'" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M3 21v-2c0-4 4-6 9-6s9 2 9 6v2z"/></svg>
+                <svg *ngSwitchCase="'InstruccionesComplejas'" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5zm9 1v5h4zM8 11v2h8v-2zm0 4v2h8v-2z"/></svg>
+                <svg *ngSwitchCase="'DominosTIG'" viewBox="0 0 24 24"><path d="M9 2h6v3a3 3 0 1 1 3 3h3v6h-3a3 3 0 1 1-3 3v4H9v-4a3 3 0 1 1-3-3H3V8h3a3 3 0 1 1 3-3z"/></svg>
+                <svg *ngSwitchCase="'AnalogiasWAIS'" viewBox="0 0 24 24"><path d="M3 14h4v7H3zm7-4h4v11h-4zm7-4h4v15h-4zM3 11l6-4 4 2 6-5h-3V2h6v6h-2V5l-7 6-4-2-5 4z"/></svg>
+                <svg *ngSwitchCase="'ComprensionWAIS'" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.5C2 3 8 2 12 6c4-4 10-3 10 2.5C22 15 12 21 12 21z"/></svg>
+                <svg *ngSwitchDefault viewBox="0 0 24 24"><path d="M3 17.5V21h3.5L18 9.5 14.5 6zM20.7 6.8a1 1 0 0 0 0-1.4l-2.1-2.1a1 1 0 0 0-1.4 0l-1.6 1.6 3.5 3.5z"/></svg>
+              </span>
               <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
               <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
               <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
@@ -1333,6 +1340,15 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .eval-mini-grid { gap: 0 !important; border: 1px solid #dce4ef; border-radius: 12px; overflow: hidden; }
     .eval-mini-card { grid-template-columns: 38px 38px minmax(0, 1fr) minmax(100px, auto) auto; border-radius: 0 !important; border-bottom: 0 !important; min-height: 57px; flex: 0 0 auto; }
     .prueba-icono { font-size: 1.5rem; color: #f58216; text-align: center; }
+    .prueba-icono svg { width: 27px; height: 27px; fill: currentColor; display: block; margin: auto; }
+    .eval-summary-header .stat-box { position: relative; padding-left: 2.8rem; min-height: 54px; display: flex; flex-direction: column; justify-content: center; }
+    .eval-summary-header .stat-box::before { position: absolute; left: .45rem; top: 50%; transform: translateY(-50%); color: #0d468f; font-size: 1.6rem; line-height: 1; }
+    .eval-summary-header .stat-box:nth-child(1)::before { content: '▦'; }
+    .eval-summary-header .stat-box:nth-child(2)::before { content: '◷'; }
+    .eval-summary-header .stat-box:nth-child(3)::before { content: '⌛'; }
+    .eval-summary-header .stat-box:nth-child(4)::before { content: '⬟'; }
+    .eval-summary-header .stat-box:nth-child(5)::before { content: '⚑'; }
+    .eval-summary-header .stat-box + .stat-box { border-left: 1px solid #d5dfec; }
     .eval-mini-card:nth-child(2) .prueba-icono { color: #398af4; } .eval-mini-card:nth-child(3) .prueba-icono { color: #8145b4; }
     .eval-mini-card:nth-child(4) .prueba-icono { color: #16a34a; } .eval-mini-card:nth-child(5) .prueba-icono { color: #ed4889; }
     .eval-mini-card:nth-child(1) { border-left-color: #f58216 !important; } .eval-mini-card:nth-child(2) { border-left-color: #398af4 !important; }
