@@ -436,7 +436,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
-          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Usuarios registrados</h2><p>Administra los accesos del equipo</p></div><span class="list-count">{{ usuariosFiltrados().length }} registros</span></div>
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Usuarios registrados</h2><p>Administra los accesos del equipo</p></div><span class="list-count">{{ usuariosFiltrados().length }} {{ usuariosFiltrados().length === 1 ? 'registro' : 'registros' }}</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -465,34 +465,22 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
                     </span>
                   </td>
                   <td class="text-right">
-                    <div class="actions-group">
-                      <button
-                        type="button"
-                        class="btn-action"
-                        [disabled]="!puedeGestionarUsuario(u)"
+                    <div class="record-actions">
+                      <button type="button" class="record-primary" [disabled]="!puedeGestionarUsuario(u)"
                         (click)="abrirEditarUsuario(u)"
-                        [title]="puedeGestionarUsuario(u) ? 'Editar usuario' : 'Solo el Super Administrador puede editar administradores'"
-                      >
-                        ✏️ Editar
+                        [title]="puedeGestionarUsuario(u) ? 'Editar usuario' : 'Solo el Super Administrador puede editar administradores'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4"/></svg>
+                        Editar usuario
                       </button>
-                      <button
-                        type="button"
-                        class="btn-action"
-                        [disabled]="!puedeGestionarUsuario(u)"
-                        (click)="restablecerUsuario(u)"
-                        [title]="puedeGestionarUsuario(u) ? 'Generar nueva contraseña y enviar por correo' : 'Solo el Super Administrador puede restablecer administradores'"
-                      >
-                        🔑 Restablecer / Enviar
-                      </button>
-                      <button
-                        type="button"
-                        class="btn-action btn-danger"
-                        [disabled]="!puedeGestionarUsuario(u)"
-                        (click)="eliminarUsuario(u)"
-                        [title]="puedeGestionarUsuario(u) ? 'Eliminar usuario' : 'Solo el Super Administrador puede eliminar administradores'"
-                      >
-                        🗑️ Eliminar
-                      </button>
+                      <details class="record-more">
+                        <summary>Más acciones <span aria-hidden="true">⌄</span></summary>
+                        <div class="record-more-list">
+                          <button type="button" [disabled]="!puedeGestionarUsuario(u)" (click)="restablecerUsuario(u)"
+                            [title]="puedeGestionarUsuario(u) ? 'Generar nueva contraseña y enviar por correo' : 'Solo el Super Administrador puede restablecer administradores'">Restablecer / enviar</button>
+                          <button type="button" class="record-delete" [disabled]="!puedeGestionarUsuario(u)" (click)="eliminarUsuario(u)"
+                            [title]="puedeGestionarUsuario(u) ? 'Eliminar usuario' : 'Solo el Super Administrador puede eliminar administradores'">Eliminar usuario</button>
+                        </div>
+                      </details>
                     </div>
                   </td>
                 </tr>
@@ -1045,7 +1033,8 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     .record-actions { display:flex; align-items:flex-start; justify-content:flex-end; flex-wrap:wrap; gap:.5rem; min-width:250px; }
     .record-primary, .record-more summary { min-height:38px; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.55rem .8rem; border-radius:8px; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
     .record-primary { border:1px solid #174574; color:#fff; background:#163b68; }
-    .record-primary:hover { background:#23568b; }
+    .record-primary:hover:not(:disabled) { background:#23568b; }
+    .record-primary:disabled, .record-more-list button:disabled { opacity:.45; cursor:not-allowed; }
     .record-primary svg { width:17px; height:17px; flex-shrink:0; }
     .record-more { min-width:115px; text-align:left; }
     .record-more summary { width:100%; color:#27435f; background:#fff; border:1px solid #d8e2ed; list-style:none; }
@@ -1053,7 +1042,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     .record-more[open] summary { border-color:#e9a663; background:#fff7ee; }
     .record-more-list { display:flex; flex-direction:column; padding:.3rem; margin-top:.3rem; border:1px solid #e0e7ef; border-radius:9px; background:#fff; box-shadow:0 5px 16px #16304b12; }
     .record-more-list button { border:0; padding:.55rem .65rem; border-radius:6px; background:transparent; color:#263e5c; text-align:left; white-space:nowrap; cursor:pointer; font-size:.78rem; }
-    .record-more-list button:hover { background:#fff4e9; }
+    .record-more-list button:hover:not(:disabled) { background:#fff4e9; }
     .record-more-list .record-delete { color:#b42318; border-top:1px solid #edf1f5; border-radius:0 0 6px 6px; }
     .record-more summary:focus-visible, .record-more-list button:focus-visible { outline:3px solid #f7a452; outline-offset:2px; }
     .paginacion-postulantes { background:#fff; border:1px solid #e1e8f0; border-radius:10px; padding:.7rem 1rem; }
