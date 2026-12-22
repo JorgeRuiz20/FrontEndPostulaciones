@@ -9,6 +9,7 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from '../../core/models/models';
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
+import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
 
 @Component({
   selector: 'app-dashboard-rrhh',
@@ -18,7 +19,8 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     HoraPeruPipe,
     FormsModule,
     NuevoPostulanteModalComponent,
-    DetallePostulanteModalComponent
+    DetallePostulanteModalComponent,
+    IndicadoresExcelComponent
   ],
   template: `
     <div class="rrhh-dashboard-wrapper fade-in">
@@ -78,6 +80,18 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <span class="nav-label">Trabajadores</span>
               }
             </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'indicadores'"
+              (click)="tabActiva.set('indicadores')"
+              title="Indicadores"
+            >
+              <span class="nav-icon">📈</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Indicadores</span>
+              }
+            </button>
           </nav>
         </aside>
 
@@ -101,6 +115,11 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <button type="button" class="btn-primary" (click)="abrirModalNuevo('CambioPuesto')">
                   + Nuevo Cambio
                 </button>
+              </div>
+            } @else if (tabActiva() === 'indicadores') {
+              <div>
+                <h1>Indicadores</h1>
+                <p class="subtitle">Carga temporal de archivos Excel / CSV para generar dashboards e indicadores dinámicos &mdash; HIALPESA</p>
               </div>
             } @else {
               <div>
@@ -542,6 +561,10 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                 <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() + 1)" [disabled]="paginaListadoActual() >= paginasListado()">Siguiente</button>
               </nav>
             </div>
+          }
+
+          @if (tabActiva() === 'indicadores') {
+            <app-indicadores-excel></app-indicadores-excel>
           }
 
           <!-- Modales -->
@@ -1053,7 +1076,7 @@ export class DashboardRRHHComponent implements OnInit {
   private confirmDialog = inject(ConfirmDialogService);
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto'>('resumen');
+  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto' | 'indicadores'>('resumen');
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   postulantes = signal<PostulanteResumenDto[]>([]);
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);

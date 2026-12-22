@@ -17,11 +17,12 @@ import {
 } from '../../core/models/models';
 import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-modal.component';
+import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
 
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, HoraPeruPipe],
+  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, IndicadoresExcelComponent, HoraPeruPipe],
   template: `
     <div class="admin-wrapper fade-in">
       <div class="admin-shell">
@@ -92,6 +93,18 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <span class="nav-label">Trabajadores</span>
               }
             </button>
+            <button
+              type="button"
+              class="sidebar-item"
+              [class.active]="tabActiva() === 'indicadores'"
+              (click)="tabActiva.set('indicadores')"
+              title="Indicadores"
+            >
+              <span class="nav-icon">📈</span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Indicadores</span>
+              }
+            </button>
           </nav>
         </aside>
 
@@ -121,6 +134,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
                 <button type="button" class="btn-primary" (click)="abrirNuevoRegistro('CambioPuesto')">
                   + Nuevo Cambio
                 </button>
+              </div>
+            } @else if (tabActiva() === 'indicadores') {
+              <div>
+                <h1>Indicadores</h1>
+                <p class="subtitle">Carga temporal de archivos Excel / CSV para generar dashboards e indicadores dinámicos</p>
               </div>
             } @else {
               <div>
@@ -957,6 +975,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
           (onAsignadas)="recargarExpediente()"
         ></app-detalle-postulante-modal>
       }
+          <!-- TAB 4: INDICADORES (Excel / CSV temporal) -->
+          @if (tabActiva() === 'indicadores') {
+            <app-indicadores-excel></app-indicadores-excel>
+          }
+
         </main>
       </div>
     </div>
@@ -1204,7 +1227,7 @@ export class AdminPanelComponent implements OnInit {
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto'>('dashboard');
+  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'indicadores'>('dashboard');
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   editandoEsCambioPuesto = signal(false);
   usuarios = signal<UsuarioInternoDto[]>([]);
