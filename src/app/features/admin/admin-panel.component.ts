@@ -410,13 +410,13 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             <input
               type="text"
               [ngModel]="busquedaUsuario()"
-              (ngModelChange)="busquedaUsuario.set($event)"
+              (ngModelChange)="busquedaUsuario.set($event); paginaUsuarios.set(1)"
               placeholder="Buscar por usuario, nombre o correo..."
             />
           </div>
           <div class="filter-select-group">
             <label>Rol:</label>
-            <select [ngModel]="rolFiltro()" (ngModelChange)="rolFiltro.set($event)">
+            <select [ngModel]="rolFiltro()" (ngModelChange)="rolFiltro.set($event); paginaUsuarios.set(1)">
               <option value="Todos">Todos</option>
               <option value="Administrador">Administrador</option>
               <option value="RecursosHumanos">Recursos Humanos</option>
@@ -437,7 +437,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </tr>
             </thead>
             <tbody>
-              @for (u of usuariosFiltrados(); track u.id) {
+              @for (u of usuariosPaginados(); track u.id) {
                 <tr>
                   <td><strong>{{ u.username }}</strong></td>
                   <td>{{ u.nombres }}</td>
@@ -492,6 +492,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </tbody>
           </table>
         </div>
+        <nav class="paginacion-postulantes" aria-label="Páginas de usuarios" *ngIf="usuariosFiltrados().length > 0">
+          <span>{{ usuariosFiltrados().length }} usuarios · Página {{ paginaUsuariosActual() }} de {{ paginasUsuarios() }}</span>
+          <button type="button" class="btn-secondary" (click)="paginaUsuarios.set(paginaUsuariosActual() - 1)" [disabled]="paginaUsuariosActual() <= 1">Anterior</button>
+          <button type="button" class="btn-secondary" (click)="paginaUsuarios.set(paginaUsuariosActual() + 1)" [disabled]="paginaUsuariosActual() >= paginasUsuarios()">Siguiente</button>
+        </nav>
       }
 
       <!-- TAB 2: POSTULANTES -->
@@ -623,13 +628,13 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             <input
               type="text"
               [ngModel]="busquedaPostulante()"
-              (ngModelChange)="busquedaPostulante.set($event)"
+              (ngModelChange)="busquedaPostulante.set($event); paginaTrabajadores.set(1)"
               placeholder="Buscar por código, DNI, nombre, cargo o correo..."
             />
           </div>
           <div class="filter-select-group">
             <label>Estado:</label>
-            <select [ngModel]="estadoPostulanteFiltro()" (ngModelChange)="estadoPostulanteFiltro.set($event)">
+            <select [ngModel]="estadoPostulanteFiltro()" (ngModelChange)="estadoPostulanteFiltro.set($event); paginaTrabajadores.set(1)">
               <option value="Todos">Todos</option>
               <option value="No iniciado">No iniciado</option>
               <option value="En proceso">En proceso</option>
@@ -643,7 +648,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               id="admin-cp-fecha-desde"
               type="date"
               [ngModel]="fechaDesdePostulante()"
-              (ngModelChange)="fechaDesdePostulante.set($event)"
+              (ngModelChange)="fechaDesdePostulante.set($event); paginaTrabajadores.set(1)"
             />
           </div>
           <div class="filter-select-group">
@@ -652,7 +657,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               id="admin-cp-fecha-hasta"
               type="date"
               [ngModel]="fechaHastaPostulante()"
-              (ngModelChange)="fechaHastaPostulante.set($event)"
+              (ngModelChange)="fechaHastaPostulante.set($event); paginaTrabajadores.set(1)"
             />
           </div>
           <button type="button" class="btn-secondary" (click)="exportarExcelAdmin('CambioPuesto')" title="Descargar Reporte de Cambio de Puesto en Excel">
@@ -674,7 +679,7 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
               </tr>
             </thead>
             <tbody>
-              @for (p of cambiosPuestoFiltrados(); track p.id) {
+              @for (p of trabajadoresPaginados(); track p.id) {
                 <tr>
                   <td>
                     <div class="cand-name">{{ p.codigoTrabajador || '-' }}</div>
@@ -737,6 +742,11 @@ import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-moda
             </tbody>
           </table>
         </div>
+        <nav class="paginacion-postulantes" aria-label="Páginas de trabajadores" *ngIf="cambiosPuestoFiltrados().length > 0">
+          <span>{{ cambiosPuestoFiltrados().length }} trabajadores · Página {{ paginaTrabajadoresActual() }} de {{ paginasTrabajadores() }}</span>
+          <button type="button" class="btn-secondary" (click)="paginaTrabajadores.set(paginaTrabajadoresActual() - 1)" [disabled]="paginaTrabajadoresActual() <= 1">Anterior</button>
+          <button type="button" class="btn-secondary" (click)="paginaTrabajadores.set(paginaTrabajadoresActual() + 1)" [disabled]="paginaTrabajadoresActual() >= paginasTrabajadores()">Siguiente</button>
+        </nav>
       }
 
       <!-- MODAL: CREAR / EDITAR USUARIO INTERNO -->
@@ -1359,6 +1369,11 @@ export class AdminPanelComponent implements OnInit {
     });
   });
 
+  paginaUsuarios = signal(1);
+  paginasUsuarios = computed(() => Math.max(1, Math.ceil(this.usuariosFiltrados().length / 10)));
+  paginaUsuariosActual = computed(() => Math.min(this.paginaUsuarios(), this.paginasUsuarios()));
+  usuariosPaginados = computed(() => this.usuariosFiltrados().slice((this.paginaUsuariosActual() - 1) * 10, this.paginaUsuariosActual() * 10));
+
   postulantesFiltrados = computed(() => {
     const q = this.busquedaPostulante().toLowerCase().trim();
     const est = this.estadoPostulanteFiltro();
@@ -1375,7 +1390,7 @@ export class AdminPanelComponent implements OnInit {
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
-    }).sort((a, b) => (a.fechaCreacion || '9999').localeCompare(b.fechaCreacion || '9999') || a.id.localeCompare(b.id));
+    }).sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id));
   });
 
   paginaPostulantes = signal(1);
@@ -1400,8 +1415,13 @@ export class AdminPanelComponent implements OnInit {
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
-    });
+    }).sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id));
   });
+
+  paginaTrabajadores = signal(1);
+  paginasTrabajadores = computed(() => Math.max(1, Math.ceil(this.cambiosPuestoFiltrados().length / 10)));
+  paginaTrabajadoresActual = computed(() => Math.min(this.paginaTrabajadores(), this.paginasTrabajadores()));
+  trabajadoresPaginados = computed(() => this.cambiosPuestoFiltrados().slice((this.paginaTrabajadoresActual() - 1) * 10, this.paginaTrabajadoresActual() * 10));
 
   ngOnInit(): void {
     this.cargarTodo();

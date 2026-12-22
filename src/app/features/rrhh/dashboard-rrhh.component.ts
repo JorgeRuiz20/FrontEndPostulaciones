@@ -58,7 +58,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
               type="button"
               class="sidebar-item"
               [class.active]="tabActiva() === 'postulantes'"
-              (click)="tabActiva.set('postulantes')"
+              (click)="tabActiva.set('postulantes'); paginaListado.set(1)"
               title="Postulantes"
             >
               <span class="nav-icon">🧑‍💼</span>
@@ -70,7 +70,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
               type="button"
               class="sidebar-item"
               [class.active]="tabActiva() === 'cambio-puesto'"
-              (click)="tabActiva.set('cambio-puesto')"
+              (click)="tabActiva.set('cambio-puesto'); paginaListado.set(1)"
               title="Trabajadores"
             >
               <span class="nav-icon">👷</span>
@@ -442,7 +442,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let p of (tabActiva() === 'cambio-puesto' ? cambiosPuestoFiltrados() : postulantesFiltrados())">
+                  <tr *ngFor="let p of registrosPaginados()">
                     <td class="td-dni">
                       <ng-container *ngIf="tabActiva() === 'cambio-puesto'; else soloDni">
                         <strong>{{ p.codigoTrabajador || '-' }}</strong>
@@ -535,6 +535,11 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
                   </tr>
                 </tbody>
               </table>
+              <nav class="paginacion-listado" aria-label="Páginas de registros" *ngIf="!loading() && registrosListado().length > 0">
+                <span>{{ registrosListado().length }} registros · Página {{ paginaListadoActual() }} de {{ paginasListado() }}</span>
+                <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() - 1)" [disabled]="paginaListadoActual() <= 1">Anterior</button>
+                <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() + 1)" [disabled]="paginaListadoActual() >= paginasListado()">Siguiente</button>
+              </nav>
             </div>
           }
 
@@ -557,6 +562,7 @@ import { DetallePostulanteModalComponent } from './detalle-postulante-modal.comp
     </div>
   `,
   styles: [`
+    .paginacion-listado { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; padding:1rem; color:#52657d; font-size:.85rem; }
     .rrhh-dashboard-wrapper {
       width: 100%;
       max-width: none;
@@ -1049,6 +1055,11 @@ export class DashboardRRHHComponent implements OnInit {
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);
   postulantesFiltrados = signal<PostulanteResumenDto[]>([]);
   cambiosPuestoFiltrados = signal<PostulanteResumenDto[]>([]);
+  paginaListado = signal(1);
+  registrosListado = computed(() => [...(this.tabActiva() === 'cambio-puesto' ? this.cambiosPuestoFiltrados() : this.postulantesFiltrados())].sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id)));
+  paginasListado = computed(() => Math.max(1, Math.ceil(this.registrosListado().length / 10)));
+  paginaListadoActual = computed(() => Math.min(this.paginaListado(), this.paginasListado()));
+  registrosPaginados = computed(() => this.registrosListado().slice((this.paginaListadoActual() - 1) * 10, this.paginaListadoActual() * 10));
   loading = signal(true);
   flashMessage = signal<string | null>(null);
   correoEnProceso = signal<string | null>(null);
@@ -1271,6 +1282,7 @@ export class DashboardRRHHComponent implements OnInit {
   }
 
   filtrar(): void {
+    this.paginaListado.set(1);
     let lista = this.postulantes();
 
     if (this.busqueda.trim()) {
