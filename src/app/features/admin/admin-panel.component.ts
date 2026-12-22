@@ -436,6 +436,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Usuarios registrados</h2><p>Administra los accesos del equipo</p></div><span class="list-count">{{ usuariosFiltrados().length }} registros</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -557,6 +558,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Directorio de postulantes</h2><p>Consulta el estado y gestiona cada expediente</p></div><span class="list-count">{{ postulantesFiltrados().length }} registros</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -679,6 +681,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
         </div>
 
         <div class="table-container">
+          <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>Evaluaciones de trabajadores</h2><p>Seguimiento de procesos y cambios internos</p></div><span class="list-count">{{ cambiosPuestoFiltrados().length }} registros</span></div>
           <table class="data-table">
             <thead>
               <tr>
@@ -1017,6 +1020,23 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     .dashboard-layout { row-gap: .8rem; }
     .chart-card { padding-bottom: 1.15rem !important; }
     .chart-sub { line-height: 1.4; }
+
+    .top-header > div:first-child { border-left: 4px solid #f58216; padding-left: 1rem; }
+    .filters-bar { background: #fff; border: 1px solid #dce4ed; box-shadow: 0 5px 20px rgba(24,44,75,.045); }
+    .search-input-group input, .filter-select-group select, .filter-select-group input { background: #f8fafc; color: #152844; }
+    .list-heading { min-width: 720px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.15rem 1.35rem; background:linear-gradient(105deg,#fffaf5,#fff); border-bottom:1px solid #e2e8f0; }
+    .list-heading h2 { color:#112848; font-size:1.13rem; margin:.15rem 0; }
+    .list-heading p { color:#63738b; font-size:.82rem; margin:0; }
+    .list-eyebrow { color:#d96a00; font-size:.66rem; font-weight:800; letter-spacing:.08em; }
+    .list-count { color:#ad5200; background:#fff0de; padding:.4rem .75rem; border-radius:999px; white-space:nowrap; font-weight:700; font-size:.78rem; }
+    .data-table th { background:#f4f7fb; color:#506886; font-size:.73rem; letter-spacing:.055em; }
+    .data-table td { padding:1rem; color:#1a304d; }
+    .data-table tbody tr:hover { background:#fff9f3; }
+    .btn-action { background:#fff; border-color:#d9e3ed; color:#203854; transition:background .15s,border-color .15s; }
+    .btn-action:hover:not(:disabled) { border-color:#f2a65d; background:#fff7ef; }
+    .paginacion-postulantes { background:#fff; border:1px solid #e1e8f0; border-radius:10px; padding:.7rem 1rem; }
+    .sidebar-item.active { box-shadow:inset 3px 0 #f58216; }
+    @media (max-width:640px) { .top-header > div:first-child { padding-left:.7rem; } .list-heading { min-width:650px; } }
     .paginacion-postulantes { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; color:#52657d; font-size:.85rem; }
     :host { display: block; width: 100%; max-width: 100%; overflow-x: hidden; }
     .admin-wrapper { max-width: 100%; margin: 0; width: 100%; }

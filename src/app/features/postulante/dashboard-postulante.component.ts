@@ -383,7 +383,8 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
       padding: 1.25rem;
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-sm);
-      border: 1px solid var(--color-border);
+      border: 1px solid #e3e9f0;
+      border-left: 4px solid #f58216;
     }
     .progress-info {
       display: flex;
@@ -452,7 +453,8 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
       justify-content: space-between;
       align-items: center;
       box-shadow: var(--shadow-sm);
-      border: 1px solid var(--color-border);
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #f58216;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
       gap: 1.5rem;
     }

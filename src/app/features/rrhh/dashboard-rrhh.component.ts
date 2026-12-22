@@ -418,6 +418,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
 
             <!-- Tabla de Postulantes -->
             <div class="table-container-card">
+              <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>{{ tabActiva() === 'cambio-puesto' ? 'Evaluaciones de trabajadores' : 'Directorio de postulantes' }}</h2><p>Consulta el estado y gestiona cada expediente</p></div><span class="list-count">{{ registrosListado().length }} registros</span></div>
               <div *ngIf="loading()" class="table-loading">
                 <div class="spinner"></div>
                 <p>Cargando lista de postulantes...</p>
@@ -561,6 +562,13 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
     </div>
   `,
   styles: [`
+    .list-heading { min-width:720px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.15rem 1.35rem; background:linear-gradient(105deg,#fffaf5,#fff); border-bottom:1px solid #e2e8f0; }
+    .list-heading h2 { color:#112848; font-size:1.13rem; margin:.15rem 0; }
+    .list-heading p { color:#63738b; font-size:.82rem; margin:0; }
+    .list-eyebrow { color:#d96a00; font-size:.66rem; font-weight:800; letter-spacing:.08em; }
+    .list-count { color:#ad5200; background:#fff0de; padding:.4rem .75rem; border-radius:999px; white-space:nowrap; font-weight:700; font-size:.78rem; }
+    .sidebar-item.active { box-shadow:inset 3px 0 #f58216; }
+
     .section-ribbon { display: table; color: #fff; background: linear-gradient(110deg,#ff921e,#ed6c00); padding: .4rem 1.2rem; border-radius: 10px 10px 10px 0; font-weight: 800; margin: .25rem 0 .6rem; }
     .metric-card, .dash-kpi { background: linear-gradient(#fff,#f7f8fa) !important; border-color: #d9dde3 !important; }
     .chart-card { border-color: #d9dde3 !important; box-shadow: 0 2px 4px #172d4512; }

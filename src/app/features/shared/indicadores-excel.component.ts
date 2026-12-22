@@ -443,6 +443,8 @@ const PALETA = [
   `,
   styles: [`
     .ind-container { display: flex; flex-direction: column; gap: 1.15rem; }
+    .upload-dropzone { background: linear-gradient(145deg,#fffaf5,#ffffff) !important; border-color:#ffc489 !important; box-shadow: 0 8px 28px rgba(29,48,76,.06); }
+    .upload-icon-wrap { background:#fff1e1 !important; color:#ef7900 !important; }
     .upload-dropzone {
       background: #ffffff;
       border: 2px dashed #cbd5e1;
