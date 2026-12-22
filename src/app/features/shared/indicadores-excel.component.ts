@@ -805,9 +805,20 @@ export class IndicadoresExcelComponent {
     }
   }
 
+  private async crearWorkbook(): Promise<import('exceljs').Workbook> {
+    const excelMod = await import('exceljs') as unknown as {
+      Workbook?: new () => import('exceljs').Workbook;
+      default?: { Workbook?: new () => import('exceljs').Workbook };
+    };
+    const WorkbookCtor = excelMod.Workbook ?? excelMod.default?.Workbook;
+    if (!WorkbookCtor) {
+      throw new Error('No se pudo inicializar ExcelJS.');
+    }
+    return new WorkbookCtor();
+  }
+
   private async cargarExcel(file: File): Promise<void> {
-    const ExcelJS = await import('exceljs');
-    const wb = new ExcelJS.Workbook();
+    const wb = await this.crearWorkbook();
     const buffer = await file.arrayBuffer();
     await wb.xlsx.load(buffer);
 
@@ -1094,8 +1105,7 @@ export class IndicadoresExcelComponent {
   }
 
   async exportarResumenExcel(): Promise<void> {
-    const ExcelJS = await import('exceljs');
-    const wb = new ExcelJS.Workbook();
+    const wb = await this.crearWorkbook();
     for (let i = 0; i < this.tarjetas().length; i++) {
       const card = this.tarjetas()[i];
       const safeName = (card.titulo || `Indicador_${i + 1}`).replace(/[\\/?*[\]:]/g, '').slice(0, 28) || `Indicador_${i + 1}`;
