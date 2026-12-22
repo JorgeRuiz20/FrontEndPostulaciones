@@ -1,4 +1,4 @@
-﻿import { Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -70,8 +70,8 @@ import { AuthService } from '../../core/services/auth.service';
           <div class="hero-visual">
             <div class="hero-image-frame" *ngIf="!heroImgError">
               <img
-                src="assets/hero-hialpesa.png"
-                alt="Bienvenido al portal de reclutamiento de HIALPESA"
+                src="assets/hero-hialpesa-bienvenida.jpg"
+                alt="¡Bienvenido! al Portal de Reclutamiento de HIALPESA"
                 class="hero-photo"
                 (error)="heroImgError = true"
               />
@@ -396,15 +396,17 @@ import { AuthService } from '../../core/services/auth.service';
       position: relative;
       border-radius: 16px;
       overflow: hidden;
+      background: #ffffff;
       box-shadow: 0 18px 36px rgba(17, 24, 39, 0.14);
       border: 4px solid #ffffff;
     }
 
     .hero-photo {
       width: 100%;
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 16 / 9;
       height: auto;
       object-fit: cover;
+      object-position: center;
       display: block;
     }
 
