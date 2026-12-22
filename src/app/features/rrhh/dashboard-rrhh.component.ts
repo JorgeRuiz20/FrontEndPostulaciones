@@ -10,7 +10,14 @@ import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from 
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
-import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/listado.utils';
+import {
+  MAX_FILAS_POR_PAGINA,
+  ordenarPorFechaDesc,
+  rangoPaginacion,
+  listaPaginas,
+  inicialesPersona,
+  tonoAvatar
+} from '../../core/utils/listado.utils';
 
 @Component({
   selector: 'app-dashboard-rrhh',
@@ -419,7 +426,20 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
 
             <!-- Tabla de Postulantes -->
             <div class="table-container-card">
-              <div class="list-heading"><div><span class="list-eyebrow">GESTIÓN DE PERSONAS</span><h2>{{ tabActiva() === 'cambio-puesto' ? 'Evaluaciones de trabajadores' : 'Directorio de postulantes' }}</h2><p>Consulta el estado y gestiona cada expediente</p></div><span class="list-count">{{ registrosListado().length }} registros</span></div>
+              <div class="list-heading">
+                <div>
+                  <span class="list-eyebrow">GESTIÓN DE PERSONAS</span>
+                  <h2>{{ tabActiva() === 'cambio-puesto' ? 'Evaluaciones de trabajadores' : 'Directorio de postulantes' }}</h2>
+                  <p>Ordenado del más reciente al más antiguo por fecha y hora</p>
+                </div>
+                <div class="list-heading-meta">
+                  <span class="mini-stat stat-green">Completados: {{ resumenListado().completados }}</span>
+                  <span class="mini-stat stat-blue">En proceso: {{ resumenListado().enProceso }}</span>
+                  <span class="mini-stat stat-amber">No iniciados: {{ resumenListado().noIniciados }}</span>
+                  <span class="mini-stat stat-red" *ngIf="resumenListado().alerta > 0">Alerta: {{ resumenListado().alerta }}</span>
+                  <span class="list-count">{{ registrosListado().length }} {{ registrosListado().length === 1 ? 'registro' : 'registros' }}</span>
+                </div>
+              </div>
               <div *ngIf="loading()" class="table-loading">
                 <div class="spinner"></div>
                 <p>Cargando lista de postulantes...</p>
@@ -450,8 +470,18 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
                       </ng-template>
                     </td>
                     <td class="td-nombre">
-                      <span class="nombre-text">{{ p.nombreCompleto }}</span>
-                      <span class="email-subtext">{{ p.email }}</span>
+                      <div class="person-cell">
+                        <span
+                          class="person-avatar"
+                          [style.background]="tonoAvatar(p.nombreCompleto).bg"
+                          [style.color]="tonoAvatar(p.nombreCompleto).fg"
+                          aria-hidden="true"
+                        >{{ inicialesPersona(p.nombreCompleto) }}</span>
+                        <div class="person-meta">
+                          <span class="nombre-text">{{ p.nombreCompleto }}</span>
+                          <span class="email-subtext">{{ p.email }}</span>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       <ng-container *ngIf="tabActiva() === 'cambio-puesto'; else puestoProceso">
@@ -490,12 +520,12 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
                         {{ p.estadoGeneral }}
                       </span>
                     </td>
-                    <td>
+                    <td [title]="'Registrado: ' + (p.fechaCreacion | horaPeru)">
                       <span class="envio-status" [class.envio-ok]="p.estadoEnvioCorreo === 'Enviado'">
                         {{ p.estadoEnvioCorreo }}
                       </span>
-                      <span class="fecha-envio" *ngIf="p.fechaEnvioCorreo">
-                        {{ p.fechaEnvioCorreo | horaPeru }}
+                      <span class="fecha-envio">
+                        {{ (p.fechaEnvioCorreo || p.fechaCreacion) | horaPeru }}
                       </span>
                     </td>
                     <td class="td-actions">
@@ -533,9 +563,18 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
                 </tbody>
               </table>
               <nav class="paginacion-listado" aria-label="Páginas de registros" *ngIf="!loading() && registrosListado().length > 0">
-                <span>{{ registrosListado().length }} registros · Página {{ paginaListadoActual() }} de {{ paginasListado() }} (máx. {{ maxFilasPorPagina }} filas)</span>
-                <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() - 1)" [disabled]="paginaListadoActual() <= 1">Anterior</button>
-                <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() + 1)" [disabled]="paginaListadoActual() >= paginasListado()">Siguiente</button>
+                <span class="pag-info">Mostrando <strong>{{ rangoPaginacion(registrosListado().length, paginaListadoActual()) }}</strong> registros · Máx. {{ maxFilasPorPagina }}/pág.</span>
+                <div class="pag-controls">
+                  <button type="button" class="pag-btn" (click)="paginaListado.set(paginaListadoActual() - 1)" [disabled]="paginaListadoActual() <= 1">‹ Anterior</button>
+                  <button
+                    type="button"
+                    class="pag-num"
+                    *ngFor="let n of listaPaginas(paginaListadoActual(), paginasListado())"
+                    [class.active]="n === paginaListadoActual()"
+                    (click)="paginaListado.set(n)"
+                  >{{ n }}</button>
+                  <button type="button" class="pag-btn" (click)="paginaListado.set(paginaListadoActual() + 1)" [disabled]="paginaListadoActual() >= paginasListado()">Siguiente ›</button>
+                </div>
               </nav>
             </div>
           }
@@ -568,11 +607,20 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
     .sidebar-item.active .nav-icon { color:#d56b00; background:#ffead1; }
     .sidebar-item { border-radius:10px; }
 
-    .list-heading { min-width:720px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.15rem 1.35rem; background:linear-gradient(105deg,#fffaf5,#fff); border-bottom:1px solid #e2e8f0; }
-    .list-heading h2 { color:#112848; font-size:1.13rem; margin:.15rem 0; }
+    .list-heading { min-width:720px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.35rem; background:linear-gradient(105deg,#fffaf5,#ffffff 65%); border-bottom:1px solid #e2e8f0; flex-wrap:wrap; }
+    .list-heading h2 { color:#112848; font-size:1.16rem; margin:.15rem 0; font-weight:800; }
     .list-heading p { color:#63738b; font-size:.82rem; margin:0; }
+    .list-heading-meta { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+    .mini-stat { display:inline-flex; align-items:center; padding:.28rem .62rem; border-radius:999px; font-size:.73rem; font-weight:700; white-space:nowrap; border:1px solid transparent; }
+    .stat-green { background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+    .stat-blue { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+    .stat-amber { background:#fffbeb; color:#b45309; border-color:#fde68a; }
+    .stat-red { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
     .list-eyebrow { color:#d96a00; font-size:.66rem; font-weight:800; letter-spacing:.08em; }
-    .list-count { color:#ad5200; background:#fff0de; padding:.4rem .75rem; border-radius:999px; white-space:nowrap; font-weight:700; font-size:.78rem; }
+    .list-count { color:#ad5200; background:#fff0de; border:1px solid #ffd5a8; padding:.36rem .75rem; border-radius:999px; white-space:nowrap; font-weight:800; font-size:.76rem; }
+    .person-cell { display:flex; align-items:center; gap:.7rem; min-width:0; }
+    .person-avatar { width:34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.76rem; font-weight:800; flex-shrink:0; border:1px solid rgba(15,23,42,.06); }
+    .person-meta { display:flex; flex-direction:column; min-width:0; }
     .sidebar-item.active { box-shadow:inset 3px 0 #f58216; }
 
     .section-ribbon { display: table; color: #fff; background: linear-gradient(110deg,#ff921e,#ed6c00); padding: .4rem 1.2rem; border-radius: 10px 10px 10px 0; font-weight: 800; margin: .25rem 0 .6rem; }
@@ -586,7 +634,36 @@ import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/list
     .chart-card { border-radius: 12px !important; overflow: hidden; }
     .chart-header h3 { display: table; color: #fff; background: linear-gradient(110deg, #ff921e, #ed6c00); border-radius: 8px 8px 8px 0; padding: .45rem .8rem; }
     .metric-card, .dash-kpi { border-radius: 12px !important; }
-    .paginacion-listado { display:flex; justify-content:flex-end; align-items:center; gap:.75rem; flex-wrap:wrap; padding:1rem; color:#52657d; font-size:.85rem; }
+    .paginacion-listado {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:.75rem;
+      flex-wrap:wrap;
+      padding:.8rem 1.25rem;
+      background:#f8fafc;
+      border-top:1px solid #e2e8f0;
+      color:#52657d;
+      font-size:.82rem;
+    }
+    .pag-info strong { color:#112848; }
+    .pag-controls { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+    .pag-btn, .pag-num {
+      height:32px;
+      min-width:32px;
+      padding:0 .65rem;
+      border-radius:7px;
+      border:1px solid #d8e2ed;
+      background:#fff;
+      color:#27435f;
+      font-size:.8rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .pag-btn:hover:not(:disabled), .pag-num:hover:not(.active) { background:#fff7ef; border-color:#f2a65d; color:#c2410c; }
+    .pag-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .pag-num.active { background:#F58426; border-color:#F58426; color:#fff; }
     .rrhh-dashboard-wrapper {
       width: 100%;
       max-width: none;
@@ -1080,8 +1157,21 @@ export class DashboardRRHHComponent implements OnInit {
   postulantesFiltrados = signal<PostulanteResumenDto[]>([]);
   cambiosPuestoFiltrados = signal<PostulanteResumenDto[]>([]);
   readonly maxFilasPorPagina = MAX_FILAS_POR_PAGINA;
+  readonly rangoPaginacion = rangoPaginacion;
+  readonly listaPaginas = listaPaginas;
+  readonly inicialesPersona = inicialesPersona;
+  readonly tonoAvatar = tonoAvatar;
   paginaListado = signal(1);
   registrosListado = computed(() => ordenarPorFechaDesc(this.tabActiva() === 'cambio-puesto' ? this.cambiosPuestoFiltrados() : this.postulantesFiltrados()));
+  resumenListado = computed(() => {
+    const lista = this.registrosListado();
+    return {
+      completados: lista.filter(p => p.estadoGeneral === 'Completado').length,
+      enProceso: lista.filter(p => p.estadoGeneral === 'En proceso').length,
+      noIniciados: lista.filter(p => p.estadoGeneral === 'No iniciado').length,
+      alerta: lista.filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono').length
+    };
+  });
   paginasListado = computed(() => Math.max(1, Math.ceil(this.registrosListado().length / MAX_FILAS_POR_PAGINA)));
   paginaListadoActual = computed(() => Math.min(this.paginaListado(), this.paginasListado()));
   registrosPaginados = computed(() => this.registrosListado().slice((this.paginaListadoActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaListadoActual() * MAX_FILAS_POR_PAGINA));
