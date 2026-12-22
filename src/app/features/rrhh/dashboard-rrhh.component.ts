@@ -10,6 +10,7 @@ import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from 
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
+import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/listado.utils';
 
 @Component({
   selector: 'app-dashboard-rrhh',
@@ -532,7 +533,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
                 </tbody>
               </table>
               <nav class="paginacion-listado" aria-label="Páginas de registros" *ngIf="!loading() && registrosListado().length > 0">
-                <span>{{ registrosListado().length }} registros · Página {{ paginaListadoActual() }} de {{ paginasListado() }}</span>
+                <span>{{ registrosListado().length }} registros · Página {{ paginaListadoActual() }} de {{ paginasListado() }} (máx. {{ maxFilasPorPagina }} filas)</span>
                 <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() - 1)" [disabled]="paginaListadoActual() <= 1">Anterior</button>
                 <button type="button" class="btn-secondary" (click)="paginaListado.set(paginaListadoActual() + 1)" [disabled]="paginaListadoActual() >= paginasListado()">Siguiente</button>
               </nav>
@@ -1078,11 +1079,12 @@ export class DashboardRRHHComponent implements OnInit {
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);
   postulantesFiltrados = signal<PostulanteResumenDto[]>([]);
   cambiosPuestoFiltrados = signal<PostulanteResumenDto[]>([]);
+  readonly maxFilasPorPagina = MAX_FILAS_POR_PAGINA;
   paginaListado = signal(1);
-  registrosListado = computed(() => [...(this.tabActiva() === 'cambio-puesto' ? this.cambiosPuestoFiltrados() : this.postulantesFiltrados())].sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id)));
-  paginasListado = computed(() => Math.max(1, Math.ceil(this.registrosListado().length / 10)));
+  registrosListado = computed(() => ordenarPorFechaDesc(this.tabActiva() === 'cambio-puesto' ? this.cambiosPuestoFiltrados() : this.postulantesFiltrados()));
+  paginasListado = computed(() => Math.max(1, Math.ceil(this.registrosListado().length / MAX_FILAS_POR_PAGINA)));
   paginaListadoActual = computed(() => Math.min(this.paginaListado(), this.paginasListado()));
-  registrosPaginados = computed(() => this.registrosListado().slice((this.paginaListadoActual() - 1) * 10, this.paginaListadoActual() * 10));
+  registrosPaginados = computed(() => this.registrosListado().slice((this.paginaListadoActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaListadoActual() * MAX_FILAS_POR_PAGINA));
   loading = signal(true);
   flashMessage = signal<string | null>(null);
   correoEnProceso = signal<string | null>(null);

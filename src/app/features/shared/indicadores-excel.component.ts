@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MAX_FILAS_POR_PAGINA } from '../../core/utils/listado.utils';
 
 type TipoMetrica = 'conteo' | 'suma' | 'promedio';
 type TipoGrafico = 'barras-h' | 'barras-v' | 'dona';
@@ -696,7 +697,7 @@ export class IndicadoresExcelComponent {
   tarjetas = signal<TarjetaIndicador[]>([]);
 
   paginaActual = signal(1);
-  tamanoPagina = signal(10);
+  tamanoPagina = signal(MAX_FILAS_POR_PAGINA);
 
   archivoCargado = computed(() => this.filasRaw().length > 0 && this.columnas().length > 0);
   columnasNumericas = computed(() => this.columnas().filter(c => c.esNumerica));

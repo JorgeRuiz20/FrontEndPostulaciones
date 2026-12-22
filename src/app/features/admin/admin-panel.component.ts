@@ -18,6 +18,7 @@ import {
 import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
+import { MAX_FILAS_POR_PAGINA, ordenarPorFechaDesc } from '../../core/utils/listado.utils';
 
 @Component({
   selector: 'app-admin-panel',
@@ -493,7 +494,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
           </table>
         </div>
         <nav class="paginacion-postulantes" aria-label="Páginas de usuarios" *ngIf="usuariosFiltrados().length > 0">
-          <span>{{ usuariosFiltrados().length }} usuarios · Página {{ paginaUsuariosActual() }} de {{ paginasUsuarios() }}</span>
+          <span>{{ usuariosFiltrados().length }} usuarios · Página {{ paginaUsuariosActual() }} de {{ paginasUsuarios() }} (máx. {{ maxFilasPorPagina }} filas)</span>
           <button type="button" class="btn-secondary" (click)="paginaUsuarios.set(paginaUsuariosActual() - 1)" [disabled]="paginaUsuariosActual() <= 1">Anterior</button>
           <button type="button" class="btn-secondary" (click)="paginaUsuarios.set(paginaUsuariosActual() + 1)" [disabled]="paginaUsuariosActual() >= paginasUsuarios()">Siguiente</button>
         </nav>
@@ -614,7 +615,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
           </table>
         </div>
         <nav class="paginacion-postulantes" aria-label="Páginas de postulantes" *ngIf="postulantesFiltrados().length > 0">
-          <span>{{ postulantesFiltrados().length }} postulantes · Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+          <span>{{ postulantesFiltrados().length }} postulantes · Página {{ paginaActual() }} de {{ totalPaginas() }} (máx. {{ maxFilasPorPagina }} filas)</span>
           <button type="button" class="btn-secondary" (click)="paginaPostulantes.set(paginaActual() - 1)" [disabled]="paginaActual() <= 1">Anterior</button>
           <button type="button" class="btn-secondary" (click)="paginaPostulantes.set(paginaActual() + 1)" [disabled]="paginaActual() >= totalPaginas()">Siguiente</button>
         </nav>
@@ -743,7 +744,7 @@ import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component
           </table>
         </div>
         <nav class="paginacion-postulantes" aria-label="Páginas de trabajadores" *ngIf="cambiosPuestoFiltrados().length > 0">
-          <span>{{ cambiosPuestoFiltrados().length }} trabajadores · Página {{ paginaTrabajadoresActual() }} de {{ paginasTrabajadores() }}</span>
+          <span>{{ cambiosPuestoFiltrados().length }} trabajadores · Página {{ paginaTrabajadoresActual() }} de {{ paginasTrabajadores() }} (máx. {{ maxFilasPorPagina }} filas)</span>
           <button type="button" class="btn-secondary" (click)="paginaTrabajadores.set(paginaTrabajadoresActual() - 1)" [disabled]="paginaTrabajadoresActual() <= 1">Anterior</button>
           <button type="button" class="btn-secondary" (click)="paginaTrabajadores.set(paginaTrabajadoresActual() + 1)" [disabled]="paginaTrabajadoresActual() >= paginasTrabajadores()">Siguiente</button>
         </nav>
@@ -1492,17 +1493,19 @@ export class AdminPanelComponent implements OnInit {
     });
   });
 
+  readonly maxFilasPorPagina = MAX_FILAS_POR_PAGINA;
+
   paginaUsuarios = signal(1);
-  paginasUsuarios = computed(() => Math.max(1, Math.ceil(this.usuariosFiltrados().length / 10)));
+  paginasUsuarios = computed(() => Math.max(1, Math.ceil(this.usuariosFiltrados().length / MAX_FILAS_POR_PAGINA)));
   paginaUsuariosActual = computed(() => Math.min(this.paginaUsuarios(), this.paginasUsuarios()));
-  usuariosPaginados = computed(() => this.usuariosFiltrados().slice((this.paginaUsuariosActual() - 1) * 10, this.paginaUsuariosActual() * 10));
+  usuariosPaginados = computed(() => this.usuariosFiltrados().slice((this.paginaUsuariosActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaUsuariosActual() * MAX_FILAS_POR_PAGINA));
 
   postulantesFiltrados = computed(() => {
     const q = this.busquedaPostulante().toLowerCase().trim();
     const est = this.estadoPostulanteFiltro();
     const desde = this.fechaDesdePostulante();
     const hasta = this.fechaHastaPostulante();
-    return this.postulantes().filter(p => {
+    return ordenarPorFechaDesc(this.postulantes().filter(p => {
       if ((p.modalidad ?? 'Postulante') === 'CambioPuesto') return false;
       if (est !== 'Todos' && p.estadoGeneral !== est) return false;
       const fechaReg = (p.fechaCreacion ?? '').slice(0, 10);
@@ -1513,20 +1516,20 @@ export class AdminPanelComponent implements OnInit {
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
-    }).sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id));
+    }));
   });
 
   paginaPostulantes = signal(1);
-  totalPaginas = computed(() => Math.max(1, Math.ceil(this.postulantesFiltrados().length / 10)));
+  totalPaginas = computed(() => Math.max(1, Math.ceil(this.postulantesFiltrados().length / MAX_FILAS_POR_PAGINA)));
   paginaActual = computed(() => Math.min(this.paginaPostulantes(), this.totalPaginas()));
-  postulantesPaginados = computed(() => this.postulantesFiltrados().slice((this.paginaActual() - 1) * 10, this.paginaActual() * 10));
+  postulantesPaginados = computed(() => this.postulantesFiltrados().slice((this.paginaActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaActual() * MAX_FILAS_POR_PAGINA));
 
   cambiosPuestoFiltrados = computed(() => {
     const q = this.busquedaPostulante().toLowerCase().trim();
     const est = this.estadoPostulanteFiltro();
     const desde = this.fechaDesdePostulante();
     const hasta = this.fechaHastaPostulante();
-    return this.postulantes().filter(p => {
+    return ordenarPorFechaDesc(this.postulantes().filter(p => {
       if (p.modalidad !== 'CambioPuesto') return false;
       if (est !== 'Todos' && p.estadoGeneral !== est) return false;
       const fechaReg = (p.fechaCreacion ?? '').slice(0, 10);
@@ -1538,13 +1541,13 @@ export class AdminPanelComponent implements OnInit {
         p.nombreCompleto.toLowerCase().includes(q) ||
         p.email.toLowerCase().includes(q) ||
         p.puesto.toLowerCase().includes(q);
-    }).sort((a, b) => (b.fechaCreacion || '').localeCompare(a.fechaCreacion || '') || a.id.localeCompare(b.id));
+    }));
   });
 
   paginaTrabajadores = signal(1);
-  paginasTrabajadores = computed(() => Math.max(1, Math.ceil(this.cambiosPuestoFiltrados().length / 10)));
+  paginasTrabajadores = computed(() => Math.max(1, Math.ceil(this.cambiosPuestoFiltrados().length / MAX_FILAS_POR_PAGINA)));
   paginaTrabajadoresActual = computed(() => Math.min(this.paginaTrabajadores(), this.paginasTrabajadores()));
-  trabajadoresPaginados = computed(() => this.cambiosPuestoFiltrados().slice((this.paginaTrabajadoresActual() - 1) * 10, this.paginaTrabajadoresActual() * 10));
+  trabajadoresPaginados = computed(() => this.cambiosPuestoFiltrados().slice((this.paginaTrabajadoresActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaTrabajadoresActual() * MAX_FILAS_POR_PAGINA));
 
   ngOnInit(): void {
     this.cargarTodo();
