@@ -17,10 +17,9 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
       <div class="modal-window">
         
         <div class="modal-header">
-          <div>
-            <span class="exp-brand">▰ Hialpesa</span>
+          <div class="exp-header-title">
+            <span class="exp-brand"><span aria-hidden="true">▰▰</span> Hialpesa</span>
             <h2>Expediente del Postulante</h2>
-            <p class="subtitle">{{ postulante.nombres }} {{ postulante.apellidos }} &mdash; DNI: {{ postulante.dni }} ({{ postulante.puesto }})</p>
           </div>
           <button type="button" class="btn-close" aria-label="Cerrar expediente" (click)="cerrar()">✕</button>
         </div>
@@ -29,7 +28,10 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 
           <section class="asignar-card" [class.asignar-card-expanded]="mostrandoAsignacion()">
             <div class="asignar-top-bar">
-              <span class="asignar-hint">Gestión de evaluaciones asignadas</span>
+              <div class="identidad-postulante">
+                <strong>{{ postulante.nombres }} {{ postulante.apellidos }}</strong>
+                <span>DNI: {{ postulante.dni }} &nbsp; | &nbsp; {{ postulante.puesto }}</span>
+              </div>
               <button type="button" class="btn-secondary" (click)="abrirAsignacion()" [disabled]="cargandoCatalogo()">
                 {{ mostrandoAsignacion() ? 'Ocultar asignación' : '+ Añadir pruebas' }}
               </button>
@@ -47,44 +49,42 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
             </div>
           </section>
 
-          <div class="seccion-titulo">Datos personales</div>
-          <div class="datos-personales">
-            <div><span>Fecha de nacimiento</span><strong>{{ postulante.fechaNacimiento ? (postulante.fechaNacimiento | slice:0:10 | date:'dd/MM/yyyy':'UTC') : 'No registrada' }}</strong></div>
-            <div><span>Género</span><strong>{{ postulante.genero || 'No registrado' }}</strong></div>
-            <div><span>Celular</span><strong>{{ postulante.celular || 'No registrado' }}</strong></div>
-            <div><span>Formación académica</span><strong>{{ postulante.formacionAcademica || 'No registrada' }}</strong></div>
-            <div><span>Especialidad</span><strong>{{ postulante.especialidad || 'No registrada' }}</strong></div>
-          </div>
           <!-- Metadatos generales -->
           <div class="postulante-meta-card">
+            <div class="meta-item meta-principal meta-tipo"><span class="meta-label">Tipo de postulante</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
+            <div class="meta-item meta-principal meta-area"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual' : 'Área de trabajo' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
+            <div class="meta-item meta-principal meta-fecha"><span class="meta-label">Fecha de envío de acceso</span><span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | horaPeru) : 'No enviado' }}</span></div>
+            <div class="meta-item meta-principal meta-correo"><span class="meta-label">Correo electrónico</span><span class="meta-val">{{ postulante.email }}</span></div>
+          </div>
+          <details class="datos-expandibles">
+            <summary>Datos personales y del proceso</summary>
+            <div class="postulante-meta-card meta-adicional">
             <div class="meta-item" *ngIf="postulante.codigoTrabajador"><span class="meta-label">Código de Trabajador:</span><span class="meta-val">{{ postulante.codigoTrabajador }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Motivo:</span><span class="meta-val">{{ postulante.motivoCambio || 'Cambio de Puesto' }}</span></div>
-            <div class="meta-item"><span class="meta-label">Tipo de postulante:</span><span class="meta-val">{{ postulante.tipoPostulante || 'No registrado' }}</span></div>
-            <div class="meta-item"><span class="meta-label">{{ postulante.modalidad === 'CambioPuesto' ? 'Área actual:' : 'Área de trabajo:' }}</span><span class="meta-val">{{ postulante.areaTrabajo || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Cargo / Puesto actual:</span><span class="meta-val">{{ postulante.puesto || 'No registrado' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nueva área a la que postula:</span><span class="meta-val">{{ postulante.areaDestino || 'No registrada' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad === 'CambioPuesto'"><span class="meta-label">Nuevo puesto al que postula:</span><span class="meta-val">{{ postulante.puestoDestino || 'No registrado' }}</span></div>
             <div class="meta-item" *ngIf="postulante.modalidad !== 'CambioPuesto'"><span class="meta-label">Fuente de reclutamiento:</span><span class="meta-val">{{ postulante.fuenteReclutamiento || 'No registrada' }}</span></div>
             <div class="meta-item">
-              <span class="meta-label">Correo Electrónico:</span>
-              <span class="meta-val">{{ postulante.email }}</span>
-            </div>
-            <div class="meta-item">
               <span class="meta-label">Proceso:</span>
               <span class="meta-val">{{ postulante.procesoId }}</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">Fecha de Envío de Acceso:</span>
-              <span class="meta-val">{{ postulante.fechaEnvioCorreo ? (postulante.fechaEnvioCorreo | horaPeru) : 'No enviado' }}</span>
             </div>
             <div class="meta-item">
               <span class="meta-label">Currículum Vitae:</span>
               <span class="meta-val">{{ postulante.tieneCv ? (postulante.nombreArchivoCv || 'Adjuntado') : 'No adjuntado' }}</span>
             </div>
-          </div>
+            </div>
+            <div class="datos-personales">
+              <div><span>Fecha de nacimiento</span><strong>{{ postulante.fechaNacimiento ? (postulante.fechaNacimiento | slice:0:10 | date:'dd/MM/yyyy':'UTC') : 'No registrada' }}</strong></div>
+              <div><span>Género</span><strong>{{ postulante.genero || 'No registrado' }}</strong></div>
+              <div><span>Celular</span><strong>{{ postulante.celular || 'No registrado' }}</strong></div>
+              <div><span>Formación académica</span><strong>{{ postulante.formacionAcademica || 'No registrada' }}</strong></div>
+              <div><span>Especialidad</span><strong>{{ postulante.especialidad || 'No registrada' }}</strong></div>
+            </div>
+          </details>
 
           <!-- Franja de Resumen Global y Comparativo -->
-          <div class="expediente-overview-bar" *ngIf="postulante.evaluaciones.length > 0">
+          <details class="avance-expandible" *ngIf="postulante.evaluaciones.length > 0"><summary>Ver avance y tiempo del proceso</summary><div class="expediente-overview-bar">
             <div class="ov-stats">
               <div class="ov-kpi">
                 <span class="ov-lbl">Avance del proceso</span>
@@ -101,7 +101,7 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
                 </div>
               </div>
             </div>
-          </div>
+          </div></details>
 
           <!-- Mini-Dashboard de Resultados por Prueba con gráficos (clic para ver resultado directo) -->
           <div class="pruebas-heading"><strong>✓ &nbsp; Pruebas aplicadas</strong><span>{{ getResumenGlobal().completadas }} de {{ getResumenGlobal().total }} completadas</span></div>
@@ -115,14 +115,10 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
               (click)="seleccionarEvaluacion(ev)">
               <div class="mini-card-top">
                 <span class="mini-card-order">{{ idx + 1 }}</span>
-                <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
               </div>
               <div class="mini-card-title">{{ ev.tituloPrueba }}</div>
               <div class="mini-card-result">{{ getMiniResumen(ev).valor }}</div>
-
-              <div class="mini-card-foot">
-                <span class="mini-card-sub">{{ getMiniResumen(ev).detalle }}</span>
-              </div>
+              <span class="tab-badge" [class.badge-ok]="ev.estado === 'Completado'">{{ ev.estado }}</span>
             </button>
           </div>
 
@@ -1298,6 +1294,49 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
       max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+    }
+    /* Expediente: cabecera y filas compactas inspiradas en el formato de RR. HH. */
+    .modal-window { max-width: 1380px; border-radius: 20px; overflow: hidden; }
+    .modal-header { align-items: center; padding: 1rem 1.8rem; }
+    .exp-header-title { display: flex; align-items: center; gap: 1.5rem; min-width: 0; }
+    .exp-brand { color: #3f4651; font-size: 1.45rem; white-space: nowrap; border-right: 2px solid #f58216; padding-right: 1.5rem; margin: 0; }
+    .exp-brand span { color: #f58216; letter-spacing: -.3rem; margin-right: .45rem; }
+    .modal-header h2 { color: #0e1e3b; font-size: clamp(1.25rem, 2vw, 2rem); margin: 0; }
+    .modal-body { gap: .85rem; overflow-x: hidden; }
+    .asignar-card { background: #f0f5fd; border: none; border-left: 4px solid #f58216; padding: 1rem 1.2rem; }
+    .identidad-postulante { min-width: 0; display: grid; gap: .25rem; }
+    .identidad-postulante strong { color: #0c1935; font-size: 1.3rem; overflow-wrap: anywhere; }
+    .identidad-postulante span { color: #405777; font-size: .95rem; overflow-wrap: anywhere; }
+    .datos-expandibles { border: 1px solid #dbe5f2; border-radius: 10px; padding: .75rem 1rem; background: #fbfcff; }
+    .datos-expandibles summary { cursor: pointer; color: #173459; font-weight: 750; }
+    .datos-expandibles[open] .datos-personales { margin-top: .75rem; }
+    .postulante-meta-card { background: transparent; border: 0; padding: 0; gap: .65rem; }
+    .postulante-meta-card:not(.meta-adicional) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .postulante-meta-card .meta-item { min-width: 0; background: #f1f6fd; border: 1px solid #dbe5f2; border-radius: 11px; padding: .85rem 1rem; }
+    .postulante-meta-card .meta-principal { position: relative; min-height: 88px; padding-left: 3.7rem; display: flex; flex-direction: column; justify-content: center; }
+    .meta-principal::before { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.65rem; font-weight: 800; }
+    .meta-tipo::before { content: '●'; color: #398af4; } .meta-area::before { content: '▣'; color: #f58216; }
+    .meta-fecha::before { content: '▦'; color: #63799d; } .meta-correo::before { content: '✉'; color: #10a653; }
+    .meta-principal .meta-label { font-size: .78rem; text-transform: none; color: #233957; }
+    .meta-principal .meta-val { font-size: 1.05rem; font-weight: 800; color: #0c1935; }
+    .meta-adicional { margin-top: .75rem; }
+    .avance-expandible summary { cursor: pointer; color: #536b87; font-size: .82rem; font-weight: 700; }
+    .postulante-meta-card .meta-item:nth-child(4n + 2) { background: #fff7ef; border-color: #fae3d2; }
+    .meta-val { overflow-wrap: anywhere; }
+    .pruebas-heading { margin: .15rem 0 0; min-height: 54px; }
+    .eval-mini-grid { gap: 0 !important; border: 1px solid #dce4ef; border-radius: 12px; overflow: hidden; }
+    .eval-mini-card { grid-template-columns: 34px minmax(0, 1fr) minmax(100px, auto) auto; border-radius: 0 !important; border-bottom: 0 !important; min-height: 57px; }
+    .eval-mini-card .tab-badge { justify-self: end; white-space: nowrap; }
+    .eval-mini-card:focus-visible { outline: 3px solid #2863a9; outline-offset: -3px; }
+    .eval-summary-header { background: #f3f6fb; border-color: #dde5f0; }
+    @media (max-width: 640px) {
+      .exp-header-title { gap: .6rem; flex-wrap: wrap; }
+      .exp-brand { font-size: 1rem; padding-right: .6rem; }
+      .identidad-postulante strong { font-size: 1.05rem; }
+      .eval-mini-card { grid-template-columns: 30px minmax(0, 1fr) auto; }
+      .eval-mini-card .mini-card-result { grid-column: 2; }
+      .eval-mini-card .tab-badge { grid-column: 3; grid-row: 1; }
+      .postulante-meta-card:not(.meta-adicional) { grid-template-columns: 1fr; }
     }
     @media (max-width: 900px) {
       .modal-backdrop { padding: 0.75rem; }
