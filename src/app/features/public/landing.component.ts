@@ -202,7 +202,8 @@ import { AuthService } from '../../core/services/auth.service';
     /* HERO */
     .hero-section {
       background: #ffffff;
-      max-width: min(1200px, max(320px, calc(177.58vh - 320px)));
+      width: 100%;
+      max-width: 1600px;
       margin-inline: auto;
       border: 1px solid #fde2d6;
       border-radius: 18px;
@@ -213,11 +214,14 @@ import { AuthService } from '../../core/services/auth.service';
 
     .hero-banner-media {
       width: 100%;
-      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(105deg, #fff5eb 0%, #ffffff 34%, #f5f7fa 70%, #ffe6cd 100%);
     }
 
     .hero-banner-full {
       width: 100%;
+      max-width: min(1280px, max(320px, calc(177.58vh - 300px)));
       height: auto;
       display: block;
     }
