@@ -5,6 +5,7 @@ import { RRHHService } from '../../core/services/rrhh.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PruebaCatalogoDto, CrearPostulanteRequest, AreaConPuestosDto } from '../../core/models/models';
+import { catalogoGeneral, catalogoParaPerfil, EntradaPerfilPuesto, PerfilPuesto, normalizarCatalogo } from '../../core/models/catalogo-perfiles';
 
 interface PruebaSeleccionada {
   codigo: string;
@@ -97,6 +98,20 @@ interface PruebaSeleccionada {
               <input type="text" [ngModel]="dni" (ngModelChange)="dni = ($event || '').replace(/\D/g, '').slice(0, 8)" name="dni" placeholder="Ej. 72839401" inputmode="numeric" pattern="[0-9]{8}" required minlength="8" maxlength="8" />
             </div>
 
+            @if (modalidad !== 'CambioPuesto') {
+              <div class="form-group full-width">
+                <label for="perfil-catalogo">Perfil para áreas y puestos</label>
+                <select id="perfil-catalogo" name="perfilCatalogo" [ngModel]="perfilCatalogo()" (ngModelChange)="cambiarPerfilCatalogo($event)">
+                  <option value="Administrativo">Administrativo</option>
+                  <option value="Operativo">Operativo</option>
+                </select>
+                <small>El perfil filtra las opciones; las pruebas pueden personalizarse por separado.</small>
+                <label class="checkbox-container"><input type="checkbox" name="incluirOtrosCatalogo" [ngModel]="incluirOtrosCatalogo()" (ngModelChange)="incluirOtrosCatalogo.set($event)" /> Incluir puestos ya utilizados en registros anteriores</label>
+                @if (incluirOtrosCatalogo()) { <small>Los puestos históricos ajenos al Excel no tienen perfil confirmado.</small> }
+                @if (errorCatalogoPerfil()) { <small>No se pudo cargar el catálogo por perfil. Puedes registrar los datos manualmente.</small> }
+                @if (seleccionFueraPerfil()) { <small>El área y puesto seleccionados no figuran clasificados para este perfil; verifica su asignación.</small> }
+              </div>
+            }
             <div class="form-group" [class.full-width]="modalidad === 'CambioPuesto'">
               <label>Correo Electrónico *</label>
               <input type="email" [(ngModel)]="email" name="email" [placeholder]="modalidad === 'CambioPuesto' ? 'trabajador@hialpesa.com' : 'postulante@ejemplo.com'" required />
@@ -232,7 +247,7 @@ interface PruebaSeleccionada {
                       ? 'Viendo todos · Filtrar por área'
                       : 'Del área · Ver todos los puestos' }}
                   </button>
-                } @else if (todosLosPuestos().length > 0) {
+                } @else if (puestosCatalogoActivo().length > 0) {
                   <span class="scope-hint">Catálogo completo</span>
                 }
               </div>
@@ -475,7 +490,7 @@ interface PruebaSeleccionada {
             <h3>Asignación de Pruebas y Tiempos Límites</h3>
             <div class="form-group">
               <label for="tipo-postulante">Tipo de postulante</label>
-              <select id="tipo-postulante" name="tipoPostulante" [(ngModel)]="tipoPostulante" (ngModelChange)="aplicarTipo()">
+              <select id="tipo-postulante" name="tipoPostulante" [(ngModel)]="tipoPostulante" (ngModelChange)="cambiarTipo()">
                 <option value="Administrativo">Administrativo: todas las pruebas</option>
                 <option value="Operativo">Operativo: DISC</option>
                 <option value="Personalizado">Personalizado</option>
@@ -984,6 +999,18 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
   areasCatalogo = signal<AreaConPuestosDto[]>([]);
   todosLosPuestos = signal<string[]>([]);
+  perfilCatalogo = signal<PerfilPuesto>('Administrativo');
+  entradasPerfil = signal<EntradaPerfilPuesto[]>([]);
+  incluirOtrosCatalogo = signal(true);
+  errorCatalogoPerfil = signal(false);
+  catalogoGeneral = computed(() => this.entradasPerfil().length ? catalogoGeneral(this.entradasPerfil(), this.areasCatalogo()) : this.areasCatalogo());
+  catalogoActivo = computed(() => this.modalidad === 'CambioPuesto' ? this.catalogoGeneral() : catalogoParaPerfil(this.entradasPerfil(), this.areasCatalogo(), this.perfilCatalogo(), this.incluirOtrosCatalogo()));
+  puestosCatalogoActivo = computed(() => [...new Set(this.catalogoActivo().flatMap(a => a.puestos))]);
+  seleccionFueraPerfil = computed(() => {
+    const area = normalizarCatalogo(this.areaTrabajo());
+    const puesto = normalizarCatalogo(this.puesto());
+    return this.modalidad !== 'CambioPuesto' && !!area && !!puesto && this.entradasPerfil().length > 0 && !this.entradasPerfil().some(e => normalizarCatalogo(e.area) === area && normalizarCatalogo(e.puesto) === puesto && e.perfil === this.perfilCatalogo());
+  });
 
   areaDropdownOpen = signal(false);
   puestoDropdownOpen = signal(false);
@@ -1012,14 +1039,14 @@ export class NuevoPostulanteModalComponent implements OnInit {
 
   areasFiltradas = computed(() => {
     const q = this.normalizarTexto(this.areaFiltro() || '');
-    const lista = this.areasCatalogo();
+    const lista = this.catalogoActivo();
     if (!q) return lista;
     return lista.filter(a => this.normalizarTexto(a.nombre).includes(q));
   });
 
   areasDestinoFiltradas = computed(() => {
     const q = this.normalizarTexto(this.areaDestinoFiltro() || '');
-    const lista = this.areasCatalogo();
+    const lista = this.catalogoGeneral();
     if (!q) return lista;
     return lista.filter(a => this.normalizarTexto(a.nombre).includes(q));
   });
@@ -1028,7 +1055,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const areaRef = this.tipoMotivo() === 'CambioPuesto' ? this.areaTrabajo() : this.areaDestino();
     const areaNorm = this.normalizarTexto(areaRef);
     if (!areaNorm) return [];
-    const match = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaNorm);
+    const match = this.catalogoGeneral().find(a => this.normalizarTexto(a.nombre) === areaNorm);
     return match?.puestos ?? [];
   });
 
@@ -1038,7 +1065,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     if (!this.mostrarTodosPuestosDestino() && this.areaDestinoTienePuestosMapeados()) {
       return this.puestosDelAreaDestinoActual();
     }
-    return this.todosLosPuestos();
+    return [...new Set(this.catalogoGeneral().flatMap(a => a.puestos))];
   });
 
   private puestosDestinoCoincidentes = computed(() => {
@@ -1070,17 +1097,18 @@ export class NuevoPostulanteModalComponent implements OnInit {
   puestosDelAreaActual = computed(() => {
     const areaNorm = this.normalizarTexto(this.areaTrabajo());
     if (!areaNorm) return [];
-    const match = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === areaNorm);
+    const match = this.catalogoActivo().find(a => this.normalizarTexto(a.nombre) === areaNorm);
     return match?.puestos ?? [];
   });
 
   areaTienePuestosMapeados = computed(() => this.puestosDelAreaActual().length > 0);
 
   puestosBaseActual = computed(() => {
+    if (this.modalidad !== 'CambioPuesto' && !this.mostrarTodosPuestos() && this.areaTrabajo().trim()) return this.puestosDelAreaActual();
     if (!this.mostrarTodosPuestos() && this.areaTienePuestosMapeados()) {
       return this.puestosDelAreaActual();
     }
-    return this.todosLosPuestos();
+    return this.puestosCatalogoActivo();
   });
 
   private puestosCoincidentes = computed(() => {
@@ -1114,6 +1142,10 @@ export class NuevoPostulanteModalComponent implements OnInit {
   errorMsg = signal<string | null>(null);
 
   ngOnInit(): void {
+    this.catalogoService.obtenerPerfilesPuestos().subscribe({
+      next: entradas => this.entradasPerfil.set(entradas),
+      error: () => this.errorCatalogoPerfil.set(true)
+    });
     this.catalogoService.obtenerPruebas().subscribe({
       next: (pruebas) => {
         this.pruebasDisponibles = pruebas.map(p => ({
@@ -1289,7 +1321,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const raw = (this.areaDestinoFiltro().trim() || this.areaDestino().trim());
     if (!raw) return;
     const norm = this.normalizarTexto(raw);
-    const exacta = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === norm);
+    const exacta = this.catalogoGeneral().find(a => this.normalizarTexto(a.nombre) === norm);
     if (exacta) { this.seleccionarAreaDestino(exacta.nombre); return; }
     const filtradas = this.areasDestinoFiltradas();
     if (filtradas.length > 0) { this.seleccionarAreaDestino(filtradas[0].nombre); return; }
@@ -1315,7 +1347,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
     const raw = (this.areaFiltro().trim() || this.areaTrabajo().trim());
     if (!raw) return;
     const norm = this.normalizarTexto(raw);
-    const exacta = this.areasCatalogo().find(a => this.normalizarTexto(a.nombre) === norm);
+    const exacta = this.catalogoActivo().find(a => this.normalizarTexto(a.nombre) === norm);
     if (exacta) {
       this.seleccionarArea(exacta.nombre);
       return;
@@ -1338,7 +1370,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
       this.seleccionarPuesto(exactoScope);
       return;
     }
-    const exactoGlobal = this.todosLosPuestos().find(p => this.normalizarTexto(p) === norm);
+    const exactoGlobal = this.puestosCatalogoActivo().find(p => this.normalizarTexto(p) === norm);
     if (exactoGlobal) {
       this.seleccionarPuesto(exactoGlobal);
       return;
@@ -1349,6 +1381,16 @@ export class NuevoPostulanteModalComponent implements OnInit {
       return;
     }
     this.seleccionarPuesto(raw);
+  }
+
+  cambiarPerfilCatalogo(perfil: PerfilPuesto): void {
+    this.perfilCatalogo.set(perfil);
+    if (this.tipoPostulante !== 'Personalizado') { this.tipoPostulante = perfil; this.aplicarTipo(); }
+  }
+
+  cambiarTipo(): void {
+    if (this.tipoPostulante !== 'Personalizado') this.perfilCatalogo.set(this.tipoPostulante);
+    this.aplicarTipo();
   }
 
   cerrar(): void {

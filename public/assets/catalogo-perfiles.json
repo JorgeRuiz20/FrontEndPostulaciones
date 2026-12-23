@@ -3,13 +3,13 @@
     "area": "ACABADO TEXTIL",
     "codigo": "085",
     "puesto": "LIMPIEZA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
     "codigo": "156",
     "puesto": "OPERARIO DE RAMA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
@@ -45,31 +45,31 @@
     "area": "ACABADO TEXTIL",
     "codigo": "696",
     "puesto": "OPERARIO COMPACTADORA TUBULAR",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
     "codigo": "697",
     "puesto": "OPERARIO DE HIDROEXTRACTORA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
     "codigo": "698",
     "puesto": "OPERARIO DE SANFORIZADO",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
     "codigo": "699",
     "puesto": "OPERARIO PERCHADORA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
     "codigo": "700",
     "puesto": "OPERARIO SECADORA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ACABADO TEXTIL",
@@ -333,7 +333,7 @@
     "area": "ALMACEN DE HILOS",
     "codigo": "722",
     "puesto": "SUPERVISOR ALMACEN DE SALDOS",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "ALMACEN DE HILOS",
@@ -351,7 +351,7 @@
     "area": "ALMACEN TELAS",
     "codigo": "038",
     "puesto": "OPERADOR MONTACARGA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ALMACEN TELAS",
@@ -387,31 +387,31 @@
     "area": "ALMACEN TELAS",
     "codigo": "715",
     "puesto": "DESPACHADOR TELA ACABADA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ALMACEN TELAS",
     "codigo": "716",
     "puesto": "DESPACHADOR TELA CRUDA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ALMACEN TELAS",
     "codigo": "717",
     "puesto": "JEFE DE ALMACEN TELAS",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "ALMACEN TELAS",
     "codigo": "718",
     "puesto": "SUPERVISOR ALMACEN TELA ACABADA",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "ALMACEN TELAS",
     "codigo": "720",
     "puesto": "SUPERVISOR ALMACEN TELA CRUDA",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "APT",
@@ -681,7 +681,7 @@
     "area": "CORTE",
     "codigo": "005",
     "puesto": "ASISTENTE",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "CORTE",
@@ -891,7 +891,7 @@
     "area": "ESTAMPADO CONTINUO",
     "codigo": "019",
     "puesto": "AYUDANTE MAQUINISTA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "ESTAMPADO CONTINUO",
@@ -1107,7 +1107,7 @@
     "area": "INSPECCION",
     "codigo": "005",
     "puesto": "ASISTENTE",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "INSPECCION",
@@ -1209,7 +1209,7 @@
     "area": "LAVANDERIA",
     "codigo": "144",
     "puesto": "SECADOR",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "LAVANDERIA",
@@ -1233,13 +1233,13 @@
     "area": "LAVANDERIA",
     "codigo": "704",
     "puesto": "AYUDANTE DESPACHADOR",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "LAVANDERIA",
     "codigo": "706",
     "puesto": "MUESTRISTA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "LIMPIEZA",
@@ -1287,19 +1287,19 @@
     "area": "LOGISTICA",
     "codigo": "711",
     "puesto": "DESPACHADOR ALMACEN HILOS",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "LOGISTICA",
     "codigo": "712",
     "puesto": "JEFE ALMACEN DE HILO",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "LOGISTICA",
     "codigo": "726",
     "puesto": "PESADOR DE ALMACEN DE HILOS",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "LOGISTICA",
@@ -1701,7 +1701,7 @@
     "area": "RECURSOS HUMANOS",
     "codigo": "924",
     "puesto": "ASISTENTE DE RELACIONES LABORALES",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "SEGURIDAD INTERNA",
@@ -1743,7 +1743,7 @@
     "area": "SISTEMAS",
     "codigo": "904",
     "puesto": "PROGRAMADOR JR.",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "SISTEMAS",
@@ -1785,19 +1785,19 @@
     "area": "TINTORERIA TELAS",
     "codigo": "143",
     "puesto": "TINTORERO",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "TINTORERIA TELAS",
     "codigo": "251",
     "puesto": "PESADOR DE COLORANTES",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "TINTORERIA TELAS",
     "codigo": "363",
     "puesto": "PESADOR DE QUIMICOS",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "TINTORERIA TELAS",
@@ -1809,7 +1809,7 @@
     "area": "TINTORERIA TELAS",
     "codigo": "541",
     "puesto": "AYUDANTE",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "TINTORERIA TELAS",
@@ -1821,7 +1821,7 @@
     "area": "TINTORERIA TELAS",
     "codigo": "910",
     "puesto": "OPERARIO DE SEGUIMIENTO DE RUTA",
-    "perfil": "Pendiente"
+    "perfil": "Operativo"
   },
   {
     "area": "TRANSITO",
@@ -1845,7 +1845,7 @@
     "area": "TRANSITO",
     "codigo": "430",
     "puesto": "SUPERVISOR DE ALMACEN TRANSITO",
-    "perfil": "Pendiente"
+    "perfil": "Administrativo"
   },
   {
     "area": "TRANSITO",

@@ -2,6 +2,9 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../core/services/admin.service';
+import { CatalogoService } from '../../core/services/catalogo.service';
+import { catalogoGeneral, catalogoParaPerfil, EntradaPerfilPuesto, normalizarCatalogo } from '../../core/models/catalogo-perfiles';
+import { AreaConPuestosDto } from '../../core/models/models';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
@@ -988,22 +991,25 @@ import {
               <div class="form-row">
                 <div class="form-group">
                   <label>{{ editandoEsCambioPuesto() ? 'Área actual *' : 'Área de trabajo *' }}</label>
-                  <input type="text" [(ngModel)]="formPostulante.areaTrabajo" name="pArea" required maxlength="150" />
+                  <input type="text" [(ngModel)]="formPostulante.areaTrabajo" name="pArea" list="areas-edicion" required maxlength="150" />
+                  <datalist id="areas-edicion">@for (area of catalogoEdicion(); track area.nombre) { <option [value]="area.nombre"></option> }</datalist>
                 </div>
                 <div class="form-group">
                   <label>{{ editandoEsCambioPuesto() ? 'Cargo / Puesto actual *' : 'Puesto *' }}</label>
-                  <input type="text" [(ngModel)]="formPostulante.puesto" name="pPuesto" required maxlength="150" />
+                  <input type="text" [(ngModel)]="formPostulante.puesto" name="pPuesto" list="puestos-edicion" required maxlength="150" />
+                  <datalist id="puestos-edicion">@for (puesto of puestosEdicion(formPostulante.areaTrabajo); track puesto) { <option [value]="puesto"></option> }</datalist>
                 </div>
               </div>
               @if (editandoEsCambioPuesto()) {
                 <div class="form-row">
                   <div class="form-group">
                     <label>Nueva área a la que postula *</label>
-                    <input type="text" [(ngModel)]="formPostulante.areaDestino" name="pAreaDestino" required maxlength="150" />
+                    <input type="text" [(ngModel)]="formPostulante.areaDestino" name="pAreaDestino" list="areas-edicion" required maxlength="150" />
                   </div>
                   <div class="form-group">
                     <label>Nuevo puesto al que postula *</label>
-                    <input type="text" [(ngModel)]="formPostulante.puestoDestino" name="pPuestoDestino" required maxlength="150" />
+                    <input type="text" [(ngModel)]="formPostulante.puestoDestino" name="pPuestoDestino" list="puestos-destino-edicion" required maxlength="150" />
+                    <datalist id="puestos-destino-edicion">@for (puesto of puestosEdicion(formPostulante.areaDestino); track puesto) { <option [value]="puesto"></option> }</datalist>
                   </div>
                 </div>
               }
@@ -1406,6 +1412,18 @@ import {
 })
 export class AdminPanelComponent implements OnInit {
   private adminService = inject(AdminService);
+  private catalogoService = inject(CatalogoService);
+  private perfilesCatalogo = signal<EntradaPerfilPuesto[]>([]);
+  private catalogoHistorico = signal<AreaConPuestosDto[]>([]);
+  catalogoEdicion(): AreaConPuestosDto[] {
+    const entradas = this.perfilesCatalogo();
+    if (!entradas.length) return this.catalogoHistorico();
+    if (this.editandoEsCambioPuesto() || !['Administrativo', 'Operativo'].includes(this.formPostulante.tipoPostulante)) return catalogoGeneral(entradas, this.catalogoHistorico());
+    return catalogoParaPerfil(entradas, this.catalogoHistorico(), this.formPostulante.tipoPostulante as 'Administrativo' | 'Operativo', true);
+  }
+  puestosEdicion(area: string): string[] {
+    return this.catalogoEdicion().find(a => normalizarCatalogo(a.nombre) === normalizarCatalogo(area))?.puestos ?? [];
+  }
   private rrhhService = inject(RRHHService);
   private authService = inject(AuthService);
   private confirmDialog = inject(ConfirmDialogService);
@@ -1741,6 +1759,8 @@ export class AdminPanelComponent implements OnInit {
   trabajadoresPaginados = computed(() => this.cambiosPuestoFiltrados().slice((this.paginaTrabajadoresActual() - 1) * MAX_FILAS_POR_PAGINA, this.paginaTrabajadoresActual() * MAX_FILAS_POR_PAGINA));
 
   ngOnInit(): void {
+    this.catalogoService.obtenerPerfilesPuestos().subscribe({ next: data => this.perfilesCatalogo.set(data) });
+    this.catalogoService.obtenerAreasYPuestos().subscribe({ next: data => this.catalogoHistorico.set(data.areas ?? []) });
     this.cargarTodo();
   }
 

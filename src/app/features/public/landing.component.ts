@@ -1,5 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { CatalogoService } from '../../core/services/catalogo.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -811,7 +811,7 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
   `]
 })
 export class LandingComponent {
-  private http = inject(HttpClient);
+  private catalogoService = inject(CatalogoService);
   readonly mostrarActividades = signal(false);
   readonly actividades = [
     { titulo:'Integración y Cultura', descripcion:'Eventos que fortalecen nuestro trabajo en equipo y orgullo Hialpesa.', imagen:'assets/actividad-integracion.png', alt:'Colaboradores compartiendo en equipo', icono:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9' },
@@ -841,7 +841,7 @@ export class LandingComponent {
     this.perfilSeleccionado.set(perfil);
     if (perfil === 'Practicante' || this.catalogoPerfiles().length || this.cargandoCatalogo()) return;
     this.cargandoCatalogo.set(true); this.errorCatalogo.set(false);
-    this.http.get<PuestoPerfil[]>('assets/catalogo-perfiles.json').subscribe({
+    this.catalogoService.obtenerPerfilesPuestos().subscribe({
       next: data => { this.catalogoPerfiles.set(data); this.cargandoCatalogo.set(false); },
       error: () => { this.errorCatalogo.set(true); this.cargandoCatalogo.set(false); }
     });
