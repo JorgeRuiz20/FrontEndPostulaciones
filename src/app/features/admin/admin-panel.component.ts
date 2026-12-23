@@ -21,6 +21,8 @@ import {
 import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
+import { SolicitudesBandejaComponent } from '../shared/solicitudes-bandeja.component';
+import { SolicitudesService } from '../../core/services/solicitudes.service';
 import {
   MAX_FILAS_POR_PAGINA,
   ordenarPorFechaDesc,
@@ -33,7 +35,7 @@ import {
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, IndicadoresExcelComponent, HoraPeruPipe],
+  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, IndicadoresExcelComponent, SolicitudesBandejaComponent, HoraPeruPipe],
   template: `
     <div class="admin-wrapper fade-in">
       <div class="admin-shell">
@@ -107,6 +109,21 @@ import {
             <button
               type="button"
               class="sidebar-item"
+              [class.active]="tabActiva() === 'solicitudes'"
+              (click)="tabActiva.set('solicitudes')"
+              title="Solicitudes"
+            >
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M4 7l8 6 8-6"/></svg></span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Solicitudes</span>
+                @if (solicitudesPendientes() > 0) {
+                  <span class="nav-badge">{{ solicitudesPendientes() }}</span>
+                }
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
               [class.active]="tabActiva() === 'indicadores'"
               (click)="tabActiva.set('indicadores')"
               title="Indicadores"
@@ -145,6 +162,11 @@ import {
                 <button type="button" class="btn-primary" (click)="abrirNuevoRegistro('CambioPuesto')">
                   + Nuevo Cambio
                 </button>
+              </div>
+            } @else if (tabActiva() === 'solicitudes') {
+              <div>
+                <h1>Solicitudes de Postulación</h1>
+                <p class="subtitle">Revisa postulaciones en línea, aprueba con pruebas personalizadas o rechaza con motivo</p>
               </div>
             } @else if (tabActiva() === 'indicadores') {
               <div>
@@ -1045,7 +1067,11 @@ import {
         ></app-detalle-postulante-modal>
       }
           <!-- TAB 4: INDICADORES (Excel / CSV temporal) -->
-          @if (tabActiva() === 'indicadores') {
+          @if (tabActiva() === 'solicitudes') {
+        <app-solicitudes-bandeja (onActualizado)="solicitudesPendientes.set($event); cargarTodo()"></app-solicitudes-bandeja>
+      }
+
+      @if (tabActiva() === 'indicadores') {
             <app-indicadores-excel></app-indicadores-excel>
           }
 
@@ -1266,7 +1292,8 @@ import {
     .sidebar-item:hover { background: #f8fafc; color: var(--color-text-main); }
     .sidebar-item.active { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
     .nav-icon { font-size: 1.05rem; flex-shrink: 0; }
-    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .nav-badge { background: #F58426; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 0.12rem 0.48rem; border-radius: 999px; flex-shrink: 0; }
     .admin-main { flex: 1; min-width: 0; }
     @media (max-width: 860px) {
       .admin-shell { flex-direction: column; align-items: stretch; gap: 0.85rem; width: 100%; max-width: 100%; }
@@ -1412,6 +1439,7 @@ import {
 })
 export class AdminPanelComponent implements OnInit {
   private adminService = inject(AdminService);
+  private solicitudesService = inject(SolicitudesService);
   private catalogoService = inject(CatalogoService);
   private perfilesCatalogo = signal<EntradaPerfilPuesto[]>([]);
   private catalogoHistorico = signal<AreaConPuestosDto[]>([]);
@@ -1432,7 +1460,8 @@ export class AdminPanelComponent implements OnInit {
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'indicadores'>('dashboard');
+  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'indicadores'>('dashboard');
+  solicitudesPendientes = signal(0);
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   editandoEsCambioPuesto = signal(false);
   usuarios = signal<UsuarioInternoDto[]>([]);
@@ -1772,6 +1801,10 @@ export class AdminPanelComponent implements OnInit {
     this.adminService.obtenerPostulantes().subscribe({
       next: (p) => this.postulantes.set(p),
       error: (err) => this.mostrarMensaje(err?.error?.mensaje || 'No se pudo cargar postulantes.', true)
+    });
+    this.solicitudesService.contarPendientes().subscribe({
+      next: (r) => this.solicitudesPendientes.set(r.pendientes),
+      error: () => {}
     });
     this.rrhhService.obtenerReporteExportar().subscribe({
       next: (r) => this.reporteFilas.set(r),

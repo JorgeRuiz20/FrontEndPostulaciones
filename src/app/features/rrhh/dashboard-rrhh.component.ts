@@ -10,6 +10,8 @@ import { PostulanteResumenDto, DetallePostulanteDto, ReporteFilaExcelDto } from 
 import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.component';
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
+import { SolicitudesBandejaComponent } from '../shared/solicitudes-bandeja.component';
+import { SolicitudesService } from '../../core/services/solicitudes.service';
 import {
   MAX_FILAS_POR_PAGINA,
   ordenarPorFechaDesc,
@@ -28,7 +30,8 @@ import {
     FormsModule,
     NuevoPostulanteModalComponent,
     DetallePostulanteModalComponent,
-    IndicadoresExcelComponent
+    IndicadoresExcelComponent,
+    SolicitudesBandejaComponent
   ],
   template: `
     <div class="rrhh-dashboard-wrapper fade-in">
@@ -91,6 +94,21 @@ import {
             <button
               type="button"
               class="sidebar-item"
+              [class.active]="tabActiva() === 'solicitudes'"
+              (click)="tabActiva.set('solicitudes')"
+              title="Solicitudes"
+            >
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M4 7l8 6 8-6"/></svg></span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Solicitudes</span>
+                @if (solicitudesPendientes() > 0) {
+                  <span class="nav-badge">{{ solicitudesPendientes() }}</span>
+                }
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
               [class.active]="tabActiva() === 'indicadores'"
               (click)="tabActiva.set('indicadores')"
               title="Indicadores"
@@ -128,6 +146,11 @@ import {
                 <button type="button" class="btn-primary" (click)="abrirModalNuevo('CambioPuesto')">
                   + Nuevo Cambio
                 </button>
+              </div>
+            } @else if (tabActiva() === 'solicitudes') {
+              <div>
+                <h1>Solicitudes de Postulación</h1>
+                <p class="subtitle">Revisa postulaciones en línea, aprueba con pruebas personalizadas o rechaza con motivo &mdash; HIALPESA</p>
               </div>
             } @else if (tabActiva() === 'indicadores') {
               <div>
@@ -589,6 +612,10 @@ import {
             </div>
           }
 
+          @if (tabActiva() === 'solicitudes') {
+            <app-solicitudes-bandeja (onActualizado)="solicitudesPendientes.set($event); cargarPostulantes()"></app-solicitudes-bandeja>
+          }
+
           @if (tabActiva() === 'indicadores') {
             <app-indicadores-excel></app-indicadores-excel>
           }
@@ -793,7 +820,9 @@ import {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
     }
+    .nav-badge { background: #F58426; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 0.12rem 0.48rem; border-radius: 999px; flex-shrink: 0; }
     .rrhh-main {
       flex: 1;
       min-width: 0;
@@ -1159,12 +1188,14 @@ import {
 })
 export class DashboardRRHHComponent implements OnInit {
   private rrhhService = inject(RRHHService);
+  private solicitudesService = inject(SolicitudesService);
   private authService = inject(AuthService);
   private router = inject(Router);
   private confirmDialog = inject(ConfirmDialogService);
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto' | 'indicadores'>('resumen');
+  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'indicadores'>('resumen');
+  solicitudesPendientes = signal(0);
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   postulantes = signal<PostulanteResumenDto[]>([]);
   reporteFilas = signal<ReporteFilaExcelDto[]>([]);
@@ -1382,6 +1413,10 @@ export class DashboardRRHHComponent implements OnInit {
       return;
     }
     this.cargarPostulantes();
+    this.solicitudesService.contarPendientes().subscribe({
+      next: (r) => this.solicitudesPendientes.set(r.pendientes),
+      error: () => {}
+    });
   }
 
   cargarPostulantes(): void {
@@ -1453,6 +1488,10 @@ export class DashboardRRHHComponent implements OnInit {
     this.mostrarModalNuevo.set(false);
     this.mostrarMensajeFlash(mensaje);
     this.cargarPostulantes();
+    this.solicitudesService.contarPendientes().subscribe({
+      next: (r) => this.solicitudesPendientes.set(r.pendientes),
+      error: () => {}
+    });
   }
 
   verDetalle(p: PostulanteResumenDto): void {
@@ -1488,6 +1527,10 @@ export class DashboardRRHHComponent implements OnInit {
         this.correoEnProceso.set(null);
         this.mostrarMensajeFlash(res.enviado ? `Correo enviado a ${p.email}.` : `No se pudo enviar el correo a ${p.email}.`);
         this.cargarPostulantes();
+    this.solicitudesService.contarPendientes().subscribe({
+      next: (r) => this.solicitudesPendientes.set(r.pendientes),
+      error: () => {}
+    });
       },
       error: () => { this.correoEnProceso.set(null); this.mostrarMensajeFlash('No se pudo confirmar el envío. Revisa el estado antes de volver a intentarlo.'); }
     });
@@ -1509,6 +1552,10 @@ export class DashboardRRHHComponent implements OnInit {
         this.correoEnProceso.set(null);
         this.mostrarMensajeFlash(`Acceso restablecido para ${p.nombreCompleto}. Revisa el estado del envío a ${p.email}.`);
         this.cargarPostulantes();
+    this.solicitudesService.contarPendientes().subscribe({
+      next: (r) => this.solicitudesPendientes.set(r.pendientes),
+      error: () => {}
+    });
       },
       error: () => { this.correoEnProceso.set(null); this.mostrarMensajeFlash('No se pudo confirmar el restablecimiento. Revisa el estado antes de volver a intentarlo.'); }
     });

@@ -473,3 +473,63 @@ export interface SesionActivaDto {
   userAgent?: string | null;
   esActual: boolean;
 }
+
+export interface CrearSolicitudPublicaRequest {
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  email: string;
+  genero: string;
+  tipoPostulante: 'Administrativo' | 'Operativo';
+  areaTrabajo: string;
+  puesto: string;
+  fuenteReclutamiento: string;
+  website?: string;
+}
+
+export interface ValidacionDniResponse {
+  permitido: boolean;
+  codigo: 'OK' | 'INVALIDO' | 'EXISTE_ACTIVO' | 'SOLICITUD_PENDIENTE' | 'BLOQUEADO_TEMPORAL' | string;
+  mensaje: string;
+  bloqueoHasta?: string | null;
+}
+
+export interface SolicitudPostulacionDto {
+  id: string;
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  nombreCompleto: string;
+  email: string;
+  genero?: string | null;
+  tipoPostulante: 'Administrativo' | 'Operativo' | 'Personalizado' | string;
+  areaTrabajo: string;
+  puesto: string;
+  fuenteReclutamiento: string;
+  estado: 'Pendiente' | 'Aprobada' | 'Rechazada' | string;
+  motivoRechazo?: string | null;
+  rechazosConsecutivos: number;
+  bloqueoHasta?: string | null;
+  revisadoPorNombre?: string | null;
+  fechaSolicitud: string;
+  fechaRevision?: string | null;
+  postulanteCreadoId?: string | null;
+}
+
+export interface AprobarSolicitudRequest {
+  tipoPostulante: 'Administrativo' | 'Operativo' | 'Personalizado';
+  pruebas: AsignacionPruebaConfig[];
+}
+
+export interface RechazarSolicitudRequest {
+  motivo: string;
+}
+
+export interface AccionSolicitudResponse {
+  exitoso: boolean;
+  mensaje: string;
+  correoEnviado: boolean;
+  postulanteCreadoId?: string | null;
+  bloqueoHasta?: string | null;
+  rechazosConsecutivos: number;
+}

@@ -8,9 +8,11 @@ import { ProcesoCompletadoComponent } from './features/postulante/proceso-comple
 import { DashboardRRHHComponent } from './features/rrhh/dashboard-rrhh.component';
 import { AdminPanelComponent } from './features/admin/admin-panel.component';
 import { LandingComponent } from './features/public/landing.component';
+import { PostulacionPublicaComponent } from './features/public/postulacion-publica.component';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent },
+  { path: 'postular', component: PostulacionPublicaComponent },
   { path: 'login', component: LoginComponent },
   { path: 'acceso/:token', component: TokenRedirectComponent },
   { path: 'postulante', component: DashboardPostulanteComponent, canActivate: [sessionGuard], data: { roles: ['Postulante'] } },

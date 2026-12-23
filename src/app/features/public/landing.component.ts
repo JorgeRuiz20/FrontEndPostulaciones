@@ -101,11 +101,22 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
             @else if (errorCatalogo()) { <p>No se pudo cargar el catálogo. Inténtalo de nuevo.</p> }
             @else if (areasPorPerfil().length === 0) { <p>No hay puestos disponibles para este perfil por el momento.</p> }
             @else {
-              <p>Consulta los puestos por área. Esta lista es referencial y no confirma vacantes abiertas.</p>
+              <p>Selecciona el puesto al que deseas postular y completa tu solicitud en línea.</p>
               <div class="area-list">
                 @for (area of areasPorPerfil(); track area.nombre) {
                   <details><summary>{{ area.nombre }} <span>{{ area.puestos.length }} {{ area.puestos.length === 1 ? 'puesto' : 'puestos' }}</span></summary>
-                    <ul>@for (puesto of area.puestos; track puesto.codigo + puesto.puesto) { <li>{{ puesto.puesto }}</li> }</ul>
+                    <ul>
+                      @for (puesto of area.puestos; track puesto.codigo + puesto.puesto) {
+                        <li class="puesto-row">
+                          <span>{{ puesto.puesto }}</span>
+                          <a
+                            class="btn-postular-puesto"
+                            routerLink="/postular"
+                            [queryParams]="{ perfil: perfilSeleccionado(), area: area.nombre, puesto: puesto.puesto }"
+                          >Postular &rarr;</a>
+                        </li>
+                      }
+                    </ul>
                   </details>
                 }
               </div>
@@ -204,7 +215,11 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     .profile-results { margin-top:1rem; padding:1.25rem; background:#fff; border:1px solid #e5eaf0; border-radius:12px; }
     .profile-results h3 { color:#132e50; }.profile-results p { color:#62738b; margin:.5rem 0; }
     .area-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:1rem; }
-    .area-list details { border:1px solid #e0e8f0; border-radius:9px; padding:.75rem; }.area-list summary { cursor:pointer; color:#193b60; font-weight:700; }.area-list summary span { float:right; color:#b95b00; font-size:.78rem; }.area-list ul { padding:.65rem 1.2rem 0; color:#495e76; line-height:1.8; }
+    .area-list details { border:1px solid #e0e8f0; border-radius:9px; padding:.75rem; }.area-list summary { cursor:pointer; color:#193b60; font-weight:700; }.area-list summary span { float:right; color:#b95b00; font-size:.78rem; }.area-list ul { padding:.65rem 0 0; margin:0; list-style:none; color:#495e76; line-height:1.45; display:flex; flex-direction:column; gap:.45rem; }
+    .puesto-row { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.45rem .65rem; border-radius:8px; background:#f8fafc; border:1px solid #edf2f7; }
+    .puesto-row:hover { background:#fff7ed; border-color:#fed7aa; }
+    .btn-postular-puesto { display:inline-flex; align-items:center; white-space:nowrap; font-size:.76rem; font-weight:800; color:#fff; background:#F58426; text-decoration:none; padding:.32rem .72rem; border-radius:999px; transition:background .15s ease; }
+    .btn-postular-puesto:hover { background:#DF6E12; }
     @media(max-width:850px) { .area-list { grid-template-columns:1fr; } }
     .landing-page {
       display: flex;
