@@ -249,7 +249,7 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     .profile-card:hover { transform:translateY(-3px); box-shadow:0 9px 24px #e879151f; }
     .profile-card.selected, .profile-card:focus-visible { outline:3px solid #ff922e; outline-offset:2px; border-color:#f47c0a; }
     .profile-visual { align-self:stretch; flex:0 0 32%; min-width:92px; position:relative; overflow:hidden; background:linear-gradient(145deg,#f8e9dc,#f7fafb 67%,#ff8a12 67%); }
-    .profile-visual img { width:100%; height:100%; max-height:190px; position:absolute; bottom:0; left:0; object-fit:contain; object-position:center bottom; transform:scale(1.18); transform-origin:center bottom; }
+    .profile-visual img { width:100%; height:100%; position:absolute; inset:0; object-fit:contain; object-position:center bottom; }
     .profile-body { min-width:0; flex:1; padding:.9rem .55rem .9rem 1rem; display:flex; flex-direction:column; gap:.55rem; }
     .profile-title { display:flex; align-items:center; gap:.55rem; line-height:1.08; font-size:clamp(1rem,1.3vw,1.35rem); font-weight:800; }
     .profile-title svg { width:2.2rem; height:2.2rem; flex-shrink:0; color:#f57800; }
