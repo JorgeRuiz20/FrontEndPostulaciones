@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <div class="login-page fade-in">
       <img
-        src="assets/login-fondo-hialpesa.jpg"
+        src="assets/fondo-portal-reclutamiento.jpg"
         alt=""
         class="login-full-bg"
         aria-hidden="true"

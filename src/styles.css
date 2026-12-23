@@ -39,6 +39,11 @@ html, body {
 body {
   font-family: var(--font-family);
   background-color: var(--color-bg);
+  background-image: url('../public/assets/fondo-portal-reclutamiento.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--color-text-main);
   min-height: 100vh;
   display: flex;
