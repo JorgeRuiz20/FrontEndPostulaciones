@@ -70,9 +70,6 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
               <span aria-hidden="true">&rarr;</span>
             </a>
 
-            <button type="button" (click)="scrollToProceso()" class="btn-hero-secondary">
-              ¿Cómo funciona el proceso?
-            </button>
           </div>
         </div>
       </section>
@@ -115,106 +112,6 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
             }
           </div>
         }
-      </section>
-
-      <!-- POR QUÉ ELEGIR HIALPESA -->
-      <section class="pillars-section">
-        <div class="section-header">
-          <span class="section-tag">NUESTRA PROPUESTA DE VALOR</span>
-          <h2>¿Por qué crecer con HIALPESA?</h2>
-          <p>
-            Combinamos experiencia textil de clase mundial con un ambiente humano enfocado en el
-            respeto, la mejora continua y el desarrollo de nuestro equipo.
-          </p>
-        </div>
-
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <div class="pillar-visual" *ngIf="!pillarImgError[0]">
-              <img
-                src="assets/cultura-crecimiento.png"
-                alt="Crecimiento profesional en HIALPESA"
-                (error)="pillarImgError[0] = true"
-              />
-            </div>
-            <div class="pillar-icon" *ngIf="pillarImgError[0]">🚀</div>
-            <h3>Crecimiento y Línea de Carrera</h3>
-            <p>
-              Impulsamos el desarrollo interno y valoramos el compromiso, brindando oportunidades
-              reales de aprendizaje y ascenso.
-            </p>
-          </article>
-
-          <article class="pillar-card">
-            <div class="pillar-visual" *ngIf="!pillarImgError[1]">
-              <img
-                src="assets/cultura-innovacion.png"
-                alt="Innovación y calidad textil en HIALPESA"
-                (error)="pillarImgError[1] = true"
-              />
-            </div>
-            <div class="pillar-icon" *ngIf="pillarImgError[1]">⚙️</div>
-            <h3>Innovación y Calidad Textil</h3>
-            <p>
-              Trabajamos con tecnología de vanguardia y estándares exigentes que posicionan al
-              algodón peruano en los mejores mercados.
-            </p>
-          </article>
-
-          <article class="pillar-card">
-            <div class="pillar-visual" *ngIf="!pillarImgError[2]">
-              <img
-                src="assets/cultura-seguridad.png"
-                alt="Seguridad y equipo humano en HIALPESA"
-                (error)="pillarImgError[2] = true"
-              />
-            </div>
-            <div class="pillar-icon" *ngIf="pillarImgError[2]">🤝</div>
-            <h3>Cultura Segura y Humana</h3>
-            <p>
-              Priorizamos la seguridad industrial, el trabajo colaborativo y un trato cercano desde el
-              primer día de tu postulación.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <!-- CÓMO FUNCIONA EL PROCESO -->
-      <section id="proceso" class="steps-section">
-        <div class="section-header">
-          <span class="section-tag">GUÍA PARA POSTULANTES</span>
-          <h2>¿Cómo funciona tu evaluación en línea?</h2>
-          <p>Solo necesitas seguir estos tres pasos para completar tu proceso con éxito.</p>
-        </div>
-
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-number">01</div>
-            <h3>Recibe tus credenciales</h3>
-            <p>
-              Nuestro equipo de Gestión Humana te enviará un correo con tu usuario (DNI) y enlace
-              de acceso directo al portal.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-number">02</div>
-            <h3>Rinde tus pruebas sin distracciones</h3>
-            <p>
-              Verifica tus datos personales, revisa las instrucciones y responde cada evaluación
-              concentrado dentro del tiempo indicado.
-            </p>
-          </div>
-
-          <div class="step-card">
-            <div class="step-number">03</div>
-            <h3>Seguimiento oportuno</h3>
-            <p>
-              Al finalizar, tus resultados quedan registrados automáticamente para que Selección
-              continúe con tu proceso.
-            </p>
-          </div>
-        </div>
       </section>
 
       <section class="activities-section" aria-labelledby="actividades-title">
@@ -951,15 +848,6 @@ export class LandingComponent {
   }
   authService = inject(AuthService);
   heroImgError = false;
-  pillarImgError = [false, false, false];
-
-  scrollToProceso(): void {
-    const el = document.getElementById('proceso');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
   getDashboardRoute(): string {
     if (this.authService.isAdmin()) return '/admin';
     if (this.authService.isRRHH()) return '/rrhh';
