@@ -1,0 +1,2162 @@
+[
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "085",
+    "puesto": "LIMPIEZA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "156",
+    "puesto": "OPERARIO DE RAMA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "377",
+    "puesto": "COORDINADOR DE ACABADOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "380",
+    "puesto": "ASISTENTE DE TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "479",
+    "puesto": "JEFE DE ACABADOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "691",
+    "puesto": "AYUDANTE DE ACABADOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "695",
+    "puesto": "OPERARIO ABRIDORA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "696",
+    "puesto": "OPERARIO COMPACTADORA TUBULAR",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "697",
+    "puesto": "OPERARIO DE HIDROEXTRACTORA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "698",
+    "puesto": "OPERARIO DE SANFORIZADO",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "699",
+    "puesto": "OPERARIO PERCHADORA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "700",
+    "puesto": "OPERARIO SECADORA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "723",
+    "puesto": "JEFE DE TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "769",
+    "puesto": "SUPERVISOR DE ACABADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADO TEXTIL",
+    "codigo": "872",
+    "puesto": "AYUDANTE ENROLLADOR DE TELA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "023",
+    "puesto": "DIGITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "024",
+    "puesto": "DOBLADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "025",
+    "puesto": "EMBALADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "033",
+    "puesto": "MAQUINISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "036",
+    "puesto": "MEDIDOR (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "048",
+    "puesto": "VAPORIZADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "124",
+    "puesto": "LIQUIDADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "140",
+    "puesto": "HANTEADORA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "417",
+    "puesto": "LIQUIDADOR DE SERVICIOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "479",
+    "puesto": "JEFE DE ACABADOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADOS",
+    "codigo": "492",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ACABADOS PLANTA 3",
+    "codigo": "023",
+    "puesto": "DIGITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS PLANTA 3",
+    "codigo": "024",
+    "puesto": "DOBLADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS PLANTA 3",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ACABADOS PLANTA 3",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "136",
+    "puesto": "ALMACENERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "316",
+    "puesto": "AUXILIAR DE OFICINA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "418",
+    "puesto": "CHOFER",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "526",
+    "puesto": "LIQUIDADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "678",
+    "puesto": "AUXILIAR ADMINISTRATIVO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "759",
+    "puesto": "SUPERVISOR DE MANTENIMIENTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "811",
+    "puesto": "ANALISTA LEGAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "830",
+    "puesto": "AUXILIAR DE ARCHIVO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "835",
+    "puesto": "SUPERVISOR DE ALMACÉN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "856",
+    "puesto": "ENCARGADA DE LIQUIDACIONES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "864",
+    "puesto": "ASISTENTE DE OFICINA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "884",
+    "puesto": "AUXILIAR DE ADMINISTRACION",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ADMINISTRACION",
+    "codigo": "891",
+    "puesto": "GERENTE DE ADMINISTRACIÓN Y FINANZAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "002",
+    "puesto": "ALMACENERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "005",
+    "puesto": "ASISTENTE",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "437",
+    "puesto": "ENCARGADO(A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "521",
+    "puesto": "JEFE DE ALMACEN DE AVIOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN AVIOS",
+    "codigo": "835",
+    "puesto": "SUPERVISOR DE ALMACÉN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN CENTRAL",
+    "codigo": "413",
+    "puesto": "AYUDANTE DE ALMACEN",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN CENTRAL",
+    "codigo": "841",
+    "puesto": "AUXILIAR DE ALMACEN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN DE HILOS",
+    "codigo": "418",
+    "puesto": "CHOFER",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN DE HILOS",
+    "codigo": "710",
+    "puesto": "AYUDANTE DE ALMACEN HILOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN DE HILOS",
+    "codigo": "721",
+    "puesto": "MONTACARGUISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN DE HILOS",
+    "codigo": "722",
+    "puesto": "SUPERVISOR ALMACEN DE SALDOS",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN DE HILOS",
+    "codigo": "835",
+    "puesto": "SUPERVISOR DE ALMACÉN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN SALDOS",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "038",
+    "puesto": "OPERADOR MONTACARGA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "051",
+    "puesto": "SUPERVISOR DE TURNO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "403",
+    "puesto": "ANALISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "413",
+    "puesto": "AYUDANTE DE ALMACEN",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "713",
+    "puesto": "AYUDANTE DE ALMACEN TELA ACABADA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "714",
+    "puesto": "AYUDANTE DE ALMACEN TELA CRUDA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "715",
+    "puesto": "DESPACHADOR TELA ACABADA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "716",
+    "puesto": "DESPACHADOR TELA CRUDA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "717",
+    "puesto": "JEFE DE ALMACEN TELAS",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "718",
+    "puesto": "SUPERVISOR ALMACEN TELA ACABADA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ALMACEN TELAS",
+    "codigo": "720",
+    "puesto": "SUPERVISOR ALMACEN TELA CRUDA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "APT",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "APT",
+    "codigo": "205",
+    "puesto": "ASISTENTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "APT",
+    "codigo": "746",
+    "puesto": "JEFE DE ALMACEN APT",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "APT",
+    "codigo": "854",
+    "puesto": "SUPERVISOR DE APT",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "008",
+    "puesto": "AUDITOR (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "049",
+    "puesto": "ZURCIDOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "117",
+    "puesto": "MAQ DE BORDADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "BORDADO",
+    "codigo": "853",
+    "puesto": "SUPERVISOR DE BORDADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "005",
+    "puesto": "ASISTENTE",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "008",
+    "puesto": "AUDITOR (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "023",
+    "puesto": "DIGITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "045",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "492",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "731",
+    "puesto": "SUPERVISOR ( A ) CALIDAD COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "732",
+    "puesto": "SUPERVISOR ( A ) CALIDAD CORTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "733",
+    "puesto": "JEFE DE CALIDAD MANUFACTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "882",
+    "puesto": "GERENTE DE ASEGURAMIENTO DE CALIDAD",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD",
+    "codigo": "892",
+    "puesto": "ANALISTA DE ASEGURAMIENTO DE CALIDAD",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "135",
+    "puesto": "AUXIL.CTROL CALIDAD",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "148",
+    "puesto": "INSPECTOR DE TELAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "252",
+    "puesto": "SUPERVISOR CTRL CALIDAD DE TEJIDO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "347",
+    "puesto": "AUDITOR DE CALIDAD TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "771",
+    "puesto": "JEFE DE CALIDAD TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "774",
+    "puesto": "SUPERVISOR DE CALIDAD DE TELA ACABADA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "777",
+    "puesto": "AUDITOR DE CALIDAD TEJIDO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "852",
+    "puesto": "AUDITOR DE COLORIMETRÍA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "865",
+    "puesto": "INSPECTOR DE CALIDAD",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CALIDAD TEXTIL",
+    "codigo": "905",
+    "puesto": "LABORATORISTA DE CALIDAD JR.",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIAL",
+    "codigo": "180",
+    "puesto": "GERENTE GENERAL ADJUNTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIAL",
+    "codigo": "245",
+    "puesto": "JEFE AREA COMERCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIAL",
+    "codigo": "309",
+    "puesto": "ASISTENTE COMERCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIAL",
+    "codigo": "395",
+    "puesto": "GERENTE COMERCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIAL",
+    "codigo": "502",
+    "puesto": "EJECUTIVO COMERCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIO EXTERIOR",
+    "codigo": "312",
+    "puesto": "JEFE COMERCIO EXTERIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIO EXTERIOR",
+    "codigo": "734",
+    "puesto": "ANALISTA DE COMERCIO EXTERIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COMERCIO EXTERIOR",
+    "codigo": "736",
+    "puesto": "ASISTENTE DE COMERCIO EXTERIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "176",
+    "puesto": "CONTADOR GENERAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "200",
+    "puesto": "AUX.CONTABILIDAD",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "214",
+    "puesto": "ASISTENTE CONTABILIDAD",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "240",
+    "puesto": "AUXILIAR CONTABLE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "875",
+    "puesto": "JEFE DE CONTABILIDAD FINANCIERA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CONTABILIDAD",
+    "codigo": "912",
+    "puesto": "ESPECIALISTA DE DRAWBACK",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "005",
+    "puesto": "ASISTENTE",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "019",
+    "puesto": "CORTADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "022",
+    "puesto": "DESPACHADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "023",
+    "puesto": "DIGITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "038",
+    "puesto": "NUMERADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "047",
+    "puesto": "TENDEDOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "276",
+    "puesto": "OPERADOR DE MAQUINA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "413",
+    "puesto": "COLLARETERO (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "CORTE",
+    "codigo": "414",
+    "puesto": "CORTADOR CINTERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "COSTOS",
+    "codigo": "224",
+    "puesto": "AUXILIAR DE COSTOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COSTOS",
+    "codigo": "229",
+    "puesto": "JEFE DE COSTOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COSTOS",
+    "codigo": "231",
+    "puesto": "ASISTENTE DE COSTOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COSTURA",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "COSTURA",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "COSTURA",
+    "codigo": "033",
+    "puesto": "MAQUINISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "COSTURA",
+    "codigo": "337",
+    "puesto": "SUPERVISOR(A) DE COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "COSTURA INDIRECTO",
+    "codigo": "428",
+    "puesto": "ASISTENTE DE PRODUCCIÓN",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "205",
+    "puesto": "ASISTENTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "250",
+    "puesto": "JEFE DE DESARROLLO TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "403",
+    "puesto": "ANALISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "681",
+    "puesto": "JEFE DE ANALISIS DE PRODUCCION",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "682",
+    "puesto": "TECNICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "741",
+    "puesto": "ANALISTA DE ACABADO TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "843",
+    "puesto": "ANALISTA TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "858",
+    "puesto": "SUPERVISOR DE ALMACEN DT",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "DESARROLLO TEXTIL",
+    "codigo": "859",
+    "puesto": "ASISTENTE DE PROGRAMACION",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "006",
+    "puesto": "MAQUINISTA STORK",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "007",
+    "puesto": "DISEÑADOR GRAFICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "008",
+    "puesto": "GRABADOR CILINDROS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "009",
+    "puesto": "MATIZADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "010",
+    "puesto": "COLORISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "014",
+    "puesto": "FOTOGRABADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "016",
+    "puesto": "EJECUTIVA DE VENTAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "018",
+    "puesto": "VAPORIZADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "019",
+    "puesto": "AYUDANTE MAQUINISTA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "021",
+    "puesto": "MUESTRISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "022",
+    "puesto": "SUPERVISOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADO CONTINUO",
+    "codigo": "028",
+    "puesto": "MAQUINISTA STORK JR.",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "008",
+    "puesto": "AUDITOR (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "037",
+    "puesto": "MUESTRISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "126",
+    "puesto": "CONTROL HORNO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "227",
+    "puesto": "CONTROL DE CALIDAD",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "265",
+    "puesto": "MATIZADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "289",
+    "puesto": "DISEÑADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "293",
+    "puesto": "REVELADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "294",
+    "puesto": "MAQ. DE ESTAMPADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "410",
+    "puesto": "AYUDANTE DE MAQUINA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "420",
+    "puesto": "HABILITADOR DE MAQUINAS DE ESTAMPADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "431",
+    "puesto": "HABILITADOR (A) DE ESTAMPADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "492",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "657",
+    "puesto": "SUPERVISOR DE MATIZADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "828",
+    "puesto": "JEFE DE ESTAMPADO Y BORDADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "ESTAMPADOS",
+    "codigo": "898",
+    "puesto": "ANALISTA DE GRAFICOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "FINANZAS",
+    "codigo": "305",
+    "puesto": "ASISTENTE DE FINANZAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "FINANZAS",
+    "codigo": "370",
+    "puesto": "JEFE DE FINANZAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "FINANZAS",
+    "codigo": "677",
+    "puesto": "AUXILIAR DE FINANZAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "FINANZAS",
+    "codigo": "742",
+    "puesto": "ASISTENTE TESORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "173",
+    "puesto": "GERENTE GENERAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "544",
+    "puesto": "DIRECTOR GENERAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "630",
+    "puesto": "AUDITOR GENERAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "671",
+    "puesto": "GERENTE DE OPERACIONES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "818",
+    "puesto": "ASISTENTE DE GERENCIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "879",
+    "puesto": "GERENTE DE PLANEAMIENTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "913",
+    "puesto": "DIRECTOR COMERCIAL Y OPERACIONES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "914",
+    "puesto": "DIRECTOR DE DESARROLLO DE NEGOCIOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "GERENCIA",
+    "codigo": "916",
+    "puesto": "SUPERINTENDENTE DE PLANTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "INGENIERIA",
+    "codigo": "011",
+    "puesto": "AUXILIAR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INGENIERIA",
+    "codigo": "499",
+    "puesto": "ANALISTA DE INGENIERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "005",
+    "puesto": "ASISTENTE",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "021",
+    "puesto": "DESMANCHADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "030",
+    "puesto": "INSPECTOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "045",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "049",
+    "puesto": "ZURCIDOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "129",
+    "puesto": "ZURCIDO ESPECIAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "INSPECCION",
+    "codigo": "131",
+    "puesto": "RETOQUE",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "053",
+    "puesto": "LABORATORISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "184",
+    "puesto": "JEFE DE LABORATORIO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "233",
+    "puesto": "AUXILIAR LABORATORIO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "285",
+    "puesto": "ASISTENTE ADMINISTRATIVO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "678",
+    "puesto": "AUXILIAR ADMINISTRATIVO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "743",
+    "puesto": "ANALISTA DATA COLOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "744",
+    "puesto": "ANALISTA DE DISPENSADOR AUTOMATICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LABORATORIO",
+    "codigo": "868",
+    "puesto": "SUPERVISOR (A) DE LABORATORIO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "144",
+    "puesto": "SECADOR",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "150",
+    "puesto": "LAVADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "335",
+    "puesto": "JEFE DE LAVANDERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "403",
+    "puesto": "ANALISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "704",
+    "puesto": "AYUDANTE DESPACHADOR",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LAVANDERIA",
+    "codigo": "706",
+    "puesto": "MUESTRISTA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LIMPIEZA",
+    "codigo": "010",
+    "puesto": "AUX. LIMPIEZA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LIMPIEZA",
+    "codigo": "031",
+    "puesto": "LIMPIEZA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "313",
+    "puesto": "ASISTENTE DE LOGISTICA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "329",
+    "puesto": "AUXILIAR DE LOGISTICA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "418",
+    "puesto": "CHOFER",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "483",
+    "puesto": "JEFE DE LOGISTICA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "710",
+    "puesto": "AYUDANTE DE ALMACEN HILOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "711",
+    "puesto": "DESPACHADOR ALMACEN HILOS",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "712",
+    "puesto": "JEFE ALMACEN DE HILO",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "726",
+    "puesto": "PESADOR DE ALMACEN DE HILOS",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "LOGISTICA",
+    "codigo": "813",
+    "puesto": "ANALISTA DE LOGISTICA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO",
+    "codigo": "015",
+    "puesto": "AYUDANTE DE MECANICA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "MANTENIMIENTO",
+    "codigo": "034",
+    "puesto": "MECANICO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "MANTENIMIENTO",
+    "codigo": "145",
+    "puesto": "SUPERVISOR DE MANTENIMIENTO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "MANTENIMIENTO",
+    "codigo": "205",
+    "puesto": "ASISTENTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "066",
+    "puesto": "AYUDANTE MANTENIMIENTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "139",
+    "puesto": "CALDERISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "168",
+    "puesto": "ELECTRICISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "194",
+    "puesto": "ELECTRONICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "434",
+    "puesto": "MECANICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "674",
+    "puesto": "JEFE ELECTRICISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "747",
+    "puesto": "ASISTENTE DE MANTENIMIENTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "792",
+    "puesto": "SERVICIOS GENERALES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "MANTENIMIENTO TEXTIL",
+    "codigo": "921",
+    "puesto": "JEFE DE MANTENIMIENTO DE INFRAESTRUCTURA Y LIMPIEZ",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "205",
+    "puesto": "ASISTENTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "356",
+    "puesto": "CONTROLADOR DE PCP",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "750",
+    "puesto": "PROGRAMADOR COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "753",
+    "puesto": "PROGRAMADOR DE HABILITADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "850",
+    "puesto": "JEFE DE PLANEAMIENTO MANUFACTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "889",
+    "puesto": "PROGRAMADOR DE GIRADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO CONFECCIONES",
+    "codigo": "890",
+    "puesto": "PROGRAMADOR DE ARTES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO TEXTIL",
+    "codigo": "763",
+    "puesto": "PROGRAMADOR TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO TEXTIL",
+    "codigo": "764",
+    "puesto": "PROGRAMADOR TEJEDURIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO TEXTIL",
+    "codigo": "888",
+    "puesto": "CONTROLADOR DE PRODUCCIÓN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PLANEAMIENTO TEXTIL",
+    "codigo": "922",
+    "puesto": "COORDINADOR PCP TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "338",
+    "puesto": "ANALISTA JUNIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "818",
+    "puesto": "ASISTENTE DE GERENCIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "848",
+    "puesto": "GERENTE DE PROCESOS Y PROYECTOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "866",
+    "puesto": "ANALISTA JR. DE PROCESOS Y MEJORA CONTINUA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "869",
+    "puesto": "ANALISTA DE METODOS Y TIEMPOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "873",
+    "puesto": "ANALISTA DE PROCESOS Y MEJORA CONTINUA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "919",
+    "puesto": "ANALISTA DE LIQUIDACIÓN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PROCESOS Y PROYECTOS",
+    "codigo": "920",
+    "puesto": "INSTRUCTOR (A)",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "346",
+    "puesto": "JEFE DE CORTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "484",
+    "puesto": "JEFE DE MANTENIMIENTO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "503",
+    "puesto": "JEFE DE COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "778",
+    "puesto": "ENCARGADO DE PRODUCCION DE COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "818",
+    "puesto": "ASISTENTE DE GERENCIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "885",
+    "puesto": "GERENTE DE MANUFACTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "888",
+    "puesto": "CONTROLADOR DE PRODUCCIÓN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION CONFECCIONES",
+    "codigo": "907",
+    "puesto": "JEFE DE PLANTA MANUFACTURA - CHINCHA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION TEXTIL",
+    "codigo": "163",
+    "puesto": "ASISTENTE DE PRODUCCION",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION TEXTIL",
+    "codigo": "520",
+    "puesto": "JEFE DE PRODUCCION",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PRODUCCION TEXTIL",
+    "codigo": "893",
+    "puesto": "DIRECTOR TECNICO DE PRODUCCIÓN TEXTIL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PTAR",
+    "codigo": "790",
+    "puesto": "ENCARGADO DE PLANTA DE TRATAMIENTO DE AGUA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PTAR",
+    "codigo": "836",
+    "puesto": "OPERARIO MECANICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PTAR",
+    "codigo": "855",
+    "puesto": "OPERADOR JUNIOR PTAR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PTAR",
+    "codigo": "861",
+    "puesto": "SUPERVISOR PTAR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "PTAR",
+    "codigo": "862",
+    "puesto": "OPERADOR PTAR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "389",
+    "puesto": "JEFE DE REMUNERACIONES Y COMPENSACIONES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "391",
+    "puesto": "ANALISTA DE SUELDOS Y SALARIOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "464",
+    "puesto": "ASISTENTE RR.HH.",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "530",
+    "puesto": "MEDICO OCUPACIONAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "632",
+    "puesto": "JEFE DE ADMINISTRACION DE PERSONAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "634",
+    "puesto": "ASISTENTE DE BIENESTAR SOCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "669",
+    "puesto": "ASISTENTE DE REMUNERACIONES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "683",
+    "puesto": "AUXILIAR DE RR.HH.",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "823",
+    "puesto": "SUB-GERENTE DE RR.HH.",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "824",
+    "puesto": "SUPERVISOR SSOMA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "840",
+    "puesto": "AUXILIAR DE ENFERMERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "867",
+    "puesto": "ANALISTA DE RECURSOS HUMANOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "878",
+    "puesto": "ENFERMERO(A) OCUPACIONAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "881",
+    "puesto": "ASISTENTE DE SSOMA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "886",
+    "puesto": "JEFE DE BIENESTAR SOCIAL",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "887",
+    "puesto": "JEFE DE SSOMA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "918",
+    "puesto": "COORDINADOR(A) DE RELACIONES LABORALES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "RECURSOS HUMANOS",
+    "codigo": "924",
+    "puesto": "ASISTENTE DE RELACIONES LABORALES",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "SEGURIDAD INTERNA",
+    "codigo": "358",
+    "puesto": "CONTROL INTERNO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SEGURIDAD INTERNA",
+    "codigo": "760",
+    "puesto": "JEFE DE SEGURIDAD INTERNA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "201",
+    "puesto": "JEFE DE SISTEMAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "321",
+    "puesto": "SOPORTE TECNICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "516",
+    "puesto": "ANALISTA PROGRAMADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "517",
+    "puesto": "JEFE DE SOPORTE TECNICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "904",
+    "puesto": "PROGRAMADOR JR.",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "908",
+    "puesto": "JEFE DE TI E INNOVACIÓN",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "SISTEMAS",
+    "codigo": "915",
+    "puesto": "AUXILIAR SOPORTE TÉCNICO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TINTORERIA HILOS",
+    "codigo": "019",
+    "puesto": "CONERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TINTORERIA HILOS",
+    "codigo": "143",
+    "puesto": "TINTORERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TINTORERIA HILOS",
+    "codigo": "707",
+    "puesto": "AYUDANTE TINTORERIA HILOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TINTORERIA HILOS",
+    "codigo": "812",
+    "puesto": "SUPERVISOR DE HILOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "143",
+    "puesto": "TINTORERO",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "251",
+    "puesto": "PESADOR DE COLORANTES",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "363",
+    "puesto": "PESADOR DE QUIMICOS",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "380",
+    "puesto": "ASISTENTE DE TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "541",
+    "puesto": "AYUDANTE",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "770",
+    "puesto": "SUPERVISOR DE TINTORERIA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TINTORERIA TELAS",
+    "codigo": "910",
+    "puesto": "OPERARIO DE SEGUIMIENTO DE RUTA",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "005",
+    "puesto": "ASISTENTE",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "023",
+    "puesto": "DIGITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "430",
+    "puesto": "SUPERVISOR DE ALMACEN TRANSITO",
+    "perfil": "Pendiente"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "545",
+    "puesto": "JEFE DE TRANSITO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "653",
+    "puesto": "JEFE DE PLANEAMIENTO TRANSITO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "TRANSITO",
+    "codigo": "897",
+    "puesto": "ASISTENTE DE TRANSITO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "002",
+    "puesto": "ALMACENERO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "006",
+    "puesto": "ASISTENTE ENCOGIMIENTO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "007",
+    "puesto": "ASISTENTE MODELISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "008",
+    "puesto": "AUDITOR (A)",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "019",
+    "puesto": "CORTADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "028",
+    "puesto": "HABILITADOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "030",
+    "puesto": "INSPECTOR ( A )",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "032",
+    "puesto": "MANUAL",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "033",
+    "puesto": "MAQUINISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "034",
+    "puesto": "MECANICO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "037",
+    "puesto": "MUESTRISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "063",
+    "puesto": "ASISTENTE MODELISTA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "205",
+    "puesto": "ASISTENTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "311",
+    "puesto": "PROGRAMADOR DE MUESTRAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "339",
+    "puesto": "TIZADOR DE CONSUMOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "344",
+    "puesto": "JEFE DE MUESTRAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "357",
+    "puesto": "SUPERVISOR DE TRANSITO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "405",
+    "puesto": "ASISTENTE DE LOGOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "408",
+    "puesto": "ASISTENTE DE TOP SAMPLE",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "415",
+    "puesto": "AUDITORA DE BORDADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "424",
+    "puesto": "AUDITORA DE ACABADOS",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "425",
+    "puesto": "AUDITORA DE COSTURA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "426",
+    "puesto": "PLANCHADOR",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "432",
+    "puesto": "HABILITADOR (A) DE COSTURA",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "435",
+    "puesto": "TECNICO DE BORDADO",
+    "perfil": "Operativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "488",
+    "puesto": "MODELISTA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "492",
+    "puesto": "SUPERVISOR ( A )",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "506",
+    "puesto": "ANALISTA DE PRENDAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "661",
+    "puesto": "ANALISTA DE LOGOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "688",
+    "puesto": "MODELISTA JUNIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "766",
+    "puesto": "ANALISTA DE AVIOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "767",
+    "puesto": "ANALISTA DE CONSUMOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "768",
+    "puesto": "JEFE DE CONSUMOS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "807",
+    "puesto": "ANALISTA DE PRENDAS JUNIOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "827",
+    "puesto": "JEFE DE UDP",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "870",
+    "puesto": "JEFE DE MODELISTAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "874",
+    "puesto": "PROGRAMADOR DE MOLDES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "894",
+    "puesto": "TECNICO DE COSTURA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "895",
+    "puesto": "SUPERVISOR DE CORTE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "896",
+    "puesto": "SUPERVISOR (A) DE ACABADO",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "UDP",
+    "codigo": "911",
+    "puesto": "PROGRAMADOR DE TOP SAMPLE",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "197",
+    "puesto": "REPRESENTANTE DE VENTAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "207",
+    "puesto": "TRAMITADOR",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "307",
+    "puesto": "ASISTENTE DE VENTAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "386",
+    "puesto": "ASISTENTE DE CREDITOS Y COBRANZAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "673",
+    "puesto": "VENDEDORA",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "780",
+    "puesto": "AUXILIAR DE VENTAS",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "826",
+    "puesto": "GERENTE DE VENTAS LOCALES",
+    "perfil": "Administrativo"
+  },
+  {
+    "area": "VENTAS",
+    "codigo": "909",
+    "puesto": "VENDEDOR (A) JR.",
+    "perfil": "Administrativo"
+  }
+]

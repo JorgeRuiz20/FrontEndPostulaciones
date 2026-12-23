@@ -1,7 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+
+type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
+interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: string; }
 
 @Component({
   selector: 'app-landing',
@@ -71,6 +75,42 @@ import { AuthService } from '../../core/services/auth.service';
             </button>
           </div>
         </div>
+      </section>
+
+      <section class="profiles-section" aria-labelledby="profiles-title">
+        <div class="profiles-heading"><h2 id="profiles-title">Elige tu perfil de postulación</h2><p>Selecciona la opción que mejor se adapte a tu experiencia y objetivo profesional.</p></div>
+        <div class="profiles-grid">
+          @for (perfil of perfiles; track perfil.id) {
+            <button type="button" class="profile-card" [class.selected]="perfilSeleccionado() === perfil.id"
+              [attr.aria-expanded]="perfilSeleccionado() === perfil.id" aria-controls="puestos-perfil" (click)="seleccionarPerfil(perfil.id)">
+              <img class="profile-photo" [src]="perfil.foto" alt="" />
+              <span class="profile-symbol" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="perfil.icono" /></svg>
+              </span>
+              <span class="profile-content"><strong>{{ perfil.titulo }}</strong><small>{{ perfil.descripcion }}</small></span>
+              <span class="profile-arrow" aria-hidden="true">›</span>
+            </button>
+          }
+        </div>
+        @if (perfilSeleccionado()) {
+          <div id="puestos-perfil" class="profile-results" aria-live="polite">
+            <h3>Puestos · {{ perfilSeleccionado() }}</h3>
+            @if (perfilSeleccionado() === 'Practicante') { <p>No hay puestos disponibles para este perfil por el momento.</p> }
+            @else if (cargandoCatalogo()) { <p>Cargando puestos...</p> }
+            @else if (errorCatalogo()) { <p>No se pudo cargar el catálogo. Inténtalo de nuevo.</p> }
+            @else if (areasPorPerfil().length === 0) { <p>No hay puestos disponibles para este perfil por el momento.</p> }
+            @else {
+              <p>Consulta los puestos por área. Esta lista es referencial y no confirma vacantes abiertas.</p>
+              <div class="area-list">
+                @for (area of areasPorPerfil(); track area.nombre) {
+                  <details><summary>{{ area.nombre }} <span>{{ area.puestos.length }} puestos</span></summary>
+                    <ul>@for (puesto of area.puestos; track puesto.codigo + puesto.puesto) { <li>{{ puesto.puesto }}</li> }</ul>
+                  </details>
+                }
+              </div>
+            }
+          </div>
+        }
       </section>
 
       <!-- POR QUÉ ELEGIR HIALPESA -->
@@ -195,6 +235,23 @@ import { AuthService } from '../../core/services/auth.service';
     </div>
   `,
   styles: [`
+    .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:1.5rem; border-radius:18px; background:rgba(255,250,246,.96); border:1px solid #ffe0c7; box-shadow:0 8px 28px #1628420c; }
+    .profiles-heading { text-align:center; margin-bottom:1.2rem; }
+    .profiles-heading h2 { color:#ed6d00; text-transform:uppercase; font-size:clamp(1.2rem,2vw,1.65rem); font-weight:800; }
+    .profiles-heading p { color:#586b82; margin-top:.4rem; }
+    .profiles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+    .profile-card { display:flex; align-items:center; gap:.8rem; width:100%; min-height:125px; padding:0 1rem 0 0; overflow:hidden; text-align:left; background:#fff; border:1px solid #e8edf3; border-radius:16px; box-shadow:0 5px 16px #142b4610; color:#112848; cursor:pointer; }
+    .profile-photo { width:24%; min-width:78px; align-self:stretch; object-fit:cover; object-position:center top; }
+    .profile-card:hover,.profile-card.selected { border-color:#f68a22; box-shadow:0 8px 20px #ef780019; }
+    .profile-symbol { display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:12px; background:#fff2e3; color:#ef7900; flex-shrink:0; }
+    .profile-symbol svg { width:1.65rem; height:1.65rem; }
+    .profile-content { display:grid; gap:.4rem; flex:1; }.profile-content strong { font-size:1.1rem; }.profile-content small { color:#607087; font-size:.85rem; line-height:1.4; }
+    .profile-arrow { display:grid; place-items:center; width:2rem; height:2rem; color:#fff; background:#ef7900; border-radius:50%; font-size:1.6rem; flex-shrink:0; }
+    .profile-results { margin-top:1rem; padding:1.25rem; background:#fff; border:1px solid #e5eaf0; border-radius:12px; }
+    .profile-results h3 { color:#132e50; }.profile-results p { color:#62738b; margin:.5rem 0; }
+    .area-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:1rem; }
+    .area-list details { border:1px solid #e0e8f0; border-radius:9px; padding:.75rem; }.area-list summary { cursor:pointer; color:#193b60; font-weight:700; }.area-list summary span { float:right; color:#b95b00; font-size:.78rem; }.area-list ul { padding:.65rem 1.2rem 0; color:#495e76; line-height:1.8; }
+    @media(max-width:850px) { .profiles-grid { grid-template-columns:1fr; }.area-list { grid-template-columns:1fr; } }
     .landing-page {
       display: flex;
       flex-direction: column;
@@ -800,6 +857,34 @@ import { AuthService } from '../../core/services/auth.service';
   `]
 })
 export class LandingComponent {
+  private http = inject(HttpClient);
+  readonly perfiles: { id: PerfilCatalogo; titulo: string; icono: string; foto: string; descripcion: string }[] = [
+    { id: 'Administrativo', titulo: 'Puesto Administrativo', icono: 'M4 5h16v11H4z M2 19h20', foto: 'assets/cultura-crecimiento.png', descripcion: 'Gestión, soporte y análisis.' },
+    { id: 'Operativo', titulo: 'Puesto Operativo', icono: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M19.1 4.9 17 7 M7 17l-2.1 2.1', foto: 'assets/cultura-innovacion.png', descripcion: 'Producción, almacén y operaciones.' },
+    { id: 'Practicante', titulo: 'Practicante', icono: 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6', foto: 'assets/cultura-seguridad.png', descripcion: 'Da tus primeros pasos profesionales.' }
+  ];
+  readonly perfilSeleccionado = signal<PerfilCatalogo | null>(null);
+  readonly catalogoPerfiles = signal<PuestoPerfil[]>([]);
+  readonly cargandoCatalogo = signal(false);
+  readonly errorCatalogo = signal(false);
+  readonly areasPorPerfil = computed(() => {
+    const groups = new Map<string, PuestoPerfil[]>();
+    for (const item of this.catalogoPerfiles()) {
+      if (item.perfil !== this.perfilSeleccionado()) continue;
+      const list = groups.get(item.area) ?? [];
+      list.push(item); groups.set(item.area, list);
+    }
+    return Array.from(groups, ([nombre, puestos]) => ({ nombre, puestos }));
+  });
+  seleccionarPerfil(perfil: PerfilCatalogo): void {
+    this.perfilSeleccionado.set(perfil);
+    if (perfil === 'Practicante' || this.catalogoPerfiles().length || this.cargandoCatalogo()) return;
+    this.cargandoCatalogo.set(true); this.errorCatalogo.set(false);
+    this.http.get<PuestoPerfil[]>('assets/catalogo-perfiles.json').subscribe({
+      next: data => { this.catalogoPerfiles.set(data); this.cargandoCatalogo.set(false); },
+      error: () => { this.errorCatalogo.set(true); this.cargandoCatalogo.set(false); }
+    });
+  }
   authService = inject(AuthService);
   heroImgError = false;
   pillarImgError = [false, false, false];
