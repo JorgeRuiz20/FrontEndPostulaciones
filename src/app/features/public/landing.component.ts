@@ -217,20 +217,36 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
         </div>
       </section>
 
-      <!-- CTA FINAL -->
-      <section class="cta-banner">
-        <div class="cta-banner-inner">
-          <div>
-            <h2>¿Ya cuentas con tus credenciales de acceso?</h2>
-            <p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia HIALPESA.</p>
-          </div>
-          <a
-            [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'"
-            class="btn-cta-white"
-          >
-            {{ authService.isAuthenticated() ? 'Ir a mi panel' : 'Comenzar ahora' }} &rarr;
-          </a>
+      <section class="activities-section" aria-labelledby="actividades-title">
+        <div class="activities-heading">
+          <h2 id="actividades-title">Conoce nuestras <span>actividades</span></h2>
+          <p>Descubre las iniciativas, campañas y eventos que realizamos para el bienestar, desarrollo y la integración de nuestra gente <strong>Hialpesa.</strong></p>
         </div>
+        <div class="activities-grid">
+          @for (actividad of actividades; track actividad.titulo) {
+            <article class="activity-card">
+              <div class="activity-photo"><img [src]="actividad.imagen" [alt]="actividad.alt" loading="lazy" /></div>
+              <div class="activity-content">
+                <svg class="activity-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="actividad.icono" /></svg>
+                <div><h3>{{ actividad.titulo }}</h3><p>{{ actividad.descripcion }}</p></div>
+              </div>
+            </article>
+          }
+        </div>
+        <p class="activity-note">Imágenes ilustrativas.</p>
+        <div class="activities-actions">
+          <button type="button" class="activities-more" [attr.aria-expanded]="mostrarActividades()" [attr.aria-controls]="mostrarActividades() ? 'actividades-info' : null" (click)="mostrarActividades.set(!mostrarActividades())">
+            {{ mostrarActividades() ? 'Ocultar información' : 'Ver todas las actividades' }} <span aria-hidden="true">→</span>
+          </button>
+          @if (mostrarActividades()) { <p id="actividades-info" class="activities-info">Consulta con el equipo de Gestión Humana para conocer las actividades y convocatorias vigentes.</p> }
+        </div>
+      </section>
+
+      <section class="access-cta" aria-labelledby="access-title">
+        <div class="access-person"><img src="assets/perfil-practicante.png" alt="" loading="lazy" /></div>
+        <svg class="access-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16h40v28H9z M4 49h50 M23 30a6 6 0 1 0 12 0 6 6 0 0 0-12 0z M19 41c1-6 3-8 10-8s9 2 10 8 M45 12l4 4 8-9"/></svg>
+        <div class="access-copy"><h2 id="access-title">¿Ya cuentas con tus <span>credenciales de acceso?</span></h2><p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia <strong>HIALPESA.</strong></p></div>
+        <a [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'" class="access-button">{{ authService.isAuthenticated() ? 'Ir a mi panel' : 'Comenzar ahora' }} <span aria-hidden="true">→</span></a>
       </section>
 
       <footer class="landing-footer">
@@ -239,6 +255,37 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     </div>
   `,
   styles: [`
+    .activities-section { max-width:1600px; width:100%; margin:0 auto; padding:2.2rem 1.7rem 2rem; border:1px solid #ffe4d3; border-radius:22px; background:linear-gradient(155deg,#fff,#fff7f1); box-shadow:0 10px 28px #1d35500c; }
+    .activities-heading { max-width:900px; margin:0 auto 1.8rem; text-align:center; }
+    .activities-heading h2 { font-size:clamp(1.9rem,3.2vw,3rem); line-height:1.15; font-weight:850; font-style:italic; color:#142a48; }
+    .activities-heading h2 span { background:#f97800; color:#fff; padding:0 .35em; border-radius:12px; display:inline-block; }
+    .activities-heading p { margin:.75rem auto 0; color:#344861; max-width:800px; font-size:1.05rem; line-height:1.45; }
+    .activities-heading strong { color:#ef7100; }
+    .activities-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+    .activity-card { min-width:0; border-radius:20px; overflow:hidden; background:#fff; box-shadow:0 8px 18px #8b4b2118; border:1px solid #f1e9e2; }
+    .activity-photo { aspect-ratio: 1.65; overflow:hidden; position:relative; background:#eef1f4; }
+    .activity-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+    .activity-photo::after { content:''; position:absolute; bottom:0; right:0; width:55%; height:18%; background:#ff7b00; clip-path:polygon(100% 0,100% 100%,0 100%); }
+    .activity-content { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.8rem; padding:1.1rem; align-items:start; }
+    .activity-icon { width:2.7rem; height:2.7rem; color:#f57500; }
+    .activity-content h3 { color:#142b4a; font-size:1.18rem; line-height:1.1; font-weight:800; }
+    .activity-content p { margin-top:.5rem; font-size:.88rem; line-height:1.4; color:#4d5b6d; }
+    .activity-note { text-align:right; color:#7b8796; font-size:.72rem; margin:.55rem 0 0; }
+    .activities-actions { text-align:center; margin-top:1rem; }
+    .activities-more, .access-button { display:inline-flex; align-items:center; justify-content:center; gap:1rem; color:white; background:linear-gradient(115deg,#ff8900,#ee6900); border:0; border-radius:999px; padding:.85rem 1.65rem; font:inherit; font-weight:800; text-decoration:none; cursor:pointer; box-shadow:0 7px 15px #ec79002e; }
+    .activities-more span,.access-button span { font-size:1.4rem; line-height:1; }
+    .activities-info { color:#526179; font-size:.9rem; margin:.8rem 0 0; }
+    .access-cta { max-width:1600px; width:100%; min-height:230px; margin:0 auto; display:flex; align-items:center; gap:1.5rem; padding:0 2rem 0 0; border:1px solid #f8bd87; border-radius:24px; background:linear-gradient(115deg,#fff8f0,#fff 65%,#fff3e8); box-shadow:0 8px 22px #ed8b2a18; overflow:hidden; }
+    .access-person { flex:0 0 20%; align-self:stretch; min-height:230px; position:relative; background:linear-gradient(158deg,#fff4e9 65%,#ff8a08 65%); overflow:hidden; }
+    .access-person img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+    .access-icon { flex:0 0 78px; width:78px; height:78px; color:#f47800; }
+    .access-copy { flex:1; min-width:0; }
+    .access-copy h2 { color:#132a49; font-size:clamp(1.5rem,2vw,2.25rem); font-style:italic; line-height:1.2; font-weight:850; }
+    .access-copy h2 span { color:#fff; background:#f47800; border-radius:12px; padding:0 .25em; display:inline-block; }
+    .access-copy p { margin-top:.7rem; color:#4b5c70; line-height:1.45; }.access-copy strong { color:#ef7100; }
+    .access-button { white-space:nowrap; }
+    @media(max-width:1050px) { .activities-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .access-icon { display:none; } }
+    @media(max-width:700px) { .activities-section { padding:1.4rem 1rem; } .activities-grid { grid-template-columns:1fr; } .access-cta { flex-wrap:wrap; gap:1rem; padding:1rem; } .access-person { flex:0 0 90px; min-height:145px; border-radius:14px; } .access-copy { flex:1 1 160px; } .access-button { width:100%; } }
     .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:1.2rem 1.4rem 1.4rem; border-radius:20px; background:linear-gradient(115deg,#fff7f1,#fffdfb); border:1px solid #ffe5d6; box-shadow:0 8px 28px #1628420c; }
     .profiles-heading { text-align:center; margin-bottom:1.1rem; }
     .profiles-heading h2 { color:#ec6b00; text-transform:uppercase; font-size:clamp(1.2rem,1.8vw,1.75rem); font-weight:850; line-height:1.15; }
@@ -868,6 +915,13 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
 })
 export class LandingComponent {
   private http = inject(HttpClient);
+  readonly mostrarActividades = signal(false);
+  readonly actividades = [
+    { titulo:'Integración y Cultura', descripcion:'Eventos que fortalecen nuestro trabajo en equipo y orgullo Hialpesa.', imagen:'assets/actividad-integracion.png', alt:'Colaboradores compartiendo en equipo', icono:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9' },
+    { titulo:'Salud y Bienestar', descripcion:'Campañas preventivas, ferias de salud y programas para cuidar de ti y tu familia.', imagen:'assets/actividad-bienestar.png', alt:'Campaña de salud preventiva', icono:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z M4 12h4l2-3 3 6 2-3h5' },
+    { titulo:'Capacitación y Desarrollo', descripcion:'Talleres, cursos y programas que impulsan tu crecimiento profesional.', imagen:'assets/actividad-capacitacion.png', alt:'Capacitación para colaboradores', icono:'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6' },
+    { titulo:'Seguridad y Prevención', descripcion:'Actividades y capacitaciones para un entorno de trabajo seguro y saludable.', imagen:'assets/actividad-seguridad.png', alt:'Colaboradores con equipo de seguridad', icono:'M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z M8.5 12l2.5 2.5 5-5' }
+  ];
   readonly perfiles: { id: PerfilCatalogo; titulo: string; icono: string; foto: string; descripcion: string }[] = [
     { id: 'Administrativo', titulo: 'Puesto Administrativo', icono: 'M4 5h16v11H4z M2 19h20', foto: 'assets/perfil-administrativo.png', descripcion: 'Si cuentas con experiencia o formación en áreas de gestión, soporte o análisis.' },
     { id: 'Operativo', titulo: 'Puesto Operativo', icono: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M19.1 4.9 17 7 M7 17l-2.1 2.1', foto: 'assets/perfil-operativo.png', descripcion: 'Si te interesa formar parte de nuestros procesos de producción, almacén u operaciones en planta.' },
