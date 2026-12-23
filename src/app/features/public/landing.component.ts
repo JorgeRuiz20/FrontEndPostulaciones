@@ -78,23 +78,21 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
       </section>
 
       <section class="profiles-section" aria-labelledby="profiles-title">
-        <div class="profiles-heading sr-only"><h2 id="profiles-title">Elige tu perfil de postulación</h2><p>Selecciona la opción que mejor se adapte a tu experiencia y objetivo profesional.</p></div>
-        <div class="profiles-reference">
-          <img src="assets/perfiles-postulacion-referencia.jpg" alt="" width="1599" height="224" />
-          @for (perfil of perfiles; track perfil.id; let i = $index) {
-            <button type="button" class="profile-hotspot" [class.selected]="perfilSeleccionado() === perfil.id"
-              [style.left.%]="4.2 + i * 32" [attr.aria-expanded]="perfilSeleccionado() === perfil.id"
-              [attr.aria-label]="perfil.titulo" [attr.aria-controls]="perfilSeleccionado() === perfil.id ? 'puestos-perfil' : null"
-              (click)="seleccionarPerfil(perfil.id)"></button>
-          }
+        <div class="profiles-heading">
+          <h2 id="profiles-title"><span aria-hidden="true">✦</span> Elige tu perfil de postulación <span aria-hidden="true">✦</span></h2>
+          <p>Selecciona la opción que mejor se adapte a tu experiencia y objetivo profesional.</p>
         </div>
-        <div class="profiles-mobile">
-          <p>Selecciona el perfil que mejor se adapte a ti</p>
-          @for (perfil of perfiles; track perfil.id; let i = $index) {
-            <button type="button" class="profile-mobile-card" [class.selected]="perfilSeleccionado() === perfil.id"
-              [attr.aria-label]="perfil.titulo" [attr.aria-expanded]="perfilSeleccionado() === perfil.id"
+        <div class="profiles-grid">
+          @for (perfil of perfiles; track perfil.id) {
+            <button type="button" class="profile-card" [class.selected]="perfilSeleccionado() === perfil.id"
+              [attr.aria-expanded]="perfilSeleccionado() === perfil.id"
               [attr.aria-controls]="perfilSeleccionado() === perfil.id ? 'puestos-perfil' : null" (click)="seleccionarPerfil(perfil.id)">
-              <img src="assets/perfiles-postulacion-referencia.jpg" alt="" [style.left.%]="-14.5 - i * 107" />
+              <span class="profile-visual"><img [src]="perfil.foto" alt="" loading="lazy" /></span>
+              <span class="profile-body">
+                <span class="profile-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="perfil.icono" /></svg><strong>{{ perfil.titulo }}</strong></span>
+                <span class="profile-description">{{ perfil.descripcion }}</span>
+              </span>
+              <span class="profile-arrow" aria-hidden="true">›</span>
             </button>
           }
         </div>
@@ -241,21 +239,24 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     </div>
   `,
   styles: [`
-    .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:0; border-radius:18px; background:#fff8f4; border:1px solid #ffe5d6; box-shadow:0 8px 28px #1628420c; overflow:hidden; }
-    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-    .profiles-reference { width:100%; position:relative; }
-    .profiles-reference > img { display:block; width:100%; height:auto; }
-    .profile-hotspot { position:absolute; top:35%; width:30.4%; height:61%; padding:0; border:2px solid transparent; border-radius:18px; background:transparent; cursor:pointer; }
-    .profile-hotspot:hover, .profile-hotspot:focus-visible, .profile-hotspot.selected { border-color:#f77b05; box-shadow:0 0 0 3px #ff91004d; outline:none; }
-    .profiles-mobile { display:none; }
-    @media(max-width:700px) {
-      .profiles-reference { display:none; }
-      .profiles-mobile { display:grid; gap:.6rem; padding:1rem; }
-      .profiles-mobile p { color:#d96700; font-size:.9rem; font-weight:800; text-align:center; }
-      .profile-mobile-card { display:block; position:relative; width:100%; aspect-ratio:480 / 140; overflow:hidden; padding:0; border:2px solid transparent; border-radius:14px; background:#fff; cursor:pointer; }
-      .profile-mobile-card img { position:absolute; max-width:none; width:333.125%; height:auto; bottom:0; }
-      .profile-mobile-card:focus-visible, .profile-mobile-card.selected { border-color:#f77b05; outline:2px solid #ffaf60; }
-    }
+    .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:1.2rem 1.4rem 1.4rem; border-radius:20px; background:linear-gradient(115deg,#fff7f1,#fffdfb); border:1px solid #ffe5d6; box-shadow:0 8px 28px #1628420c; }
+    .profiles-heading { text-align:center; margin-bottom:1.1rem; }
+    .profiles-heading h2 { color:#ec6b00; text-transform:uppercase; font-size:clamp(1.2rem,1.8vw,1.75rem); font-weight:850; line-height:1.15; }
+    .profiles-heading h2 span { color:#fb840e; font-size:.7em; }
+    .profiles-heading p { margin-top:.4rem; color:#526179; font-size:.96rem; }
+    .profiles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.35rem; }
+    .profile-card { min-width:0; min-height:148px; display:flex; align-items:center; position:relative; overflow:hidden; padding:0 1rem 0 0; text-align:left; border:1px solid #f0e6df; border-radius:24px; background:#fff; color:#132b49; box-shadow:0 5px 14px #22344a14; cursor:pointer; transition:transform .18s,box-shadow .18s,border-color .18s; }
+    .profile-card:hover { transform:translateY(-3px); box-shadow:0 9px 24px #e879151f; }
+    .profile-card.selected, .profile-card:focus-visible { outline:3px solid #ff922e; outline-offset:2px; border-color:#f47c0a; }
+    .profile-visual { align-self:stretch; flex:0 0 32%; min-width:92px; position:relative; overflow:hidden; background:linear-gradient(145deg,#f8e9dc,#f7fafb 67%,#ff8a12 67%); }
+    .profile-visual img { width:100%; height:100%; max-height:190px; position:absolute; bottom:0; left:0; object-fit:contain; object-position:center bottom; transform:scale(1.18); transform-origin:center bottom; }
+    .profile-body { min-width:0; flex:1; padding:.9rem .55rem .9rem 1rem; display:flex; flex-direction:column; gap:.55rem; }
+    .profile-title { display:flex; align-items:center; gap:.55rem; line-height:1.08; font-size:clamp(1rem,1.3vw,1.35rem); font-weight:800; }
+    .profile-title svg { width:2.2rem; height:2.2rem; flex-shrink:0; color:#f57800; }
+    .profile-description { color:#556579; font-size:.78rem; line-height:1.35; }
+    .profile-arrow { flex:0 0 2.2rem; display:grid; place-items:center; width:2.2rem; height:2.2rem; color:white; background:#f57700; border-radius:50%; font-size:1.8rem; line-height:1; }
+    @media(max-width:1100px) { .profiles-grid { gap:.7rem; } .profile-visual { flex-basis:27%; } .profile-body { padding-left:.6rem; } .profile-title svg { width:1.8rem; height:1.8rem; } }
+    @media(max-width:800px) { .profiles-grid { grid-template-columns:1fr; } .profile-card { min-height:140px; } .profile-visual { flex-basis:28%; } .profiles-section { padding:1.1rem; } }
     .profile-results { margin-top:1rem; padding:1.25rem; background:#fff; border:1px solid #e5eaf0; border-radius:12px; }
     .profile-results h3 { color:#132e50; }.profile-results p { color:#62738b; margin:.5rem 0; }
     .area-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:1rem; }
@@ -868,9 +869,9 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
 export class LandingComponent {
   private http = inject(HttpClient);
   readonly perfiles: { id: PerfilCatalogo; titulo: string; icono: string; foto: string; descripcion: string }[] = [
-    { id: 'Administrativo', titulo: 'Puesto Administrativo', icono: 'M4 5h16v11H4z M2 19h20', foto: 'assets/cultura-crecimiento.png', descripcion: 'Gestión, soporte y análisis.' },
-    { id: 'Operativo', titulo: 'Puesto Operativo', icono: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M19.1 4.9 17 7 M7 17l-2.1 2.1', foto: 'assets/cultura-innovacion.png', descripcion: 'Producción, almacén y operaciones.' },
-    { id: 'Practicante', titulo: 'Practicante', icono: 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6', foto: 'assets/cultura-seguridad.png', descripcion: 'Da tus primeros pasos profesionales.' }
+    { id: 'Administrativo', titulo: 'Puesto Administrativo', icono: 'M4 5h16v11H4z M2 19h20', foto: 'assets/perfil-administrativo.png', descripcion: 'Si cuentas con experiencia o formación en áreas de gestión, soporte o análisis.' },
+    { id: 'Operativo', titulo: 'Puesto Operativo', icono: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M19.1 4.9 17 7 M7 17l-2.1 2.1', foto: 'assets/perfil-operativo.png', descripcion: 'Si te interesa formar parte de nuestros procesos de producción, almacén u operaciones en planta.' },
+    { id: 'Practicante', titulo: 'Practicante', icono: 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6', foto: 'assets/perfil-practicante.png', descripcion: 'Si buscas tu primera experiencia profesional y poner en práctica tus conocimientos.' }
   ];
   readonly perfilSeleccionado = signal<PerfilCatalogo | null>(null);
   readonly catalogoPerfiles = signal<PuestoPerfil[]>([]);
