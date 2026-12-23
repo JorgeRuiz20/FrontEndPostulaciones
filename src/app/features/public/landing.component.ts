@@ -78,17 +78,23 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
       </section>
 
       <section class="profiles-section" aria-labelledby="profiles-title">
-        <div class="profiles-heading"><h2 id="profiles-title">Elige tu perfil de postulación</h2><p>Selecciona la opción que mejor se adapte a tu experiencia y objetivo profesional.</p></div>
-        <div class="profiles-grid">
-          @for (perfil of perfiles; track perfil.id) {
-            <button type="button" class="profile-card" [class.selected]="perfilSeleccionado() === perfil.id"
-              [attr.aria-expanded]="perfilSeleccionado() === perfil.id" aria-controls="puestos-perfil" (click)="seleccionarPerfil(perfil.id)">
-              <span class="profile-photo"><img [src]="perfil.foto" alt="" /></span>
-              <span class="profile-symbol" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="perfil.icono" /></svg>
-              </span>
-              <span class="profile-content"><strong>{{ perfil.titulo }}</strong><small>{{ perfil.descripcion }}</small></span>
-              <span class="profile-arrow" aria-hidden="true">›</span>
+        <div class="profiles-heading sr-only"><h2 id="profiles-title">Elige tu perfil de postulación</h2><p>Selecciona la opción que mejor se adapte a tu experiencia y objetivo profesional.</p></div>
+        <div class="profiles-reference">
+          <img src="assets/perfiles-postulacion-referencia.jpg" alt="" width="1599" height="224" />
+          @for (perfil of perfiles; track perfil.id; let i = $index) {
+            <button type="button" class="profile-hotspot" [class.selected]="perfilSeleccionado() === perfil.id"
+              [style.left.%]="4.2 + i * 32" [attr.aria-expanded]="perfilSeleccionado() === perfil.id"
+              [attr.aria-label]="perfil.titulo" [attr.aria-controls]="perfilSeleccionado() === perfil.id ? 'puestos-perfil' : null"
+              (click)="seleccionarPerfil(perfil.id)"></button>
+          }
+        </div>
+        <div class="profiles-mobile">
+          <p>Selecciona el perfil que mejor se adapte a ti</p>
+          @for (perfil of perfiles; track perfil.id; let i = $index) {
+            <button type="button" class="profile-mobile-card" [class.selected]="perfilSeleccionado() === perfil.id"
+              [attr.aria-label]="perfil.titulo" [attr.aria-expanded]="perfilSeleccionado() === perfil.id"
+              [attr.aria-controls]="perfilSeleccionado() === perfil.id ? 'puestos-perfil' : null" (click)="seleccionarPerfil(perfil.id)">
+              <img src="assets/perfiles-postulacion-referencia.jpg" alt="" [style.left.%]="-14.5 - i * 107" />
             </button>
           }
         </div>
@@ -235,24 +241,26 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     </div>
   `,
   styles: [`
-    .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:1.5rem; border-radius:18px; background:rgba(255,250,246,.96); border:1px solid #ffe0c7; box-shadow:0 8px 28px #1628420c; }
-    .profiles-heading { text-align:center; margin-bottom:1.2rem; }
-    .profiles-heading h2 { color:#ed6d00; text-transform:uppercase; font-size:clamp(1.2rem,2vw,1.65rem); font-weight:800; }
-    .profiles-heading p { color:#586b82; margin-top:.4rem; }
-    .profiles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
-    .profile-card { display:flex; align-items:center; gap:.8rem; width:100%; min-height:125px; padding:0 1rem 0 0; overflow:hidden; text-align:left; background:#fff; border:1px solid #e8edf3; border-radius:16px; box-shadow:0 5px 16px #142b4610; color:#112848; cursor:pointer; }
-    .profile-photo { width:24%; min-width:78px; min-height:125px; align-self:stretch; overflow:hidden; position:relative; }
-    .profile-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; transform:scale(1.45); transform-origin:center top; }
-    .profile-card:hover,.profile-card.selected { border-color:#f68a22; box-shadow:0 8px 20px #ef780019; }
-    .profile-symbol { display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:12px; background:#fff2e3; color:#ef7900; flex-shrink:0; }
-    .profile-symbol svg { width:1.65rem; height:1.65rem; }
-    .profile-content { display:grid; gap:.4rem; flex:1; }.profile-content strong { font-size:1.1rem; }.profile-content small { color:#607087; font-size:.85rem; line-height:1.4; }
-    .profile-arrow { display:grid; place-items:center; width:2rem; height:2rem; color:#fff; background:#ef7900; border-radius:50%; font-size:1.6rem; flex-shrink:0; }
+    .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:0; border-radius:18px; background:#fff8f4; border:1px solid #ffe5d6; box-shadow:0 8px 28px #1628420c; overflow:hidden; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .profiles-reference { width:100%; position:relative; }
+    .profiles-reference > img { display:block; width:100%; height:auto; }
+    .profile-hotspot { position:absolute; top:35%; width:30.4%; height:61%; padding:0; border:2px solid transparent; border-radius:18px; background:transparent; cursor:pointer; }
+    .profile-hotspot:hover, .profile-hotspot:focus-visible, .profile-hotspot.selected { border-color:#f77b05; box-shadow:0 0 0 3px #ff91004d; outline:none; }
+    .profiles-mobile { display:none; }
+    @media(max-width:700px) {
+      .profiles-reference { display:none; }
+      .profiles-mobile { display:grid; gap:.6rem; padding:1rem; }
+      .profiles-mobile p { color:#d96700; font-size:.9rem; font-weight:800; text-align:center; }
+      .profile-mobile-card { display:block; position:relative; width:100%; aspect-ratio:480 / 140; overflow:hidden; padding:0; border:2px solid transparent; border-radius:14px; background:#fff; cursor:pointer; }
+      .profile-mobile-card img { position:absolute; max-width:none; width:333.125%; height:auto; bottom:0; }
+      .profile-mobile-card:focus-visible, .profile-mobile-card.selected { border-color:#f77b05; outline:2px solid #ffaf60; }
+    }
     .profile-results { margin-top:1rem; padding:1.25rem; background:#fff; border:1px solid #e5eaf0; border-radius:12px; }
     .profile-results h3 { color:#132e50; }.profile-results p { color:#62738b; margin:.5rem 0; }
     .area-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:1rem; }
     .area-list details { border:1px solid #e0e8f0; border-radius:9px; padding:.75rem; }.area-list summary { cursor:pointer; color:#193b60; font-weight:700; }.area-list summary span { float:right; color:#b95b00; font-size:.78rem; }.area-list ul { padding:.65rem 1.2rem 0; color:#495e76; line-height:1.8; }
-    @media(max-width:850px) { .profiles-grid { grid-template-columns:1fr; }.area-list { grid-template-columns:1fr; } }
+    @media(max-width:850px) { .area-list { grid-template-columns:1fr; } }
     .landing-page {
       display: flex;
       flex-direction: column;
