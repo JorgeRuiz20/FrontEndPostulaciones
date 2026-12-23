@@ -83,7 +83,7 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
           @for (perfil of perfiles; track perfil.id) {
             <button type="button" class="profile-card" [class.selected]="perfilSeleccionado() === perfil.id"
               [attr.aria-expanded]="perfilSeleccionado() === perfil.id" aria-controls="puestos-perfil" (click)="seleccionarPerfil(perfil.id)">
-              <img class="profile-photo" [src]="perfil.foto" alt="" />
+              <span class="profile-photo"><img [src]="perfil.foto" alt="" /></span>
               <span class="profile-symbol" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="perfil.icono" /></svg>
               </span>
@@ -103,7 +103,7 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
               <p>Consulta los puestos por área. Esta lista es referencial y no confirma vacantes abiertas.</p>
               <div class="area-list">
                 @for (area of areasPorPerfil(); track area.nombre) {
-                  <details><summary>{{ area.nombre }} <span>{{ area.puestos.length }} puestos</span></summary>
+                  <details><summary>{{ area.nombre }} <span>{{ area.puestos.length }} {{ area.puestos.length === 1 ? 'puesto' : 'puestos' }}</span></summary>
                     <ul>@for (puesto of area.puestos; track puesto.codigo + puesto.puesto) { <li>{{ puesto.puesto }}</li> }</ul>
                   </details>
                 }
@@ -241,7 +241,8 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     .profiles-heading p { color:#586b82; margin-top:.4rem; }
     .profiles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
     .profile-card { display:flex; align-items:center; gap:.8rem; width:100%; min-height:125px; padding:0 1rem 0 0; overflow:hidden; text-align:left; background:#fff; border:1px solid #e8edf3; border-radius:16px; box-shadow:0 5px 16px #142b4610; color:#112848; cursor:pointer; }
-    .profile-photo { width:24%; min-width:78px; align-self:stretch; object-fit:cover; object-position:center top; }
+    .profile-photo { width:24%; min-width:78px; min-height:125px; align-self:stretch; overflow:hidden; position:relative; }
+    .profile-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; transform:scale(1.45); transform-origin:center top; }
     .profile-card:hover,.profile-card.selected { border-color:#f68a22; box-shadow:0 8px 20px #ef780019; }
     .profile-symbol { display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:12px; background:#fff2e3; color:#ef7900; flex-shrink:0; }
     .profile-symbol svg { width:1.65rem; height:1.65rem; }
