@@ -4,17 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import { ValidacionDniResponse } from '../../core/models/models';
-
-const FUENTES_RECLUTAMIENTO = [
-  'PORTAL WEB HIALPESA',
-  'COMPUTRABAJO',
-  'BUMERAN',
-  'LINKEDIN',
-  'REFERIDOS',
-  'VOLANTE / CONVOCATORIA',
-  'REDES SOCIALES',
-  'BOLSA DE TRABAJO'
-];
+import { FUENTES_RECLUTAMIENTO } from '../../core/utils/fuentes-reclutamiento';
 
 @Component({
   selector: 'app-postulacion-publica',
@@ -296,7 +286,7 @@ export class PostulacionPublicaComponent implements OnInit {
   apellidos = '';
   genero = '';
   email = '';
-  fuenteReclutamiento = 'PORTAL WEB HIALPESA';
+  fuenteReclutamiento = 'Portal web Hialpesa';
   website = '';
 
   validandoDni = signal(false);

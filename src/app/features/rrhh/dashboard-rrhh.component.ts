@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RRHHService } from '../../core/services/rrhh.service';
+import { resumenFuentes } from '../../core/utils/fuentes-reclutamiento';
 import { AuthService } from '../../core/services/auth.service';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
@@ -326,7 +327,7 @@ import {
               <div class="chart-card">
                 <div class="chart-header">
                   <h3>Fuentes de Reclutamiento</h3>
-                  <span class="chart-sub">Canales de ingreso de postulantes</span>
+                  <span class="chart-sub">Postulantes registrados; las solicitudes se incluyen al aprobarse</span>
                 </div>
                 <div class="bars-list">
                   @for (item of topFuentes(); track item.label) {
@@ -1350,20 +1351,7 @@ export class DashboardRRHHComponent implements OnInit {
     return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
   });
 
-  topFuentes = computed(() => {
-    const total = this.postulantes().length || 1;
-    const mapa = new Map<string, number>();
-    for (const p of this.postulantes()) {
-      const fuente = p.fuenteReclutamiento?.trim() || 'No especificada';
-      mapa.set(fuente, (mapa.get(fuente) ?? 0) + 1);
-    }
-    const sorted = Array.from(mapa.entries())
-      .map(([label, count]) => ({ label, count, pct: Math.round((count / total) * 100) }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 6);
-    const max = sorted[0]?.count || 1;
-    return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
-  });
+  topFuentes = computed(() => resumenFuentes(this.postulantes()));
 
   metricasPruebas = computed(() => {
     const mapa = new Map<string, { total: number; completadas: number; sumMin: number }>();

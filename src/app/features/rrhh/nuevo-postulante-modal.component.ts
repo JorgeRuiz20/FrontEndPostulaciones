@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RRHHService } from '../../core/services/rrhh.service';
 import { CatalogoService } from '../../core/services/catalogo.service';
+import { FUENTES_RECLUTAMIENTO } from '../../core/utils/fuentes-reclutamiento';
 import { ConfirmDialogService } from '../../core/services/confirm-dialog.service';
 import { PruebaCatalogoDto, CrearPostulanteRequest, AreaConPuestosDto } from '../../core/models/models';
 import { catalogoGeneral, catalogoParaPerfil, EntradaPerfilPuesto, PerfilPuesto, normalizarCatalogo } from '../../core/models/catalogo-perfiles';
@@ -993,7 +994,7 @@ export class NuevoPostulanteModalComponent implements OnInit {
   fechaNacimiento = '';
   formacionAcademica = '';
   especialidad = '';
-  readonly fuentes = ['Computrabajo', 'LinkedIn', 'Facebook', 'TikTok', 'Instagram', 'Agencias de empleo', 'Avisos en el mercado', 'Avisos en la fábrica', 'Referidos', 'Reingreso'];
+  readonly fuentes = FUENTES_RECLUTAMIENTO;
   tipoPostulante: 'Administrativo' | 'Operativo' | 'Personalizado' = 'Administrativo';
   enviarCorreoInmediato = true;
 
