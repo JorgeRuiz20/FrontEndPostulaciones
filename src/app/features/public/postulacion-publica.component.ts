@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import { ValidacionDniResponse } from '../../core/models/models';
+import { VACANTES_PUBLICAS } from '../../core/models/vacantes-publicas';
 import { FUENTES_RECLUTAMIENTO } from '../../core/utils/fuentes-reclutamiento';
 
 @Component({
@@ -55,7 +56,7 @@ import { FUENTES_RECLUTAMIENTO } from '../../core/utils/fuentes-reclutamiento';
 
           @if (!areaTrabajo() || !puesto()) {
             <div class="error-banner">
-              Debes seleccionar un área y puesto desde la portada para postular.
+              Selecciona una vacante disponible desde la portada para postular.
               <a routerLink="/" class="inline-link">Ir a elegir puesto</a>
             </div>
           }
@@ -297,10 +298,14 @@ export class PostulacionPublicaComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
-      const perfil = (params.get('perfil') ?? 'Administrativo').trim();
-      this.tipoPostulante.set(perfil === 'Operativo' ? 'Operativo' : 'Administrativo');
-      this.areaTrabajo.set((params.get('area') ?? '').trim().toUpperCase());
-      this.puesto.set((params.get('puesto') ?? '').trim().toUpperCase());
+      const id = (params.get('vacante') ?? '').trim();
+      const perfil = (params.get('perfil') ?? '').trim().toLocaleUpperCase('es');
+      const area = (params.get('area') ?? '').trim().toLocaleUpperCase('es');
+      const puesto = (params.get('puesto') ?? '').trim().toLocaleUpperCase('es');
+      const vacante = VACANTES_PUBLICAS.find(v => id ? v.id === id : v.perfil.toLocaleUpperCase('es') === perfil && v.area.toLocaleUpperCase('es') === area && v.puesto.toLocaleUpperCase('es') === puesto);
+      this.tipoPostulante.set(vacante?.perfil ?? 'Administrativo');
+      this.areaTrabajo.set(vacante?.area.toLocaleUpperCase('es') ?? '');
+      this.puesto.set(vacante?.puesto.toLocaleUpperCase('es') ?? '');
     });
   }
 

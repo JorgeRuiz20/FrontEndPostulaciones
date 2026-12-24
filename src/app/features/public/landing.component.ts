@@ -1,11 +1,10 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { CatalogoService } from '../../core/services/catalogo.service';
+import { VACANTES_PUBLICAS, VacantePublica } from '../../core/models/vacantes-publicas';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
-interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: string; }
 
 @Component({
   selector: 'app-landing',
@@ -97,8 +96,6 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
           <div id="puestos-perfil" class="profile-results" aria-live="polite">
             <h3>Puestos · {{ perfilSeleccionado() }}</h3>
             @if (perfilSeleccionado() === 'Practicante') { <p>No hay puestos disponibles para este perfil por el momento.</p> }
-            @else if (cargandoCatalogo()) { <p>Cargando puestos...</p> }
-            @else if (errorCatalogo()) { <p>No se pudo cargar el catálogo. Inténtalo de nuevo.</p> }
             @else if (areasPorPerfil().length === 0) { <p>No hay puestos disponibles para este perfil por el momento.</p> }
             @else {
               <p>Selecciona el puesto al que deseas postular y completa tu solicitud en línea.</p>
@@ -106,13 +103,18 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
                 @for (area of areasPorPerfil(); track area.nombre) {
                   <details><summary>{{ area.nombre }} <span>{{ area.puestos.length }} {{ area.puestos.length === 1 ? 'puesto' : 'puestos' }}</span></summary>
                     <ul>
-                      @for (puesto of area.puestos; track puesto.codigo + puesto.puesto) {
+                      @for (puesto of area.puestos; track puesto.id) {
                         <li class="puesto-row">
-                          <span>{{ puesto.puesto }}</span>
+                          <details class="vacante-detalle">
+                            <summary>{{ puesto.puesto }}</summary>
+                            @for (seccion of puesto.secciones; track seccion.titulo) {
+                              <div class="vacante-seccion"><h4>{{ seccion.titulo }}</h4><ul>@for (linea of seccion.contenido; track $index) { <li>{{ linea }}</li> }</ul></div>
+                            }
+                          </details>
                           <a
                             class="btn-postular-puesto"
                             routerLink="/postular"
-                            [queryParams]="{ perfil: perfilSeleccionado(), area: area.nombre, puesto: puesto.puesto }"
+                            [queryParams]="{ vacante: puesto.id }"
                           >Postular &rarr;</a>
                         </li>
                       }
@@ -123,6 +125,13 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
             }
           </div>
         }
+      </section>
+
+      <section class="access-cta" aria-labelledby="access-title">
+        <div class="access-person"><img src="assets/perfil-practicante.png" alt="" loading="lazy" /></div>
+        <svg class="access-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16h40v28H9z M4 49h50 M23 30a6 6 0 1 0 12 0 6 6 0 0 0-12 0z M19 41c1-6 3-8 10-8s9 2 10 8 M45 12l4 4 8-9"/></svg>
+        <div class="access-copy"><h2 id="access-title">¿Ya cuentas con tus <span>credenciales de acceso?</span></h2><p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia <strong>HIALPESA.</strong></p></div>
+        <a [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'" class="access-button">{{ authService.isAuthenticated() ? 'Ir a mi panel' : 'Comenzar ahora' }} <span aria-hidden="true">→</span></a>
       </section>
 
       <section class="activities-section" aria-labelledby="actividades-title">
@@ -148,13 +157,6 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
           </button>
           @if (mostrarActividades()) { <p id="actividades-info" class="activities-info">Consulta con el equipo de Gestión Humana para conocer las actividades y convocatorias vigentes.</p> }
         </div>
-      </section>
-
-      <section class="access-cta" aria-labelledby="access-title">
-        <div class="access-person"><img src="assets/perfil-practicante.png" alt="" loading="lazy" /></div>
-        <svg class="access-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 16h40v28H9z M4 49h50 M23 30a6 6 0 1 0 12 0 6 6 0 0 0-12 0z M19 41c1-6 3-8 10-8s9 2 10 8 M45 12l4 4 8-9"/></svg>
-        <div class="access-copy"><h2 id="access-title">¿Ya cuentas con tus <span>credenciales de acceso?</span></h2><p>Ingresa ahora con tu DNI o usuario asignado y da el siguiente paso hacia <strong>HIALPESA.</strong></p></div>
-        <a [routerLink]="authService.isAuthenticated() ? getDashboardRoute() : '/login'" class="access-button">{{ authService.isAuthenticated() ? 'Ir a mi panel' : 'Comenzar ahora' }} <span aria-hidden="true">→</span></a>
       </section>
 
       <footer class="landing-footer">
@@ -218,6 +220,13 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
     .area-list details { border:1px solid #e0e8f0; border-radius:9px; padding:.75rem; }.area-list summary { cursor:pointer; color:#193b60; font-weight:700; }.area-list summary span { float:right; color:#b95b00; font-size:.78rem; }.area-list ul { padding:.65rem 0 0; margin:0; list-style:none; color:#495e76; line-height:1.45; display:flex; flex-direction:column; gap:.45rem; }
     .puesto-row { display:flex; align-items:center; justify-content:space-between; gap:.65rem; padding:.45rem .65rem; border-radius:8px; background:#f8fafc; border:1px solid #edf2f7; }
     .puesto-row:hover { background:#fff7ed; border-color:#fed7aa; }
+    .puesto-row { align-items:flex-start; }
+    .area-list .vacante-detalle { flex:1; min-width:0; padding:0; border:0; background:transparent; }
+    .vacante-detalle summary { line-height:1.4; }
+    .vacante-seccion { margin:.8rem 0; font-size:.86rem; color:#354962; }
+    .vacante-seccion h4 { margin:0 0 .3rem; color:#193b60; font-size:.84rem; }
+    .area-list .vacante-seccion ul { list-style:disc; display:block; padding:0 0 0 1.2rem; }
+    .vacante-seccion li { margin:.3rem 0; }
     .btn-postular-puesto { display:inline-flex; align-items:center; white-space:nowrap; font-size:.76rem; font-weight:800; color:#fff; background:#F58426; text-decoration:none; padding:.32rem .72rem; border-radius:999px; transition:background .15s ease; }
     .btn-postular-puesto:hover { background:#DF6E12; }
     @media(max-width:850px) { .area-list { grid-template-columns:1fr; } }
@@ -826,7 +835,6 @@ interface PuestoPerfil { area: string; codigo: string; puesto: string; perfil: s
   `]
 })
 export class LandingComponent {
-  private catalogoService = inject(CatalogoService);
   readonly mostrarActividades = signal(false);
   readonly actividades = [
     { titulo:'Integración y Cultura', descripcion:'Eventos que fortalecen nuestro trabajo en equipo y orgullo Hialpesa.', imagen:'assets/actividad-integracion.png', alt:'Colaboradores compartiendo en equipo', icono:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9' },
@@ -840,12 +848,9 @@ export class LandingComponent {
     { id: 'Practicante', titulo: 'Practicante', icono: 'M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6', foto: 'assets/perfil-practicante.png', descripcion: 'Si buscas tu primera experiencia profesional y poner en práctica tus conocimientos.' }
   ];
   readonly perfilSeleccionado = signal<PerfilCatalogo | null>(null);
-  readonly catalogoPerfiles = signal<PuestoPerfil[]>([]);
-  readonly cargandoCatalogo = signal(false);
-  readonly errorCatalogo = signal(false);
   readonly areasPorPerfil = computed(() => {
-    const groups = new Map<string, PuestoPerfil[]>();
-    for (const item of this.catalogoPerfiles()) {
+    const groups = new Map<string, VacantePublica[]>();
+    for (const item of VACANTES_PUBLICAS) {
       if (item.perfil !== this.perfilSeleccionado()) continue;
       const list = groups.get(item.area) ?? [];
       list.push(item); groups.set(item.area, list);
@@ -854,12 +859,6 @@ export class LandingComponent {
   });
   seleccionarPerfil(perfil: PerfilCatalogo): void {
     this.perfilSeleccionado.set(perfil);
-    if (perfil === 'Practicante' || this.catalogoPerfiles().length || this.cargandoCatalogo()) return;
-    this.cargandoCatalogo.set(true); this.errorCatalogo.set(false);
-    this.catalogoService.obtenerPerfilesPuestos().subscribe({
-      next: data => { this.catalogoPerfiles.set(data); this.cargandoCatalogo.set(false); },
-      error: () => { this.errorCatalogo.set(true); this.cargandoCatalogo.set(false); }
-    });
   }
   authService = inject(AuthService);
   heroImgError = false;
