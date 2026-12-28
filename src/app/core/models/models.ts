@@ -533,3 +533,45 @@ export interface AccionSolicitudResponse {
   bloqueoHasta?: string | null;
   rechazosConsecutivos: number;
 }
+
+export type PerfilVacante = 'Administrativo' | 'Operativo' | 'Practicante';
+
+export interface VacanteItemDto {
+  id: number;
+  areaId: number;
+  area: string;
+  puestoId: number;
+  puesto: string;
+  perfil: PerfilVacante | string;
+  visibleEnPortada: boolean;
+  fechaActualizacion?: string | null;
+}
+
+export interface GuardarVacanteRequest {
+  area: string;
+  puesto: string;
+  perfil: PerfilVacante | string;
+  visibleEnPortada: boolean;
+}
+
+export interface ResultadoImportacionVacantesDto {
+  creados: number;
+  actualizados: number;
+  omitidos: number;
+  mensaje: string;
+}
+
+export interface VacantePortadaPuestoDto {
+  id: number;
+  nombre: string;
+}
+
+export interface VacantePortadaAreaDto {
+  nombre: string;
+  puestos: VacantePortadaPuestoDto[];
+}
+
+export interface VacantesPortadaPerfilDto {
+  perfil: PerfilVacante | string;
+  areas: VacantePortadaAreaDto[];
+}

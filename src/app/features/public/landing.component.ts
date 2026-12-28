@@ -1,5 +1,7 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { VACANTES_PUBLICAS, VacantePublica } from '../../core/models/vacantes-publicas';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { VACANTES_PUBLICAS } from '../../core/models/vacantes-publicas';
+import { CatalogoVacantesService } from '../../core/services/catalogo-vacantes.service';
+import { VacantesPortadaPerfilDto } from '../../core/models/models';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -95,7 +97,7 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
         @if (perfilSeleccionado()) {
           <div id="puestos-perfil" class="profile-results" aria-live="polite">
             <h3>Puestos · {{ perfilSeleccionado() }}</h3>
-            @if (perfilSeleccionado() === 'Practicante') { <p>No hay puestos disponibles para este perfil por el momento.</p> }
+            @if (cargandoVacantes()) { <p>Cargando puestos disponibles...</p> }
             @else if (areasPorPerfil().length === 0) { <p>No hay puestos disponibles para este perfil por el momento.</p> }
             @else {
               <p>Selecciona el puesto al que deseas postular y completa tu solicitud en línea.</p>
@@ -105,16 +107,11 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
                     <ul>
                       @for (puesto of area.puestos; track puesto.id) {
                         <li class="puesto-row">
-                          <details class="vacante-detalle">
-                            <summary>{{ puesto.puesto }}</summary>
-                            @for (seccion of puesto.secciones; track seccion.titulo) {
-                              <div class="vacante-seccion"><h4>{{ seccion.titulo }}</h4><ul>@for (linea of seccion.contenido; track $index) { <li>{{ linea }}</li> }</ul></div>
-                            }
-                          </details>
+                          <span class="puesto-nombre-txt">{{ puesto.nombre }}</span>
                           <a
                             class="btn-postular-puesto"
                             routerLink="/postular"
-                            [queryParams]="{ vacante: puesto.id }"
+                            [queryParams]="{ perfil: perfilSeleccionado(), area: area.nombre, puesto: puesto.nombre }"
                           >Postular &rarr;</a>
                         </li>
                       }
@@ -834,7 +831,38 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
     }
   `]
 })
-export class LandingComponent {
+export class LandingComponent implements OnInit {
+  private vacantesService = inject(CatalogoVacantesService);
+  readonly vacantesPortada = signal<VacantesPortadaPerfilDto[]>([]);
+  readonly cargandoVacantes = signal(false);
+
+  ngOnInit(): void {
+    this.cargandoVacantes.set(true);
+    this.vacantesService.obtenerVacantesPortada().subscribe({
+      next: data => {
+        this.vacantesPortada.set(data);
+        this.cargandoVacantes.set(false);
+      },
+      error: () => {
+        // Respaldo estático si el backend aún no está disponible.
+        const perfiles: PerfilCatalogo[] = ['Administrativo', 'Operativo', 'Practicante'];
+        this.vacantesPortada.set(perfiles.map(perfil => {
+          const groups = new Map<string, { id: number; nombre: string }[]>();
+          VACANTES_PUBLICAS.filter(v => v.perfil === perfil).forEach((v, idx) => {
+            const list = groups.get(v.area) ?? [];
+            list.push({ id: idx + 1, nombre: v.puesto });
+            groups.set(v.area, list);
+          });
+          return {
+            perfil,
+            areas: Array.from(groups, ([nombre, puestos]) => ({ nombre, puestos }))
+          };
+        }));
+        this.cargandoVacantes.set(false);
+      }
+    });
+  }
+
   readonly mostrarActividades = signal(false);
   readonly actividades = [
     { titulo:'Integración y Cultura', descripcion:'Eventos que fortalecen nuestro trabajo en equipo y orgullo Hialpesa.', imagen:'assets/actividad-integracion.png', alt:'Colaboradores compartiendo en equipo', icono:'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9' },
@@ -849,13 +877,10 @@ export class LandingComponent {
   ];
   readonly perfilSeleccionado = signal<PerfilCatalogo | null>(null);
   readonly areasPorPerfil = computed(() => {
-    const groups = new Map<string, VacantePublica[]>();
-    for (const item of VACANTES_PUBLICAS) {
-      if (item.perfil !== this.perfilSeleccionado()) continue;
-      const list = groups.get(item.area) ?? [];
-      list.push(item); groups.set(item.area, list);
-    }
-    return Array.from(groups, ([nombre, puestos]) => ({ nombre, puestos }));
+    const sel = this.perfilSeleccionado();
+    if (!sel) return [];
+    const match = this.vacantesPortada().find(p => p.perfil === sel);
+    return match?.areas ?? [];
   });
   seleccionarPerfil(perfil: PerfilCatalogo): void {
     this.perfilSeleccionado.set(perfil);

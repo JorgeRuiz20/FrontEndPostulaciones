@@ -23,6 +23,7 @@ import { NuevoPostulanteModalComponent } from '../rrhh/nuevo-postulante-modal.co
 import { DetallePostulanteModalComponent } from '../rrhh/detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
 import { SolicitudesBandejaComponent } from '../shared/solicitudes-bandeja.component';
+import { AreasPuestosManagerComponent } from '../shared/areas-puestos-manager.component';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import {
   MAX_FILAS_POR_PAGINA,
@@ -36,7 +37,7 @@ import {
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, IndicadoresExcelComponent, SolicitudesBandejaComponent, HoraPeruPipe],
+  imports: [CommonModule, FormsModule, NuevoPostulanteModalComponent, DetallePostulanteModalComponent, IndicadoresExcelComponent, SolicitudesBandejaComponent, AreasPuestosManagerComponent, HoraPeruPipe],
   template: `
     <div class="admin-wrapper fade-in">
       <div class="admin-shell">
@@ -125,6 +126,18 @@ import {
             <button
               type="button"
               class="sidebar-item"
+              [class.active]="tabActiva() === 'areas-puestos'"
+              (click)="tabActiva.set('areas-puestos')"
+              title="Áreas y Puestos"
+            >
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18 M5 21V7l7-4 7 4v14 M9 9h1 M14 9h1 M9 13h1 M14 13h1 M10 21v-4h4v4"/></svg></span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Áreas y Puestos</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
               [class.active]="tabActiva() === 'indicadores'"
               (click)="tabActiva.set('indicadores')"
               title="Indicadores"
@@ -168,6 +181,11 @@ import {
               <div>
                 <h1>Solicitudes de Postulación</h1>
                 <p class="subtitle">Revisa postulaciones en línea, aprueba con pruebas personalizadas o rechaza con motivo</p>
+              </div>
+            } @else if (tabActiva() === 'areas-puestos') {
+              <div>
+                <h1>Áreas y Puestos</h1>
+                <p class="subtitle">Gestiona las vacantes y áreas que se muestran en la pantalla de inicio (con importación Excel/CSV)</p>
               </div>
             } @else if (tabActiva() === 'indicadores') {
               <div>
@@ -1072,6 +1090,10 @@ import {
         <app-solicitudes-bandeja (onActualizado)="solicitudesPendientes.set($event); cargarTodo()"></app-solicitudes-bandeja>
       }
 
+      @if (tabActiva() === 'areas-puestos') {
+        <app-areas-puestos-manager></app-areas-puestos-manager>
+      }
+
       @if (tabActiva() === 'indicadores') {
             <app-indicadores-excel></app-indicadores-excel>
           }
@@ -1461,7 +1483,7 @@ export class AdminPanelComponent implements OnInit {
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'indicadores'>('dashboard');
+  tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'areas-puestos' | 'indicadores'>('dashboard');
   solicitudesPendientes = signal(0);
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   editandoEsCambioPuesto = signal(false);

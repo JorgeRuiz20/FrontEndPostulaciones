@@ -12,6 +12,7 @@ import { NuevoPostulanteModalComponent } from './nuevo-postulante-modal.componen
 import { DetallePostulanteModalComponent } from './detalle-postulante-modal.component';
 import { IndicadoresExcelComponent } from '../shared/indicadores-excel.component';
 import { SolicitudesBandejaComponent } from '../shared/solicitudes-bandeja.component';
+import { AreasPuestosManagerComponent } from '../shared/areas-puestos-manager.component';
 import { SolicitudesService } from '../../core/services/solicitudes.service';
 import {
   MAX_FILAS_POR_PAGINA,
@@ -32,7 +33,8 @@ import {
     NuevoPostulanteModalComponent,
     DetallePostulanteModalComponent,
     IndicadoresExcelComponent,
-    SolicitudesBandejaComponent
+    SolicitudesBandejaComponent,
+    AreasPuestosManagerComponent
   ],
   template: `
     <div class="rrhh-dashboard-wrapper fade-in">
@@ -110,6 +112,18 @@ import {
             <button
               type="button"
               class="sidebar-item"
+              [class.active]="tabActiva() === 'areas-puestos'"
+              (click)="tabActiva.set('areas-puestos')"
+              title="Áreas y Puestos"
+            >
+              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18 M5 21V7l7-4 7 4v14 M9 9h1 M14 9h1 M9 13h1 M14 13h1 M10 21v-4h4v4"/></svg></span>
+              @if (sidebarAbierto()) {
+                <span class="nav-label">Áreas y Puestos</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="sidebar-item"
               [class.active]="tabActiva() === 'indicadores'"
               (click)="tabActiva.set('indicadores')"
               title="Indicadores"
@@ -152,6 +166,11 @@ import {
               <div>
                 <h1>Solicitudes de Postulación</h1>
                 <p class="subtitle">Revisa postulaciones en línea, aprueba con pruebas personalizadas o rechaza con motivo &mdash; HIALPESA</p>
+              </div>
+            } @else if (tabActiva() === 'areas-puestos') {
+              <div>
+                <h1>Áreas y Puestos</h1>
+                <p class="subtitle">Gestiona las vacantes y áreas que se muestran en la pantalla de inicio (con importación Excel/CSV) &mdash; HIALPESA</p>
               </div>
             } @else if (tabActiva() === 'indicadores') {
               <div>
@@ -615,6 +634,10 @@ import {
 
           @if (tabActiva() === 'solicitudes') {
             <app-solicitudes-bandeja (onActualizado)="solicitudesPendientes.set($event); cargarPostulantes()"></app-solicitudes-bandeja>
+          }
+
+          @if (tabActiva() === 'areas-puestos') {
+            <app-areas-puestos-manager></app-areas-puestos-manager>
           }
 
           @if (tabActiva() === 'indicadores') {
@@ -1195,7 +1218,7 @@ export class DashboardRRHHComponent implements OnInit {
   private confirmDialog = inject(ConfirmDialogService);
 
   sidebarAbierto = signal(true);
-  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'indicadores'>('resumen');
+  tabActiva = signal<'resumen' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'areas-puestos' | 'indicadores'>('resumen');
   solicitudesPendientes = signal(0);
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
   postulantes = signal<PostulanteResumenDto[]>([]);
