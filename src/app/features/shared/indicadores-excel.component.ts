@@ -313,7 +313,7 @@ const CATALOGO_INDICADORES_RRHH = [
                     {{ k.neto >= 0 ? '+' : '' }}{{ k.neto }} neto
                   </span>
                 </div>
-                <small>{{ k.ingresosPeriodo }} ingresos · {{ k.cesesPeriodo }} ceses</small>
+                <small>{{ k.ingresosPeriodo }} ingresos · {{ k.cesesPeriodo }} ceses@if (k.noInicio > 0) { · {{ k.noInicio }} no inició }</small>
               </div>
 
               <div class="exec-kpi">
@@ -324,7 +324,10 @@ const CATALOGO_INDICADORES_RRHH = [
                     {{ k.nivelRotacion === 'alta' ? 'Alta' : (k.nivelRotacion === 'media' ? 'Moderada' : 'Controlada') }}
                   </span>
                 </div>
-                <small>({{ k.cesesPeriodo }} / {{ k.promedioTrabajadores | number:'1.0-0' }} prom.) × 100</small>
+                <small>
+                  ({{ k.cesesPeriodo }} / {{ k.promedioTrabajadores | number:'1.0-0' }} prom.) × 100
+                  @if (!filtroMes() && k.mesesPeriodo > 1) { · ~{{ k.rotacionMensualProm | number:'1.1-1' }}%/mes }
+                </small>
               </div>
 
               <div class="exec-kpi">
@@ -400,7 +403,7 @@ const CATALOGO_INDICADORES_RRHH = [
                     class="tm-tile"
                     [class.tm-active]="filtroArea() === tile.label"
                     [style.background]="tile.color"
-                    [style.flexGrow]="tile.weight"
+                    [style.gridColumn]="'span ' + tile.span"
                     (click)="toggleArea(tile.label)"
                     [title]="tile.label + ': ' + tile.valor + ' activos (' + tile.pct + '%)'"
                   >
@@ -421,9 +424,19 @@ const CATALOGO_INDICADORES_RRHH = [
                 <h3>Análisis de Indicadores por Área</h3>
                 <small>Haz clic en un encabezado para ordenar · clic en una fila para filtrar esa área</small>
               </div>
-              <span class="pa-count-pill">{{ matrizAreas().length }} áreas</span>
+              <div class="pa-head-right">
+                <input
+                  type="text"
+                  class="pa-search-inline"
+                  [ngModel]="busquedaArea()"
+                  (ngModelChange)="busquedaArea.set($event)"
+                  placeholder="Buscar área..."
+                  data-no-uppercase
+                />
+                <span class="pa-count-pill">{{ matrizAreasFiltradas().length }} áreas</span>
+              </div>
             </div>
-            <div class="table-scroll scroll-slim-h">
+            <div class="table-scroll matrix-scroll scroll-slim-h">
               <table class="pa-matrix">
                 <thead>
                   <tr>
@@ -439,7 +452,7 @@ const CATALOGO_INDICADORES_RRHH = [
                   </tr>
                 </thead>
                 <tbody>
-                  @for (row of matrizAreas(); track row.area) {
+                  @for (row of matrizAreasFiltradas(); track row.area) {
                     <tr [class.row-selected]="filtroArea() === row.area" (click)="toggleArea(row.area)">
                       <td><strong>{{ row.area }}</strong></td>
                       <td class="num">
@@ -987,19 +1000,25 @@ const CATALOGO_INDICADORES_RRHH = [
     .c-ces { background: #F58426; }
     .combo-lbl { font-size: 0.69rem; font-weight: 700; color: #475569; }
 
-    /* Treemap Tiles */
-    .treemap-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 225px; align-content: stretch; }
-    .tm-tile { border: 2px solid transparent; border-radius: 10px; padding: 0.6rem 0.7rem; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: space-between; min-width: 112px; min-height: 68px; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
+    /* Treemap Tiles (grilla proporcional limpia sin estiramientos) */
+    .treemap-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.42rem; min-height: 225px; align-content: stretch; }
+    .tm-tile { border: 2px solid transparent; border-radius: 10px; padding: 0.6rem 0.68rem; color: #fff; text-align: left; display: flex; flex-direction: column; justify-content: space-between; min-height: 70px; min-width: 0; cursor: pointer; transition: transform 0.12s ease, border-color 0.15s ease; }
     .tm-tile:hover { transform: translateY(-1px); opacity: 0.94; }
     .tm-tile.tm-active { border-color: #0f172a; box-shadow: 0 0 0 2px #fff inset; }
-    .tm-name { font-size: 0.71rem; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    .tm-val { font-size: 1rem; font-weight: 800; }
-    .tm-val small { font-size: 0.68rem; font-weight: 600; opacity: 0.88; }
+    .tm-name { font-size: 0.7rem; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .tm-val { font-size: 0.98rem; font-weight: 800; white-space: nowrap; }
+    .tm-val small { font-size: 0.67rem; font-weight: 600; opacity: 0.88; }
 
     /* Executive Matrix Table */
+    .pa-head-right { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+    .matrix-scroll { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+    .matrix-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .matrix-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .matrix-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .matrix-scroll::-webkit-scrollbar-thumb:hover { background: #F58426; }
     .pa-matrix { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 760px; }
     .pa-matrix th, .pa-matrix td { padding: 0.56rem 0.72rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    .pa-matrix th { background: #f4f7fb; color: #334b69; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; user-select: none; }
+    .pa-matrix thead th { position: sticky; top: 0; z-index: 2; background: #f4f7fb; color: #334b69; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; user-select: none; box-shadow: 0 1px 0 #dce4ed; }
     .pa-matrix th.sortable { cursor: pointer; }
     .pa-matrix th.sortable:hover { background: #e8eef6; }
     .pa-matrix tbody tr { cursor: pointer; transition: background 0.12s ease; }
@@ -1123,9 +1142,10 @@ export class IndicadoresExcelComponent {
   filtroPuesto = signal('');
   filtroPlanilla = signal('');
 
-  // Orden matriz ejecutiva
+  // Orden y búsqueda matriz ejecutiva
   ordenCol = signal<ColOrdenMatriz>('activos');
   ordenDir = signal<'asc' | 'desc'>('desc');
+  busquedaArea = signal('');
 
   // Constructor libre y búsqueda
   busqueda = signal('');
@@ -1295,7 +1315,7 @@ export class IndicadoresExcelComponent {
     const { inicio, fin } = this.rangoPeriodo();
     const mes = this.filtroMes() ? Number(this.filtroMes()) : null;
     return base.filter(f => {
-      if (!f.fechaIngreso) return false;
+      if (f.estado === 'NO_INICIO' || !f.fechaIngreso) return false;
       if (inicio && fin) return f.fechaIngreso >= inicio && f.fechaIngreso <= fin;
       if (mes) return f.fechaIngreso.getMonth() + 1 === mes;
       return true;
@@ -1309,6 +1329,7 @@ export class IndicadoresExcelComponent {
     const ingresos = this.ingresosPeriodoRrhh();
     const noInicio = base.filter(f => f.estado === 'NO_INICIO').length;
     const { inicio, fin } = this.rangoPeriodo();
+    const esMesUnico = Boolean(this.filtroMes());
 
     let promedioTrabajadores = activos.length;
     if (inicio && fin) {
@@ -1318,7 +1339,20 @@ export class IndicadoresExcelComponent {
       promedioTrabajadores = (activosInicio + activos.length) / 2 || activos.length || 1;
     }
     const indiceRotacion = promedioTrabajadores > 0 ? (ceses.length / promedioTrabajadores) * 100 : 0;
-    const nivelRotacion = indiceRotacion > 5 ? 'alta' : (indiceRotacion > 2.5 ? 'media' : 'baja');
+
+    // Meses cubiertos en el periodo (p. ej. 11 para Ene–Nov 2026)
+    const corte = this.fechaCorte();
+    const mesesPeriodo = esMesUnico
+      ? 1
+      : (inicio && fin
+        ? Math.max(1, Math.min(12, corte.getFullYear() === inicio.getFullYear() ? corte.getMonth() + 1 : 12))
+        : 12);
+    const rotacionMensualProm = indiceRotacion / mesesPeriodo;
+
+    // Semáforo calibrado según si es mensual (5%) o acumulado anual (>40% / >20%)
+    const nivelRotacion = esMesUnico
+      ? (indiceRotacion > 5 ? 'alta' : (indiceRotacion > 2.5 ? 'media' : 'baja'))
+      : (rotacionMensualProm > 4 ? 'alta' : (rotacionMensualProm > 2 ? 'media' : 'baja'));
 
     const cesesTempranos = ceses.filter(f => {
       if (!f.fechaIngreso || !f.fechaCese) return false;
@@ -1327,7 +1361,6 @@ export class IndicadoresExcelComponent {
     }).length;
     const rotacionTemprana = ingresos.length > 0 ? (cesesTempranos / ingresos.length) * 100 : 0;
 
-    const corte = this.fechaCorte();
     const ants = activos.map(f => f.fechaIngreso ? Math.max(0, (corte.getTime() - f.fechaIngreso.getTime()) / (86400000 * 365.25)) : null).filter((x): x is number => x !== null);
     const antiguedadPromedio = ants.length > 0 ? ants.reduce((a, b) => a + b, 0) / ants.length : 0;
 
@@ -1348,6 +1381,8 @@ export class IndicadoresExcelComponent {
       noInicio,
       promedioTrabajadores,
       indiceRotacion,
+      mesesPeriodo,
+      rotacionMensualProm,
       nivelRotacion,
       cesesTempranos,
       rotacionTemprana,
@@ -1370,7 +1405,7 @@ export class IndicadoresExcelComponent {
     const activosBase = Math.max(1, this.activosRrhh().length);
     const counts = MESES.map(m => ({ mes: m.num, etiqueta: m.corto, ingresos: 0, ceses: 0 }));
     for (const f of base) {
-      if (f.fechaIngreso && (!anio || f.fechaIngreso.getFullYear() === anio)) counts[f.fechaIngreso.getMonth()].ingresos++;
+      if (f.estado !== 'NO_INICIO' && f.fechaIngreso && (!anio || f.fechaIngreso.getFullYear() === anio)) counts[f.fechaIngreso.getMonth()].ingresos++;
       if (f.estado === 'CESADO' && f.fechaCese && (!anio || f.fechaCese.getFullYear() === anio)) counts[f.fechaCese.getMonth()].ceses++;
     }
     const max = Math.max(1, ...counts.flatMap(c => [c.ingresos, c.ceses]));
@@ -1384,10 +1419,12 @@ export class IndicadoresExcelComponent {
 
   treemapAreas = computed(() => {
     const pts = this.agruparRrhh(this.activosRrhh().map(f => f.area || 'SIN ÁREA'), 10);
+    // Patrón balanceado de 6 columnas por fila para 10 bloques (3+2+1, 2+2+2, 2+2+1+1)
+    const spans = [3, 2, 1, 2, 2, 2, 2, 2, 1, 1];
     return pts.map((p, idx) => ({
       ...p,
       color: TREEMAP_PALETA[idx % TREEMAP_PALETA.length],
-      weight: Math.max(1, Math.round(p.pctMax / 18))
+      span: pts.length <= 3 ? Math.max(2, Math.floor(6 / pts.length)) : (spans[idx] ?? 2)
     }));
   });
 
@@ -1396,6 +1433,8 @@ export class IndicadoresExcelComponent {
     const ceses = this.cesesPeriodoRrhh();
     const ingresos = this.ingresosPeriodoRrhh();
     const corte = this.fechaCorte();
+    const esMesUnico = Boolean(this.filtroMes());
+    const mesesPeriodo = this.kpisRrhh().mesesPeriodo;
     const areas = Array.from(new Set([...activos.map(f => f.area), ...ceses.map(f => f.area)].filter(Boolean)));
 
     const rows: FilaMatrizArea[] = areas.map(area => {
@@ -1404,8 +1443,9 @@ export class IndicadoresExcelComponent {
       const iList = ingresos.filter(f => f.area === area);
       const prom = (aList.length + Math.max(0, aList.length + cList.length - iList.length)) / 2 || aList.length || 1;
       const rot = (cList.length / prom) * 100;
+      const rotMes = esMesUnico ? rot : rot / mesesPeriodo;
       const temp = cList.filter(f => f.fechaIngreso && f.fechaCese && (f.fechaCese.getTime() - f.fechaIngreso.getTime()) / 86400000 < 90).length;
-      const rotTemp = iList.length > 0 ? (temp / iList.length) * 100 : 0;
+      const rotTemprana = iList.length > 0 ? (temp / iList.length) * 100 : 0;
       const ants = aList.map(f => f.fechaIngreso ? Math.max(0, (corte.getTime() - f.fechaIngreso.getTime()) / (86400000 * 365.25)) : null).filter((x): x is number => x !== null);
       const eds = aList.map(f => f.edad).filter((x): x is number => x !== null);
       const fCnt = aList.filter(f => f.sexo === 'F').length;
@@ -1416,12 +1456,12 @@ export class IndicadoresExcelComponent {
         activos: aList.length,
         ceses: cList.length,
         rotacion: rot,
-        rotTemprana: rotTemp,
+        rotTemprana,
         antiguedad: ants.length ? ants.reduce((a, b) => a + b, 0) / ants.length : 0,
         edad: eds.length ? eds.reduce((a, b) => a + b, 0) / eds.length : 0,
         pctF: aList.length ? (fCnt / aList.length) * 100 : 0,
         pctDisc: aList.length ? (dCnt / aList.length) * 100 : 0,
-        riesgo: rot >= 25 || (cList.length >= 10 && rot >= 15) ? 'alto' : (rot >= 10 ? 'medio' : 'bajo')
+        riesgo: rotMes >= 4.5 || (cList.length >= 15 && rotMes >= 3.5) ? 'alto' : (rotMes >= 2 ? 'medio' : 'bajo')
       };
     });
 
@@ -1431,6 +1471,12 @@ export class IndicadoresExcelComponent {
       if (col === 'area') return a.area.localeCompare(b.area) * dir;
       return (a[col] - b[col]) * dir;
     });
+  });
+
+  matrizAreasFiltradas = computed(() => {
+    const q = this.normalizar(this.busquedaArea());
+    if (!q) return this.matrizAreas();
+    return this.matrizAreas().filter(r => this.normalizar(r.area).includes(q));
   });
 
   maxActivosMatriz = computed(() => Math.max(1, ...this.matrizAreas().map(r => r.activos)));
@@ -1563,6 +1609,7 @@ export class IndicadoresExcelComponent {
     this.filtroPuesto.set('');
     this.filtroPlanilla.set('');
     this.busqueda.set('');
+    this.busquedaArea.set('');
     this.paginaTabla.set(1);
   }
   ordenarMatriz(col: ColOrdenMatriz): void {
@@ -1745,11 +1792,24 @@ export class IndicadoresExcelComponent {
 
     const cats = infos.filter(c => !c.esNumerica && c.valoresUnicos >= 2 && c.valoresUnicos <= 60).sort((a, b) => a.valoresUnicos - b.valoresUnicos);
     const c1 = cats[0]?.nombre ?? infos[0].nombre;
-    const c2 = cats[1]?.nombre ?? infos[Math.min(1, infos.length - 1)].nombre;
-    this.tarjetas.set([
-      { id: this.nextCardId++, titulo: `Distribución por ${c1}`, grupoCol: c1, metrica: 'conteo', valorCol: nums[0]?.nombre ?? '', tipoGrafico: 'barras-h', topN: 8 },
-      { id: this.nextCardId++, titulo: `Participación por ${c2}`, grupoCol: c2, metrica: 'conteo', valorCol: nums[0]?.nombre ?? '', tipoGrafico: 'dona', topN: 8 }
-    ]);
+    const c2 = cats[1]?.nombre ?? c1;
+    // Si es una hoja de tabla resumen (pocas filas únicas por categoría + columnas numéricas), usar SUMA por defecto
+    const esTablaResumen = !this.esDatasetRrhh() && rows.length <= 25 && nums.length > 0 && cats.length > 0 && cats[0].valoresUnicos === rows.length;
+    if (esTablaResumen) {
+      const n1 = nums.find(n => this.normalizar(n.nombre).includes('ACTIVO')) ?? nums[0];
+      const n2 = nums.find(n => this.normalizar(n.nombre).includes('CESADO'))
+        ?? nums.find(n => this.normalizar(n.nombre).includes('TOTAL'))
+        ?? nums[Math.min(1, nums.length - 1)];
+      this.tarjetas.set([
+        { id: this.nextCardId++, titulo: `Suma de ${n1.nombre} por ${c1}`, grupoCol: c1, metrica: 'suma', valorCol: n1.nombre, tipoGrafico: 'barras-h', topN: 12 },
+        { id: this.nextCardId++, titulo: `Suma de ${n2.nombre} por ${c1}`, grupoCol: c1, metrica: 'suma', valorCol: n2.nombre, tipoGrafico: 'dona', topN: 12 }
+      ]);
+    } else {
+      this.tarjetas.set([
+        { id: this.nextCardId++, titulo: `Distribución por ${c1}`, grupoCol: c1, metrica: 'conteo', valorCol: nums[0]?.nombre ?? '', tipoGrafico: 'barras-h', topN: 8 },
+        { id: this.nextCardId++, titulo: `Participación por ${c2}`, grupoCol: c2, metrica: 'conteo', valorCol: nums[0]?.nombre ?? '', tipoGrafico: 'dona', topN: 8 }
+      ]);
+    }
   }
 
   cambiarFiltro1Col(col: string): void { this.filtro1Col.set(col); this.filtro1Val.set(''); this.paginaTabla.set(1); }
