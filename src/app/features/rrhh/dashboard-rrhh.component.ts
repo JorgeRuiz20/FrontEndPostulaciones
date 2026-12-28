@@ -170,7 +170,7 @@ import {
             } @else if (tabActiva() === 'areas-puestos') {
               <div>
                 <h1>Áreas y Puestos</h1>
-                <p class="subtitle">Gestiona las vacantes y áreas que se muestran en la pantalla de inicio (con importación Excel/CSV) &mdash; HIALPESA</p>
+                <p class="subtitle">Gestiona las vacantes publicadas en la pantalla de inicio y el catálogo general de áreas y puestos &mdash; HIALPESA</p>
               </div>
             } @else if (tabActiva() === 'indicadores') {
               <div>

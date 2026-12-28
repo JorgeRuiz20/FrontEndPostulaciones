@@ -16,14 +16,6 @@ import {
   rangoPaginacion
 } from '../../core/utils/listado.utils';
 
-interface FilaImportacion {
-  area: string;
-  puesto: string;
-  perfil: PerfilVacante;
-  visibleEnPortada: boolean;
-  valida: boolean;
-}
-
 interface SeccionForm {
   titulo: string;
   lineasTexto: string;
@@ -193,14 +185,6 @@ interface SeccionForm {
               <option value="SinPublicacion">Sin publicación</option>
             </select>
           </div>
-          <button type="button" class="btn-secondary btn-excel" (click)="abrirImportar()">
-            <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
-              <path fill="#21A366" d="M14 2v6h6l-6-6Z"/>
-              <path fill="#fff" d="M8.7 17.5 11.1 14l-2.2-3.5h1.8l1.3 2.3 1.3-2.3h1.7L12.8 14l2.4 3.5h-1.8L12 15.1l-1.5 2.4H8.7Z"/>
-            </svg>
-            <span>Importar Excel / CSV</span>
-          </button>
           <button type="button" class="btn-primary" (click)="abrirNuevo()">+ Nuevo Puesto / Área</button>
         </div>
 
@@ -416,86 +400,6 @@ interface SeccionForm {
         </div>
       }
 
-      <!-- MODAL IMPORTAR EXCEL / CSV -->
-      @if (importarAbierto()) {
-        <div class="modal-backdrop">
-          <div class="modal-window modal-wide">
-            <div class="modal-header">
-              <h2>Importar al Catálogo General (Excel / CSV)</h2>
-              <button type="button" class="btn-close" (click)="importarAbierto.set(false)">✕</button>
-            </div>
-
-            <div class="import-top">
-              <p class="import-desc">
-                Sube un archivo <strong>.xlsx</strong>, <strong>.csv</strong> o <strong>.tsv</strong> con columnas:
-                <code>Area</code>, <code>Puesto</code> y <code>Perfil</code> (Administrativo / Operativo / Practicante).
-              </p>
-              <div class="import-btns">
-                <button type="button" class="btn-secondary" (click)="descargarPlantilla()">Descargar plantilla Excel</button>
-                <label class="btn-primary file-lbl">
-                  Seleccionar archivo
-                  <input type="file" accept=".xlsx,.csv,.tsv,.txt" (change)="onArchivoImport($event)" hidden />
-                </label>
-              </div>
-            </div>
-
-            @if (filasImport().length > 0) {
-              <div class="preview-meta">
-                <strong>{{ filasValidasImport().length }}</strong> válida(s) de {{ filasImport().length }} fila(s) leída(s).
-                Revisa o corrige antes de importar:
-              </div>
-              <div class="import-scroll">
-                <table class="data-table import-table">
-                  <thead>
-                    <tr>
-                      <th>Área</th>
-                      <th>Puesto</th>
-                      <th>Perfil</th>
-                      <th class="text-center">Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (r of filasImport(); track $index) {
-                      <tr>
-                        <td><input type="text" [(ngModel)]="r.area" (ngModelChange)="revalidarFila(r)" /></td>
-                        <td><input type="text" [(ngModel)]="r.puesto" (ngModelChange)="revalidarFila(r)" /></td>
-                        <td>
-                          <select [(ngModel)]="r.perfil">
-                            <option value="Administrativo">Administrativo</option>
-                            <option value="Operativo">Operativo</option>
-                            <option value="Practicante">Practicante</option>
-                          </select>
-                        </td>
-                        <td class="text-center">
-                          <span class="mini-stat" [class.stat-green]="r.valida" [class.stat-red]="!r.valida">
-                            {{ r.valida ? 'Listo' : 'Incompleto' }}
-                          </span>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-
-            @if (modalError()) {
-              <div class="error-banner">{{ modalError() }}</div>
-            }
-
-            <div class="modal-footer">
-              <button type="button" class="btn-secondary" (click)="importarAbierto.set(false)">Cerrar</button>
-              <button
-                type="button"
-                class="btn-primary"
-                (click)="confirmarImportacion()"
-                [disabled]="guardando() || filasValidasImport().length === 0"
-              >
-                {{ guardando() ? 'Importando...' : 'Confirmar importación (' + filasValidasImport().length + ')' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      }
     </div>
   `,
   styles: [`
@@ -526,9 +430,6 @@ interface SeccionForm {
     .search-input-group input { width: 100%; padding: 0.6rem 0.8rem 0.6rem 2.2rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #f8fafc; }
     .filter-select-group { display: flex; align-items: center; gap: 0.4rem; font-size: 0.86rem; }
     .filter-select-group select { padding: 0.56rem 0.7rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #f8fafc; font-size: 0.86rem; }
-    .btn-excel { border-color: #b7dfc6 !important; color: #0f5f32 !important; background: #f3fbf6 !important; font-weight: 700 !important; gap: 0.45rem !important; }
-    .btn-excel:hover { background: #e6f6ec !important; border-color: #107c41 !important; }
-    .excel-icon { width: 18px; height: 18px; flex-shrink: 0; }
 
     .feedback-banner { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-weight: 600; }
     .feedback-banner.feedback-error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
@@ -603,15 +504,6 @@ interface SeccionForm {
     .error-banner { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.65rem; flex-wrap: wrap; padding-top: 0.7rem; border-top: 1px solid #e2e8f0; }
 
-    .import-top { display: flex; flex-direction: column; gap: 0.7rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.9rem; }
-    .import-desc { font-size: 0.85rem; color: #475569; margin: 0; line-height: 1.5; }
-    .import-desc code { background: #fff0de; color: #c2410c; padding: 0.1rem 0.35rem; border-radius: 4px; font-weight: 700; }
-    .import-btns { display: flex; gap: 0.65rem; flex-wrap: wrap; }
-    .file-lbl { cursor: pointer; }
-    .preview-meta { font-size: 0.84rem; color: #334155; }
-    .import-scroll { max-height: 300px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
-    .import-table { min-width: 560px; }
-    .import-table input[type="text"], .import-table select { width: 100%; padding: 0.38rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.82rem; }
     @media (max-width: 640px) { .form-row-2 { grid-template-columns: 1fr; } }
   `]
 })
@@ -672,10 +564,6 @@ export class AreasPuestosManagerComponent implements OnInit {
   form: GuardarVacanteRequest = { area: '', puesto: '', perfil: 'Administrativo', visibleEnPortada: false };
   guardando = signal(false);
   modalError = signal<string | null>(null);
-
-  importarAbierto = signal(false);
-  filasImport = signal<FilaImportacion[]>([]);
-  filasValidasImport = computed(() => this.filasImport().filter(f => f.valida));
 
   filtrados = computed(() => {
     const q = this.busqueda().toUpperCase().trim();
@@ -967,125 +855,6 @@ export class AreasPuestosManagerComponent implements OnInit {
       },
       error: err => this.mostrar(err?.error?.mensaje || 'No se pudo eliminar el registro.', true)
     });
-  }
-
-  abrirImportar(): void {
-    this.modalError.set(null);
-    this.filasImport.set([]);
-    this.importarAbierto.set(true);
-  }
-
-  private async crearWorkbook(): Promise<import('exceljs').Workbook> {
-    const excelMod = await import('exceljs') as unknown as {
-      Workbook?: new () => import('exceljs').Workbook;
-      default?: { Workbook?: new () => import('exceljs').Workbook };
-    };
-    const WorkbookCtor = excelMod.Workbook ?? excelMod.default?.Workbook;
-    if (!WorkbookCtor) throw new Error('No se pudo inicializar ExcelJS.');
-    return new WorkbookCtor();
-  }
-
-  async descargarPlantilla(): Promise<void> {
-    const wb = await this.crearWorkbook();
-    const ws = wb.addWorksheet('Catalogo');
-    ws.addRow(['Area', 'Puesto', 'Perfil']);
-    ws.addRow(['RECURSOS HUMANOS', 'ANALISTA DE SELECCION', 'Administrativo']);
-    ws.addRow(['PRODUCCION', 'OPERARIO TEXTIL', 'Operativo']);
-    ws.addRow(['SISTEMAS', 'PRACTICANTE DE TI', 'Practicante']);
-    ws.getRow(1).eachCell(c => {
-      c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF58426' } };
-    });
-    ws.columns = [{ width: 26 }, { width: 32 }, { width: 18 }];
-    const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Plantilla_Catalogo_HIALPESA.xlsx';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  async onArchivoImport(ev: Event): Promise<void> {
-    const input = ev.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    this.modalError.set(null);
-    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-    try {
-      const filas: FilaImportacion[] = [];
-      if (ext === 'xlsx') {
-        const wb = await this.crearWorkbook();
-        await wb.xlsx.load(await file.arrayBuffer());
-        const ws = wb.worksheets[0];
-        if (!ws) throw new Error('El archivo no contiene hojas.');
-        ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
-          if (rowNumber === 1) return;
-          const v = row.values as unknown[];
-          const area = String(v[1] ?? '').trim().toUpperCase();
-          const puesto = String(v[2] ?? '').trim().toUpperCase();
-          const perfil = this.normalizarPerfil(String(v[3] ?? ''));
-          filas.push({ area, puesto, perfil, visibleEnPortada: false, valida: area.length >= 2 && puesto.length >= 2 });
-        });
-      } else {
-        const text = (await file.text()).replace(/^\uFEFF/, '');
-        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-        if (lines.length < 2) throw new Error('El archivo no tiene filas de datos.');
-        const delim = (lines[0].match(/;/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? ';'
-          : ((lines[0].match(/\t/g)?.length ?? 0) > (lines[0].match(/,/g)?.length ?? 0) ? '\t' : ',');
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(delim).map(s => s.replace(/^"|"$/g, '').trim());
-          const area = (cols[0] ?? '').toUpperCase();
-          const puesto = (cols[1] ?? '').toUpperCase();
-          const perfil = this.normalizarPerfil(cols[2] ?? '');
-          filas.push({ area, puesto, perfil, visibleEnPortada: false, valida: area.length >= 2 && puesto.length >= 2 });
-        }
-      }
-      if (filas.length === 0) throw new Error('No se encontraron filas para importar.');
-      this.filasImport.set(filas);
-    } catch (err: any) {
-      this.modalError.set(err?.message || 'No se pudo leer el archivo seleccionado.');
-    }
-  }
-
-  revalidarFila(f: FilaImportacion): void {
-    f.area = f.area.toUpperCase();
-    f.puesto = f.puesto.toUpperCase();
-    f.valida = f.area.trim().length >= 2 && f.puesto.trim().length >= 2;
-  }
-
-  confirmarImportacion(): void {
-    const validas: GuardarVacanteRequest[] = this.filasValidasImport().map(f => ({
-      area: f.area.trim().toUpperCase(),
-      puesto: f.puesto.trim().toUpperCase(),
-      perfil: f.perfil,
-      visibleEnPortada: false
-    }));
-    if (validas.length === 0) return;
-
-    this.guardando.set(true);
-    this.service.importar(validas).subscribe({
-      next: res => {
-        this.guardando.set(false);
-        this.importarAbierto.set(false);
-        this.mostrar(res.mensaje, false);
-        this.cargar();
-      },
-      error: err => {
-        this.guardando.set(false);
-        this.modalError.set(err?.error?.mensaje || 'No se pudo completar la importación.');
-      }
-    });
-  }
-
-  private normalizarPerfil(raw: string): PerfilVacante {
-    const up = raw.trim().toUpperCase();
-    if (up.startsWith('OP')) return 'Operativo';
-    if (up.startsWith('PR')) return 'Practicante';
-    return 'Administrativo';
   }
 
   private mostrar(msg: string, esError: boolean): void {
