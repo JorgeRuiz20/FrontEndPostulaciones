@@ -98,8 +98,10 @@ interface SeccionForm {
               <p>Solo estas vacantes activas (con sus requisitos, funciones y beneficios) se muestran al postulante en el inicio.</p>
             </div>
             <div class="list-heading-meta">
-              <span class="mini-stat stat-green">Publicadas: {{ resumenPub().activas }}</span>
-              <span class="mini-stat stat-slate">Ocultas: {{ resumenPub().ocultas }}</span>
+              <span class="mini-stat stat-green">Visibles: {{ resumenPub().activas }}</span>
+              @if (resumenPub().ocultas > 0) {
+                <span class="mini-stat stat-slate" title="Encuéntralas y reactívalas en Catálogo General">{{ resumenPub().ocultas }} desactivada(s) en Catálogo</span>
+              }
               <span class="list-count">{{ publicacionesFiltradas().length }} {{ publicacionesFiltradas().length === 1 ? 'vacante' : 'vacantes' }}</span>
             </div>
           </div>
@@ -140,7 +142,7 @@ interface SeccionForm {
                         [title]="pub.activa ? 'Ocultar de la portada' : 'Publicar en la portada'"
                       >
                         <span class="toggle-dot"></span>
-                        <span>{{ pub.activa ? 'Publicada' : 'Oculta' }}</span>
+                        <span>{{ pub.activa ? 'Visible' : 'Desactivado' }}</span>
                       </button>
                     </td>
                     <td class="text-right">
@@ -182,6 +184,15 @@ interface SeccionForm {
               <option value="Practicante">Practicante</option>
             </select>
           </div>
+          <div class="filter-select-group">
+            <label for="vac-est-portada">Estado:</label>
+            <select id="vac-est-portada" [ngModel]="estadoPortadaFiltro()" (ngModelChange)="estadoPortadaFiltro.set($event); pagina.set(1)">
+              <option value="Todos">Todos</option>
+              <option value="Visible">Visible</option>
+              <option value="Desactivado">Desactivado</option>
+              <option value="SinPublicacion">Sin publicación</option>
+            </select>
+          </div>
           <button type="button" class="btn-secondary btn-excel" (click)="abrirImportar()">
             <svg class="excel-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#107C41" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
@@ -214,6 +225,7 @@ interface SeccionForm {
                   <th>Área</th>
                   <th>Puesto</th>
                   <th class="text-center">Perfil</th>
+                  <th class="text-center">Estado en inicio</th>
                   <th class="text-right">Acciones</th>
                 </tr>
               </thead>
@@ -227,19 +239,36 @@ interface SeccionForm {
                         {{ item.perfil }}
                       </span>
                     </td>
+                    <td class="text-center">
+                      @if (item.estadoPortada === 'Visible') {
+                        <span class="mini-stat stat-green">● Visible</span>
+                      } @else if (item.estadoPortada === 'Desactivado') {
+                        <span class="mini-stat stat-slate">○ Desactivado</span>
+                      } @else {
+                        <span class="mini-stat stat-plain">Sin publicación</span>
+                      }
+                    </td>
                     <td class="text-right">
                       <div class="row-actions">
-                        <button type="button" class="btn-row btn-row-pub" (click)="jalarAPublicacion(item)" title="Crear publicación de inicio con esta área y puesto">
-                          + Publicar en inicio
-                        </button>
-                        <button type="button" class="btn-row" (click)="abrirEditar(item)">Editar</button>
-                        <button type="button" class="btn-row btn-row-del" (click)="eliminar(item)">Eliminar</button>
+                        @if (item.estadoPortada === 'Visible') {
+                          <button type="button" class="btn-row" (click)="editarDetalleDesdeCatalogo(item)">Editar detalle</button>
+                          <button type="button" class="btn-row btn-row-del" (click)="cambiarEstadoDesdeCatalogo(item, false)">Desactivar</button>
+                        } @else if (item.estadoPortada === 'Desactivado') {
+                          <button type="button" class="btn-row btn-row-react" (click)="cambiarEstadoDesdeCatalogo(item, true)">Reactivar</button>
+                          <button type="button" class="btn-row" (click)="editarDetalleDesdeCatalogo(item)">Editar detalle</button>
+                        } @else {
+                          <button type="button" class="btn-row btn-row-pub" (click)="jalarAPublicacion(item)" title="Crear publicación de inicio con esta área y puesto">
+                            + Publicar en inicio
+                          </button>
+                          <button type="button" class="btn-row" (click)="abrirEditar(item)">Editar</button>
+                          <button type="button" class="btn-row btn-row-del" (click)="eliminar(item)">Eliminar</button>
+                        }
                       </div>
                     </td>
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="4" class="empty-cell">No hay áreas ni puestos que coincidan con el filtro.</td>
+                    <td colspan="5" class="empty-cell">No hay áreas ni puestos que coincidan con el filtro.</td>
                   </tr>
                 }
               </tbody>
@@ -515,6 +544,7 @@ interface SeccionForm {
     .stat-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
     .stat-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
     .stat-slate { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .stat-plain { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
     .stat-red { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
     .list-count { color: #ad5200; background: #fff0de; border: 1px solid #ffd5a8; padding: .34rem .72rem; border-radius: 999px; white-space: nowrap; font-weight: 800; font-size: .76rem; }
 
@@ -538,6 +568,8 @@ interface SeccionForm {
     .btn-row:hover { background: #f8fafc; border-color: #94a3b8; }
     .btn-row-pub { border-color: #fdba74; color: #c2410c; background: #fff7ed; }
     .btn-row-pub:hover { background: #ffedd5; }
+    .btn-row-react { border-color: #86efac; color: #166534; background: #f0fdf4; }
+    .btn-row-react:hover { background: #dcfce7; }
     .btn-row-del { color: #b91c1c; border-color: #fecaca; }
     .btn-row-del:hover { background: #fef2f2; border-color: #f87171; }
     .sol-loading, .empty-cell { text-align: center !important; padding: 2rem !important; color: #64748b; }
@@ -616,7 +648,9 @@ export class AreasPuestosManagerComponent implements OnInit {
   publicacionesFiltradas = computed(() => {
     const q = this.busquedaPub().toUpperCase().trim();
     const perf = this.perfilPubFiltro();
+    // Publicaciones de Inicio muestra solo vacantes en estado Visible; las Desactivadas viven en Catálogo General.
     return this.publicaciones().filter(p => {
+      if (!p.activa) return false;
       if (perf !== 'Todos' && p.perfil !== perf) return false;
       if (!q) return true;
       return p.area.toUpperCase().includes(q) || p.puesto.toUpperCase().includes(q);
@@ -628,6 +662,7 @@ export class AreasPuestosManagerComponent implements OnInit {
   cargando = signal(false);
   busqueda = signal('');
   perfilFiltro = signal('Todos');
+  estadoPortadaFiltro = signal('Todos');
   pagina = signal(1);
   feedback = signal<string | null>(null);
   feedbackError = signal(false);
@@ -645,8 +680,10 @@ export class AreasPuestosManagerComponent implements OnInit {
   filtrados = computed(() => {
     const q = this.busqueda().toUpperCase().trim();
     const perf = this.perfilFiltro();
+    const est = this.estadoPortadaFiltro();
     return this.items().filter(i => {
       if (perf !== 'Todos' && i.perfil !== perf) return false;
+      if (est !== 'Todos' && (i.estadoPortada || 'SinPublicacion') !== est) return false;
       if (!q) return true;
       return i.area.toUpperCase().includes(q) || i.puesto.toUpperCase().includes(q);
     });
@@ -692,9 +729,12 @@ export class AreasPuestosManagerComponent implements OnInit {
   }
 
   // --- CRUD Publicaciones de Inicio ---
+  private areaPuestoIdPub: number | null = null;
+
   abrirNuevaPublicacion(): void {
     this.modalError.set(null);
     this.editandoPubId.set(null);
+    this.areaPuestoIdPub = null;
     this.formPub = { area: '', puesto: '', perfil: 'Administrativo', activa: true };
     this.seccionesForm.set([
       { titulo: '¿A QUIÉN BUSCAMOS?', lineasTexto: '' },
@@ -706,6 +746,7 @@ export class AreasPuestosManagerComponent implements OnInit {
   abrirEditarPublicacion(pub: VacantePublicacionDto): void {
     this.modalError.set(null);
     this.editandoPubId.set(pub.id);
+    this.areaPuestoIdPub = pub.areaPuestoId ?? null;
     this.formPub = {
       area: pub.area,
       puesto: pub.puesto,
@@ -723,6 +764,7 @@ export class AreasPuestosManagerComponent implements OnInit {
   jalarAPublicacion(item: VacanteItemDto): void {
     this.subTab.set('publicaciones');
     this.abrirNuevaPublicacion();
+    this.areaPuestoIdPub = item.id;
     this.formPub = {
       area: item.area,
       puesto: item.puesto,
@@ -731,10 +773,37 @@ export class AreasPuestosManagerComponent implements OnInit {
     };
   }
 
+  editarDetalleDesdeCatalogo(item: VacanteItemDto): void {
+    const pub = this.publicaciones().find(p => p.id === item.publicacionId);
+    if (pub) {
+      this.abrirEditarPublicacion(pub);
+      return;
+    }
+    this.jalarAPublicacion(item);
+  }
+
+  cambiarEstadoDesdeCatalogo(item: VacanteItemDto, activar: boolean): void {
+    if (!item.publicacionId) return;
+    this.service.cambiarActivaPublicacion(item.publicacionId, activar).subscribe({
+      next: () => {
+        this.mostrar(
+          activar
+            ? `"${item.puesto}" reactivada y Visible en la pantalla de inicio.`
+            : `"${item.puesto}" pasó a estado Desactivado (conserva su detalle en Catálogo General).`,
+          false
+        );
+        this.cargarPublicaciones();
+        this.cargar();
+      },
+      error: err => this.mostrar(err?.error?.mensaje || 'No se pudo actualizar el estado.', true)
+    });
+  }
+
   seleccionarDesdeCatalogo(idStr: string): void {
     const id = Number(idStr);
     const match = this.items().find(i => i.id === id);
     if (!match) return;
+    this.areaPuestoIdPub = match.id;
     this.formPub.area = match.area;
     this.formPub.puesto = match.puesto;
     this.formPub.perfil = (match.perfil as PerfilVacante) || 'Administrativo';
@@ -765,6 +834,7 @@ export class AreasPuestosManagerComponent implements OnInit {
       .filter(s => s.titulo.length > 0 && s.contenido.length > 0);
 
     const payload: GuardarPublicacionPortadaRequest = {
+      areaPuestoId: this.areaPuestoIdPub,
       area,
       puesto,
       perfil: this.formPub.perfil,
@@ -779,8 +849,14 @@ export class AreasPuestosManagerComponent implements OnInit {
       next: () => {
         this.guardando.set(false);
         this.modalPubAbierto.set(false);
-        this.mostrar(id ? 'Publicación actualizada.' : 'Publicación creada y reflejada en el inicio.', false);
+        this.mostrar(
+          this.formPub.activa
+            ? (id ? 'Publicación actualizada y Visible en el inicio.' : 'Publicación creada y Visible en el inicio.')
+            : 'Publicación guardada como Desactivado en Catálogo General.',
+          false
+        );
         this.cargarPublicaciones();
+        this.cargar();
       },
       error: err => {
         this.guardando.set(false);
@@ -792,12 +868,15 @@ export class AreasPuestosManagerComponent implements OnInit {
   alternarActivaPub(pub: VacantePublicacionDto): void {
     const nueva = !pub.activa;
     this.service.cambiarActivaPublicacion(pub.id, nueva).subscribe({
-      next: upd => {
-        this.publicaciones.update(list => list.map(x => x.id === pub.id ? upd : x));
+      next: () => {
         this.mostrar(
-          nueva ? `"${pub.puesto}" publicada en la pantalla de inicio.` : `"${pub.puesto}" ocultada de la pantalla de inicio.`,
+          nueva
+            ? `"${pub.puesto}" reactivada y Visible en el inicio.`
+            : `"${pub.puesto}" pasó a estado Desactivado y ahora se gestiona desde Catálogo General (conservando su detalle).`,
           false
         );
+        this.cargarPublicaciones();
+        this.cargar();
       },
       error: err => this.mostrar(err?.error?.mensaje || 'No se pudo actualizar el estado.', true)
     });
@@ -816,6 +895,7 @@ export class AreasPuestosManagerComponent implements OnInit {
       next: () => {
         this.mostrar('Publicación eliminada.', false);
         this.cargarPublicaciones();
+        this.cargar();
       },
       error: err => this.mostrar(err?.error?.mensaje || 'No se pudo eliminar la publicación.', true)
     });

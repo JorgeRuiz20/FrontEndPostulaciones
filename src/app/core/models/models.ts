@@ -544,6 +544,8 @@ export interface VacanteItemDto {
   puesto: string;
   perfil: PerfilVacante | string;
   visibleEnPortada: boolean;
+  estadoPortada?: 'Visible' | 'Desactivado' | 'SinPublicacion' | string;
+  publicacionId?: number | null;
   fechaActualizacion?: string | null;
 }
 
@@ -568,6 +570,7 @@ export interface VacanteSeccionDto {
 
 export interface VacantePublicacionDto {
   id: number;
+  areaPuestoId?: number | null;
   slug: string;
   area: string;
   puesto: string;
@@ -579,6 +582,7 @@ export interface VacantePublicacionDto {
 
 export interface GuardarPublicacionPortadaRequest {
   slug?: string;
+  areaPuestoId?: number | null;
   area: string;
   puesto: string;
   perfil: PerfilVacante | string;
