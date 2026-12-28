@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MAX_FILAS_POR_PAGINA } from '../../core/utils/listado.utils';
+import { EspacioIndicador, IndicadoresCacheService } from '../../core/services/indicadores-cache.service';
 
 type TipoMetrica = 'conteo' | 'suma' | 'promedio';
 type TipoGrafico = 'barras-h' | 'barras-v' | 'dona';
@@ -161,6 +162,39 @@ const CATALOGO_INDICADORES_RRHH = [
           @if (errorMsg()) { <div class="ind-error" role="alert">{{ errorMsg() }}</div> }
         </div>
       } @else {
+        <!-- BARRA DE ESPACIOS / PESTAÑAS DE INDICADORES EN CACHÉ -->
+        <section class="espacios-strip" aria-label="Indicadores guardados en caché local">
+          <div class="espacios-list">
+            @for (esp of espacios(); track esp.id) {
+              <div class="esp-tab" [class.esp-active]="esp.id === cacheActivoId()" (click)="seleccionarEspacio(esp)">
+                <span class="esp-dot" [class.esp-rrhh]="esp.esRrhh"></span>
+                <div class="esp-meta">
+                  <strong [title]="esp.titulo">{{ esp.titulo }}</strong>
+                  <small>{{ esp.totalFilas | number:'1.0-0' }} filas · {{ esp.esRrhh ? 'People Analytics' : 'Libre' }}</small>
+                </div>
+                <button
+                  type="button"
+                  class="esp-close"
+                  (click)="eliminarEspacio(esp.id, $event)"
+                  title="Quitar este indicador de la caché"
+                  aria-label="Quitar indicador"
+                >✕</button>
+              </div>
+            }
+          </div>
+          <div class="espacios-actions">
+            <label class="btn-esp-add" title="Cargar otro Excel/CSV en una pestaña nueva sin borrar los anteriores">
+              <span>+ Cargar otro Excel</span>
+              <input type="file" accept=".xlsx,.csv,.tsv,.txt" (change)="onNuevoArchivoSelected($event)" hidden />
+            </label>
+            @if (espacios().length > 1) {
+              <button type="button" class="btn-esp-clear" (click)="vaciarCache()" title="Borrar todos los archivos guardados en caché">
+                Vaciar caché
+              </button>
+            }
+          </div>
+        </section>
+
         <!-- HEADER DE ARCHIVO + ACCIONES -->
         <header class="pa-topbar">
           <div class="pa-file-meta">
@@ -171,6 +205,7 @@ const CATALOGO_INDICADORES_RRHH = [
                 <span class="pa-chip" [class.pa-chip-blue]="esDatasetRrhh()">
                   {{ esDatasetRrhh() ? 'Hialpesa People Analytics' : 'Dataset libre' }}
                 </span>
+                <span class="pa-cache-badge" title="Guardado en caché local del navegador (IndexedDB)">Caché local</span>
               </div>
               <small>
                 {{ filasRaw().length | number:'1.0-0' }} registros cargados · {{ columnas().length }} columnas
@@ -186,14 +221,14 @@ const CATALOGO_INDICADORES_RRHH = [
               </select>
             }
             <label class="btn-secondary btn-sm file-replace-btn">
-              Cambiar archivo
+              Reemplazar archivo
               <input type="file" accept=".xlsx,.csv,.tsv,.txt" (change)="onFileSelected($event)" hidden />
             </label>
             <button type="button" class="btn-secondary btn-sm" (click)="exportarResumenExcel()">Exportar Excel</button>
             @if (pagina() === 'libre') {
               <button type="button" class="btn-primary btn-sm" (click)="agregarTarjeta()">+ Indicador</button>
             }
-            <button type="button" class="btn-clear btn-sm" (click)="limpiarDatos()">Cerrar base</button>
+            <button type="button" class="btn-clear btn-sm" (click)="limpiarDatos()">Cerrar pestaña</button>
           </div>
         </header>
 
@@ -936,6 +971,26 @@ const CATALOGO_INDICADORES_RRHH = [
     .upload-status { color: #c2410c; font-weight: 700; margin: 0; }
     .ind-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 10px; padding: 0.7rem 0.95rem; font-size: 0.86rem; font-weight: 600; }
 
+    /* Espacios / Pestañas de indicadores en caché local */
+    .espacios-strip { background: #fff; border: 1px solid #dce4ed; border-radius: 12px; padding: 0.65rem 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+    .espacios-list { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; flex: 1; min-width: 0; }
+    .esp-tab { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.7rem; border: 1px solid #dce4ed; border-radius: 10px; background: #f8fafc; cursor: pointer; max-width: 240px; min-width: 0; transition: all 0.14s ease; }
+    .esp-tab:hover { border-color: #94a3b8; background: #fff; }
+    .esp-tab.esp-active { border-color: #163b68; background: #eff6ff; box-shadow: 0 2px 6px rgba(22,59,104,0.12); }
+    .esp-dot { width: 8px; height: 8px; border-radius: 50%; background: #F58426; flex-shrink: 0; }
+    .esp-dot.esp-rrhh { background: #10b981; }
+    .esp-meta { display: flex; flex-direction: column; min-width: 0; }
+    .esp-meta strong { font-size: 0.79rem; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .esp-meta small { font-size: 0.68rem; color: #64748b; white-space: nowrap; }
+    .esp-close { border: none; background: transparent; color: #94a3b8; font-size: 0.78rem; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+    .esp-close:hover { background: #fee2e2; color: #b91c1c; }
+    .espacios-actions { display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+    .btn-esp-add { display: inline-flex; align-items: center; padding: 0.46rem 0.85rem; border-radius: 9px; background: #F58426; color: #fff; font-size: 0.79rem; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background 0.14s ease; }
+    .btn-esp-add:hover { background: #DF6E12; }
+    .btn-esp-clear { border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 9px; padding: 0.44rem 0.75rem; font-size: 0.77rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-esp-clear:hover { background: #fef2f2; }
+    .pa-cache-badge { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.14rem 0.48rem; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
     /* Topbar */
     .pa-topbar { background: #fff; border: 1px solid #dce4ed; border-radius: 12px; padding: 0.8rem 1.1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(15,23,42,0.035); }
     .pa-file-meta { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
@@ -1174,9 +1229,21 @@ const CATALOGO_INDICADORES_RRHH = [
     }
   `]
 })
-export class IndicadoresExcelComponent {
+export class IndicadoresExcelComponent implements OnInit {
+  private cacheService = inject(IndicadoresCacheService);
+  readonly espacios = this.cacheService.espacios;
+  readonly cacheActivoId = this.cacheService.activoId;
   readonly meses = MESES;
   readonly catalogoIndicadores = CATALOGO_INDICADORES_RRHH;
+
+  async ngOnInit(): Promise<void> {
+    await this.cacheService.inicializar();
+    const activeId = this.cacheService.activoId();
+    const esp = this.cacheService.espacios().find(e => e.id === activeId) ?? this.cacheService.espacios()[0];
+    if (esp) {
+      this.aplicarEspacio(esp);
+    }
+  }
 
   private workbookSheets = new Map<string, Array<Record<string, string>>>();
   private nextCardId = 1;
@@ -1842,14 +1909,18 @@ export class IndicadoresExcelComponent {
   onDragOver(ev: DragEvent): void { ev.preventDefault(); this.arrastrando.set(true); }
   onDrop(ev: DragEvent): void {
     ev.preventDefault(); this.arrastrando.set(false);
-    const f = ev.dataTransfer?.files?.[0]; if (f) void this.procesarArchivo(f);
+    const f = ev.dataTransfer?.files?.[0]; if (f) void this.procesarArchivo(f, false);
   }
   onFileSelected(ev: Event): void {
     const input = ev.target as HTMLInputElement;
-    const f = input.files?.[0]; input.value = ''; if (f) void this.procesarArchivo(f);
+    const f = input.files?.[0]; input.value = ''; if (f) void this.procesarArchivo(f, this.espacios().length > 0 && Boolean(this.cacheActivoId()));
+  }
+  onNuevoArchivoSelected(ev: Event): void {
+    const input = ev.target as HTMLInputElement;
+    const f = input.files?.[0]; input.value = ''; if (f) void this.procesarArchivo(f, false);
   }
 
-  async procesarArchivo(file: File): Promise<void> {
+  async procesarArchivo(file: File, reemplazarActual = false): Promise<void> {
     this.errorMsg.set(null);
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (ext === 'xls') { this.errorMsg.set('Guarda el archivo .xls como .xlsx o .csv.'); return; }
@@ -1867,10 +1938,57 @@ export class IndicadoresExcelComponent {
       if (!names.length) throw new Error('No se encontraron hojas con datos.');
       this.nombreArchivo.set(file.name);
       this.hojasDisponibles.set(names);
-      this.cambiarHoja(names[0]);
+      this.cambiarHoja(names[0], false);
+
+      // Persistir en caché local (RAM + IndexedDB) como espacio independiente
+      const hojasObj: Record<string, Array<Record<string, string>>> = {};
+      this.workbookSheets.forEach((v, k) => { hojasObj[k] = v; });
+      const actualId = reemplazarActual ? this.cacheActivoId() : null;
+      const tituloBase = file.name.replace(/\.(xlsx|csv|tsv|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+      const espacio: EspacioIndicador = {
+        id: actualId ?? `esp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        titulo: tituloBase || file.name,
+        nombreArchivo: file.name,
+        hojaActiva: this.hojaActiva(),
+        hojas: hojasObj,
+        fechaCarga: new Date().toISOString(),
+        esRrhh: this.esDatasetRrhh(),
+        totalFilas: this.filasRaw().length,
+        totalColumnas: this.columnas().length
+      };
+      await this.cacheService.guardar(espacio);
     } catch (err: any) {
       this.errorMsg.set(err?.message || 'No se pudo leer el archivo.');
     } finally { this.cargando.set(false); }
+  }
+
+  seleccionarEspacio(esp: EspacioIndicador): void {
+    this.cacheService.activoId.set(esp.id);
+    this.aplicarEspacio(esp);
+  }
+
+  private aplicarEspacio(esp: EspacioIndicador): void {
+    this.workbookSheets.clear();
+    const names = Object.keys(esp.hojas);
+    for (const k of names) this.workbookSheets.set(k, esp.hojas[k]);
+    this.nombreArchivo.set(esp.nombreArchivo);
+    this.hojasDisponibles.set(names);
+    const targetSheet = names.includes(esp.hojaActiva) ? esp.hojaActiva : names[0];
+    if (targetSheet) this.cambiarHoja(targetSheet, false);
+  }
+
+  async eliminarEspacio(id: string, ev: Event): Promise<void> {
+    ev.stopPropagation();
+    await this.cacheService.eliminar(id);
+    const nuevoId = this.cacheService.activoId();
+    const nextEsp = this.cacheService.espacios().find(e => e.id === nuevoId);
+    if (nextEsp) this.aplicarEspacio(nextEsp);
+    else this.resetVistaSinCache();
+  }
+
+  async vaciarCache(): Promise<void> {
+    await this.cacheService.limpiarTodo();
+    this.resetVistaSinCache();
   }
 
   private async crearWorkbook(): Promise<import('exceljs').Workbook> {
@@ -1978,7 +2096,7 @@ export class IndicadoresExcelComponent {
     return rows;
   }
 
-  cambiarHoja(nombreHoja: string): void {
+  cambiarHoja(nombreHoja: string, persistir = true): void {
     const rows = this.workbookSheets.get(nombreHoja) ?? [];
     this.hojaActiva.set(nombreHoja);
     this.filasRaw.set(rows);
@@ -1998,6 +2116,15 @@ export class IndicadoresExcelComponent {
       const anios = this.aniosDisponibles();
       if (anios.length) this.filtroAnio.set(anios[0]);
     } else this.pagina.set('libre');
+
+    if (persistir && this.cacheActivoId()) {
+      void this.cacheService.actualizarMeta(this.cacheActivoId()!, {
+        hojaActiva: nombreHoja,
+        esRrhh: this.esDatasetRrhh(),
+        totalFilas: rows.length,
+        totalColumnas: infos.length
+      });
+    }
 
     const cats = infos.filter(c => !c.esNumerica && c.valoresUnicos >= 2 && c.valoresUnicos <= 60).sort((a, b) => a.valoresUnicos - b.valoresUnicos);
     const c1 = cats[0]?.nombre ?? infos[0].nombre;
@@ -2059,6 +2186,15 @@ export class IndicadoresExcelComponent {
   totalPuntos(puntos: PuntoIndicador[]): number { return puntos.reduce((a, b) => a + b.valor, 0); }
 
   limpiarDatos(): void {
+    const id = this.cacheActivoId();
+    if (id) {
+      void this.eliminarEspacio(id, new Event('click'));
+      return;
+    }
+    this.resetVistaSinCache();
+  }
+
+  private resetVistaSinCache(): void {
     this.workbookSheets.clear(); this.nombreArchivo.set(''); this.hojasDisponibles.set([]);
     this.hojaActiva.set(''); this.filasRaw.set([]); this.columnas.set([]); this.tarjetas.set([]);
     this.limpiarFiltrosRrhh(); this.errorMsg.set(null);
