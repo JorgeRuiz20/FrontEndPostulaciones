@@ -273,13 +273,25 @@ import {
           <!-- TAB 0: DASHBOARD Y MÉTRICAS -->
           @if (tabActiva() === 'dashboard') {
             <div class="dashboard-layout">
-            <div class="dashboard-section-title resumen-title">Resumen ejecutivo</div>
+            <div class="metrics-scope-bar">
+              <div class="dashboard-section-title resumen-title">
+                Resumen ejecutivo — {{ alcanceMetricas() === 'CambioPuesto' ? 'Trabajadores (Cambio de puesto)' : 'Postulantes (Externos)' }}
+              </div>
+              <div class="scope-tabs" role="tablist" aria-label="Alcance de métricas">
+                <button type="button" role="tab" class="scope-tab" [class.active]="alcanceMetricas() === 'Postulante'" (click)="alcanceMetricas.set('Postulante')">
+                  Postulantes <span>{{ countPostulantesExternos() }}</span>
+                </button>
+                <button type="button" role="tab" class="scope-tab" [class.active]="alcanceMetricas() === 'CambioPuesto'" (click)="alcanceMetricas.set('CambioPuesto')">
+                  Trabajadores <span>{{ countTrabajadoresInternos() }}</span>
+                </button>
+              </div>
+            </div>
             <!-- Tarjetas resumen de postulantes y demografía -->
             <div class="metrics-grid">
               <div class="metric-card">
                 <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span class="metric-num">{{ postulantes().length }}</span>
-                <span class="metric-title">Postulantes Totales</span>
+                <span class="metric-num">{{ baseMetricas().length }}</span>
+                <span class="metric-title">{{ alcanceMetricas() === 'CambioPuesto' ? 'Trabajadores Evaluados' : 'Postulantes Totales' }}</span>
               </div>
               <div class="metric-card accent-blue">
                 <svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 M12 7v5l3 2 M17 3v4h4"/></svg>
@@ -311,7 +323,7 @@ import {
         <div class="charts-grid">
           <div class="chart-card funnel-card">
             <div class="chart-header"><h3>Embudo del proceso de evaluación</h3><span class="chart-sub">Avance de los postulantes registrados</span></div>
-            <div class="funnel-row"><div class="funnel-shape funnel-total">{{ postulantes().length }}</div><span><strong>Postulantes registrados</strong><small>Total del proceso</small></span></div>
+            <div class="funnel-row"><div class="funnel-shape funnel-total">{{ baseMetricas().length }}</div><span><strong>Postulantes registrados</strong><small>Total del proceso</small></span></div>
             <div class="funnel-row"><div class="funnel-shape funnel-start">{{ postulantesIniciados() }}</div><span><strong>Evaluaciones iniciadas</strong><small>Al menos una prueba iniciada</small></span></div>
             <div class="funnel-row"><div class="funnel-shape funnel-done">{{ totalCompletados() }}</div><span><strong>Evaluaciones finalizadas</strong><small>Completaron todas las pruebas</small></span></div>
           </div>
@@ -337,7 +349,7 @@ import {
                     transform="rotate(-90 70 70)"
                   />
                 }
-                <text x="70" y="66" text-anchor="middle" class="donut-total-num">{{ postulantes().length }}</text>
+                <text x="70" y="66" text-anchor="middle" class="donut-total-num">{{ baseMetricas().length }}</text>
                 <text x="70" y="83" text-anchor="middle" class="donut-total-lbl">Total</text>
               </svg>
               <div class="donut-legend">
@@ -735,7 +747,12 @@ import {
                         aria-hidden="true"
                       >{{ inicialesPersona(p.nombreCompleto) }}</span>
                       <div class="person-meta">
-                        <span class="cand-name">{{ p.nombreCompleto }}</span>
+                        <span class="cand-name">
+                          {{ p.nombreCompleto }}
+                          @if (postulantesWebIds().has(p.id)) {
+                            <span class="web-origin-badge" title="Ingresó mediante solicitud en línea aprobada por RR. HH.">Web</span>
+                          }
+                        </span>
                         <span class="cand-sub">{{ p.email }}</span>
                       </div>
                     </div>
@@ -893,7 +910,12 @@ import {
                         aria-hidden="true"
                       >{{ inicialesPersona(p.nombreCompleto) }}</span>
                       <div class="person-meta">
-                        <span class="cand-name">{{ p.nombreCompleto }}</span>
+                        <span class="cand-name">
+                          {{ p.nombreCompleto }}
+                          @if (postulantesWebIds().has(p.id)) {
+                            <span class="web-origin-badge" title="Ingresó mediante solicitud en línea aprobada por RR. HH.">Web</span>
+                          }
+                        </span>
                         <span class="cand-sub">{{ p.email }}</span>
                       </div>
                     </div>
@@ -1144,7 +1166,11 @@ import {
       }
           <!-- TAB 4: INDICADORES (Excel / CSV temporal) -->
           @if (tabActiva() === 'solicitudes') {
-        <app-solicitudes-bandeja (onActualizado)="solicitudesPendientes.set($event); cargarTodo()"></app-solicitudes-bandeja>
+        <app-solicitudes-bandeja
+          (onActualizado)="solicitudesPendientes.set($event); cargarTodo()"
+          (idsWebCargados)="actualizarIdsWeb($event)"
+          (verExpediente)="irAExpedienteDesdeSolicitud($event)"
+        ></app-solicitudes-bandeja>
       }
 
       @if (tabActiva() === 'areas-puestos') {
@@ -1551,6 +1577,14 @@ import {
       .modal-footer { flex-direction: column-reverse; align-items: stretch; gap: 0.5rem; }
       .modal-footer button { width: 100%; justify-content: center; }
     }
+    .metrics-scope-bar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .metrics-scope-bar .resumen-title { margin-bottom: 0; }
+    .scope-tabs { display: inline-flex; background: #eef2f7; border: 1px solid #d7e0eb; border-radius: 10px; padding: 0.22rem; gap: 0.22rem; }
+    .scope-tab { border: none; background: transparent; color: #475569; font-size: 0.8rem; font-weight: 700; padding: 0.42rem 0.85rem; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.42rem; transition: all 0.15s ease; }
+    .scope-tab span { background: rgba(15, 23, 42, 0.08); color: #334155; font-size: 0.72rem; font-weight: 800; padding: 0.08rem 0.42rem; border-radius: 999px; }
+    .scope-tab.active { background: #163b68; color: #fff; box-shadow: 0 2px 6px rgba(22, 59, 104, 0.22); }
+    .scope-tab.active span { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .web-origin-badge { display: inline-flex; align-items: center; margin-left: 0.38rem; padding: 0.08rem 0.42rem; border-radius: 999px; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; background: #eff6ff; color: #163b68; border: 1px solid #bfdbfe; vertical-align: middle; }
   `]
 })
 export class AdminPanelComponent implements OnInit {
@@ -1636,31 +1670,45 @@ export class AdminPanelComponent implements OnInit {
     puestoDestino: ''
   };
 
-  totalBloqueados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Bloqueado').length);
-  totalAbandono = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Abandono').length);
-  porcentajeAbandono = computed(() => this.postulantes().length ? Math.round(this.totalAbandono() * 100 / this.postulantes().length) : 0);
-  totalCompletados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'Completado').length);
-  totalEnProceso = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'En proceso').length);
-  totalNoIniciados = computed(() => this.postulantes().filter(p => p.estadoGeneral === 'No iniciado').length);
-  pruebasAsignadas = computed(() => this.postulantes().reduce((total, p) => total + p.totalPruebas, 0));
-  pruebasCompletadas = computed(() => this.postulantes().reduce((total, p) => total + p.pruebasCompletadas, 0));
-  porcentajeBloqueados = computed(() => this.postulantes().length ? Math.round(this.totalBloqueados() * 100 / this.postulantes().length) : 0);
-  postulantesIniciados = computed(() => this.postulantes().filter(p => !!p.fechaInicioEvaluacion || p.pruebasCompletadas > 0 || p.pruebasEnCurso > 0).length);
+  alcanceMetricas = signal<'Postulante' | 'CambioPuesto'>('Postulante');
+  postulantesWebIds = signal<Set<string>>(new Set());
+  countPostulantesExternos = computed(() => this.postulantes().filter(p => (p.modalidad ?? 'Postulante') !== 'CambioPuesto').length);
+  countTrabajadoresInternos = computed(() => this.postulantes().filter(p => p.modalidad === 'CambioPuesto').length);
+  baseMetricas = computed(() =>
+    this.alcanceMetricas() === 'CambioPuesto'
+      ? this.postulantes().filter(p => p.modalidad === 'CambioPuesto')
+      : this.postulantes().filter(p => (p.modalidad ?? 'Postulante') !== 'CambioPuesto')
+  );
+  private reporteFilasMetricas = computed(() => {
+    const ids = new Set(this.baseMetricas().map(p => p.dni));
+    return this.reporteFilas().filter(r => ids.has(r.dni));
+  });
+
+  totalBloqueados = computed(() => this.baseMetricas().filter(p => p.estadoGeneral === 'Bloqueado').length);
+  totalAbandono = computed(() => this.baseMetricas().filter(p => p.estadoGeneral === 'Abandono').length);
+  porcentajeAbandono = computed(() => this.baseMetricas().length ? Math.round(this.totalAbandono() * 100 / this.baseMetricas().length) : 0);
+  totalCompletados = computed(() => this.baseMetricas().filter(p => p.estadoGeneral === 'Completado').length);
+  totalEnProceso = computed(() => this.baseMetricas().filter(p => p.estadoGeneral === 'En proceso').length);
+  totalNoIniciados = computed(() => this.baseMetricas().filter(p => p.estadoGeneral === 'No iniciado').length);
+  pruebasAsignadas = computed(() => this.baseMetricas().reduce((total, p) => total + p.totalPruebas, 0));
+  pruebasCompletadas = computed(() => this.baseMetricas().reduce((total, p) => total + p.pruebasCompletadas, 0));
+  porcentajeBloqueados = computed(() => this.baseMetricas().length ? Math.round(this.totalBloqueados() * 100 / this.baseMetricas().length) : 0);
+  postulantesIniciados = computed(() => this.baseMetricas().filter(p => !!p.fechaInicioEvaluacion || p.pruebasCompletadas > 0 || p.pruebasEnCurso > 0).length);
 
   tasaFinalizacion = computed(() => {
-    const total = this.postulantes().length;
+    const total = this.baseMetricas().length;
     return total > 0 ? Math.round((this.totalCompletados() / total) * 100) : 0;
   });
 
   tiempoPromedioGlobal = computed(() => {
-    const fin = this.reporteFilas().filter(r => r.estadoPrueba === 'Completado' && r.minutosUtilizados > 0);
+    const fin = this.reporteFilasMetricas().filter(r => r.estadoPrueba === 'Completado' && r.minutosUtilizados > 0);
     if (fin.length === 0) return '0.0';
     const sum = fin.reduce((acc, r) => acc + r.minutosUtilizados, 0);
     return (sum / fin.length).toFixed(1);
   });
 
   donutSegmentos = computed(() => {
-    const total = this.postulantes().length;
+    const total = this.baseMetricas().length;
     if (total === 0) return [];
     const circunferencia = 2 * Math.PI * 52;
     const defs = [
@@ -1689,7 +1737,7 @@ export class AdminPanelComponent implements OnInit {
   edadPromedio = computed(() => {
     const hoy = new Date();
     const edades: number[] = [];
-    for (const p of this.postulantes()) {
+    for (const p of this.baseMetricas()) {
       if (!p.fechaNacimiento) continue;
       const fn = new Date(p.fechaNacimiento);
       if (isNaN(fn.getTime())) continue;
@@ -1700,11 +1748,11 @@ export class AdminPanelComponent implements OnInit {
     }
     if (edades.length === 0) return { texto: '-', sub: 'Sin fechas de nacimiento' };
     const prom = (edades.reduce((a, b) => a + b, 0) / edades.length).toFixed(1);
-    return { texto: `${prom} años`, sub: `Basado en ${edades.length} postulante(s)` };
+    return { texto: `${prom} años`, sub: `Basado en ${edades.length} registro(s)` };
   });
 
   distribucionGenero = computed(() => {
-    const lista = this.postulantes();
+    const lista = this.baseMetricas();
     if (lista.length === 0) return [];
     let hombres = 0;
     let mujeres = 0;
@@ -1728,7 +1776,7 @@ export class AdminPanelComponent implements OnInit {
 
   topPuestos = computed(() => {
     const mapa = new Map<string, number>();
-    for (const p of this.postulantes()) {
+    for (const p of this.baseMetricas()) {
       const puesto = p.puesto?.trim() || 'Sin puesto';
       mapa.set(puesto, (mapa.get(puesto) ?? 0) + 1);
     }
@@ -1742,7 +1790,7 @@ export class AdminPanelComponent implements OnInit {
 
   topAreas = computed(() => {
     const mapa = new Map<string, number>();
-    for (const p of this.postulantes()) {
+    for (const p of this.baseMetricas()) {
       const area = p.areaTrabajo?.trim() || 'Sin área';
       mapa.set(area, (mapa.get(area) ?? 0) + 1);
     }
@@ -1754,11 +1802,11 @@ export class AdminPanelComponent implements OnInit {
     return sorted.map(s => ({ ...s, pctMax: Math.round((s.count / max) * 100) }));
   });
 
-  topFuentes = computed(() => resumenFuentes(this.postulantes()));
+  topFuentes = computed(() => resumenFuentes(this.baseMetricas()));
 
   metricasPruebas = computed(() => {
     const mapa = new Map<string, { total: number; completadas: number; sumMin: number }>();
-    for (const r of this.reporteFilas()) {
+    for (const r of this.reporteFilasMetricas()) {
       const nombre = r.prueba || 'Prueba';
       const entry = mapa.get(nombre) ?? { total: 0, completadas: 0, sumMin: 0 };
       entry.total += 1;
@@ -1778,14 +1826,14 @@ export class AdminPanelComponent implements OnInit {
   });
 
   postulantesAlerta = computed(() =>
-    this.postulantes()
+    this.baseMetricas()
       .filter(p => p.estadoGeneral === 'Bloqueado' || p.estadoGeneral === 'Abandono' || p.estadoEnvioCorreo !== 'Enviado')
       .slice(0, 8)
   );
 
   actividadEncargados = computed(() => {
     const mapa = new Map<string, { total: number; completados: number }>();
-    for (const p of this.postulantes()) {
+    for (const p of this.baseMetricas()) {
       const nombre = p.encargado?.trim() || 'Administrador RR. HH.';
       const entry = mapa.get(nombre) ?? { total: 0, completados: 0 };
       entry.total += 1;
@@ -1913,13 +1961,36 @@ export class AdminPanelComponent implements OnInit {
       next: (p) => this.postulantes.set(p),
       error: (err) => this.mostrarMensaje(err?.error?.mensaje || 'No se pudo cargar postulantes.', true)
     });
-    this.solicitudesService.contarPendientes().subscribe({
-      next: (r) => this.solicitudesPendientes.set(r.pendientes),
-      error: () => {}
+    this.solicitudesService.listar().subscribe({
+      next: (list) => {
+        this.solicitudesPendientes.set(list.filter(i => i.estado === 'Pendiente').length);
+        this.actualizarIdsWeb(list.map(i => i.postulanteCreadoId).filter((id): id is string => Boolean(id)));
+      },
+      error: () => {
+        this.solicitudesService.contarPendientes().subscribe({
+          next: (r) => this.solicitudesPendientes.set(r.pendientes),
+          error: () => {}
+        });
+      }
     });
     this.rrhhService.obtenerReporteExportar().subscribe({
       next: (r) => this.reporteFilas.set(r),
       error: () => {}
+    });
+  }
+
+  actualizarIdsWeb(ids: string[]): void {
+    this.postulantesWebIds.set(new Set(ids));
+  }
+
+  irAExpedienteDesdeSolicitud(ev: { postulanteId: string; dni: string }): void {
+    this.tabActiva.set('postulantes');
+    this.estadoPostulanteFiltro.set('Todos');
+    this.busquedaPostulante.set(ev.dni);
+    this.paginaPostulantes.set(1);
+    this.rrhhService.obtenerDetalle(ev.postulanteId).subscribe({
+      next: (det) => this.postulanteExpedienteDetalle.set(det),
+      error: () => this.mostrarMensaje(`Se filtró el postulante DNI ${ev.dni}, pero no se pudo abrir su expediente.`, true)
     });
   }
 

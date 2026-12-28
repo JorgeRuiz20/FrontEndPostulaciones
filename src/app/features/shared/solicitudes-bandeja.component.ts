@@ -139,6 +139,10 @@ interface PruebaItem {
                       <span class="motivo-preview" [title]="s.motivoRechazo || ''">
                         {{ s.motivoRechazo || 'Sin motivo' }}
                       </span>
+                    } @else if (s.postulanteCreadoId) {
+                      <button type="button" class="btn-ver-exp" (click)="abrirExpediente(s)" title="Abrir expediente en el módulo Postulantes">
+                        Ver expediente →
+                      </button>
                     } @else {
                       <span class="approved-note">Enviado a pruebas</span>
                     }
@@ -349,6 +353,8 @@ interface PruebaItem {
     .btn-danger-solid { background: #dc2626; color: #fff; border: 0; border-radius: 6px; padding: 0.7rem 1.25rem; font-weight: 700; cursor: pointer; }
     .btn-danger-solid:hover:not(:disabled) { background: #b91c1c; }
     .btn-danger-solid:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ver-exp { background: #eff6ff; color: #163b68; border: 1px solid #bfdbfe; border-radius: 999px; padding: 0.34rem 0.78rem; font-size: 0.75rem; font-weight: 800; cursor: pointer; white-space: nowrap; transition: all 0.15s ease; }
+    .btn-ver-exp:hover { background: #163b68; color: #fff; border-color: #163b68; }
   `]
 })
 export class SolicitudesBandejaComponent implements OnInit {
@@ -356,6 +362,8 @@ export class SolicitudesBandejaComponent implements OnInit {
   private catalogoService = inject(CatalogoService);
 
   @Output() onActualizado = new EventEmitter<number>();
+  @Output() verExpediente = new EventEmitter<{ postulanteId: string; dni: string }>();
+  @Output() idsWebCargados = new EventEmitter<string[]>();
 
   readonly maxFilasPorPagina = MAX_FILAS_POR_PAGINA;
   readonly rangoPaginacion = rangoPaginacion;
@@ -429,12 +437,18 @@ export class SolicitudesBandejaComponent implements OnInit {
         this.solicitudes.set(items);
         this.cargando.set(false);
         this.onActualizado.emit(items.filter(i => i.estado === 'Pendiente').length);
+        this.idsWebCargados.emit(items.map(i => i.postulanteCreadoId).filter((id): id is string => Boolean(id)));
       },
       error: err => {
         this.cargando.set(false);
         this.mostrar(err?.error?.mensaje || 'No se pudieron cargar las solicitudes.', true);
       }
     });
+  }
+
+  abrirExpediente(s: SolicitudPostulacionDto): void {
+    if (!s.postulanteCreadoId) return;
+    this.verExpediente.emit({ postulanteId: s.postulanteCreadoId, dni: s.dni });
   }
 
   abrirAprobar(s: SolicitudPostulacionDto): void {
