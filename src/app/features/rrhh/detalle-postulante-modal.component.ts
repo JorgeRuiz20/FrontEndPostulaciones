@@ -190,8 +190,8 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
 
               <div *ngIf="mostrandoReenvio() && puedeReenviarPrueba(evAct)" class="reenviar-panel">
                 <p class="reenviar-desc">
-                  Se agregará un <strong>nuevo intento</strong> de <strong>{{ evAct.tituloPrueba }}</strong> en este mismo expediente.
-                  Los datos personales, CV y resultados anteriores permanecerán intactos.
+                  Se reiniciará <strong>{{ evAct.tituloPrueba }}</strong> en este mismo expediente (<strong>se sobrescribirá su resultado anterior</strong>, sin crear otra prueba aparte).
+                  Los datos personales, CV y demás pruebas permanecerán intactos.
                 </p>
                 <p *ngIf="postulante.accesoBloqueado" class="reenviar-warn">
                   El acceso está bloqueado. Si deseas enviar el correo, primero restablece el acceso desde la lista de RR. HH.
@@ -1508,11 +1508,11 @@ export class DetallePostulanteModalComponent implements OnInit {
       return;
     }
     const ok = await this.confirmDialog.confirm({
-      title: 'Reenviar prueba en este expediente',
-      message: `¿Habilitar un nuevo intento de "${ev.tituloPrueba}" para ${this.postulante.nombres} ${this.postulante.apellidos}?`,
+      title: 'Reenviar y sobrescribir prueba',
+      message: `¿Reiniciar "${ev.tituloPrueba}" para ${this.postulante.nombres} ${this.postulante.apellidos}?`,
       detail: this.reenvioEnviarCorreo
-        ? 'Se conservará el resultado anterior y se enviará un correo con nueva contraseña y plazo de 24 h.'
-        : 'Se conservará el resultado anterior y NO se enviará correo automáticamente.',
+        ? 'Se sobrescribirá el resultado anterior de esta prueba (las demás pruebas, datos y CV no cambian) y se enviará correo con nueva contraseña y plazo de 24 h.'
+        : 'Se sobrescribirá el resultado anterior de esta prueba (las demás pruebas, datos y CV no cambian) y NO se enviará correo automáticamente.',
       confirmText: 'Sí, reenviar prueba',
       variant: 'primary'
     });
