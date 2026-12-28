@@ -204,7 +204,7 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
     .access-copy p { margin-top:.7rem; color:#4b5c70; line-height:1.45; }.access-copy strong { color:#ef7100; }
     .access-button { white-space:nowrap; }
     @media(max-width:1050px) { .activities-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .access-icon { display:none; } }
-    @media(max-width:700px) { .activities-section { padding:1.4rem 1rem; } .activities-grid { grid-template-columns:1fr; } .access-cta { flex-wrap:wrap; gap:1rem; padding:1rem; } .access-person { flex:0 0 90px; min-height:145px; border-radius:14px; } .access-copy { flex:1 1 160px; } .access-button { width:100%; } }
+    @media(max-width:700px) { .activities-section { padding:1.4rem 1rem; } .activities-grid { grid-template-columns:1fr; } .access-cta { flex-wrap:wrap; align-items:center; gap:.9rem; padding:.95rem 1rem; } .access-person { flex:0 0 112px; width:112px; aspect-ratio:1.09; height:auto; min-height:0; align-self:center; border-radius:14px; background:linear-gradient(158deg,#fff4e9 52%,#ff8a08 52%); } .access-copy { flex:1 1 160px; } .access-button { width:100%; } }
     .profiles-section { max-width:1600px; width:100%; margin:0 auto; padding:1.2rem 1.4rem 1.4rem; border-radius:20px; background:linear-gradient(115deg,#fff7f1,#fffdfb); border:1px solid #ffe5d6; box-shadow:0 8px 28px #1628420c; }
     .profiles-heading { text-align:center; margin-bottom:1.1rem; }
     .profiles-heading h2 { color:#ec6b00; text-transform:uppercase; font-size:clamp(1.2rem,1.8vw,1.75rem); font-weight:850; line-height:1.15; }
@@ -338,6 +338,12 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
       .hero-bar-actions button {
         width: 100%;
         justify-content: center;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .hero-bar-highlights {
+        display: none;
       }
     }
 
