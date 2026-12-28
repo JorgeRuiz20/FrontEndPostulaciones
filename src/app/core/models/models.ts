@@ -89,6 +89,20 @@ export interface AsignacionPruebaConfig {
   minutosDuracion: number;
 }
 
+export interface ReenviarPruebaRequest {
+  codigoPrueba: string;
+  minutosDuracion: number;
+  enviarCorreo: boolean;
+}
+
+export interface ReenviarPruebaResponse {
+  evaluacionId: string;
+  codigoPrueba: string;
+  tituloPrueba: string;
+  correoEnviado: boolean;
+  mensaje: string;
+}
+
 export interface CrearPostulanteRequest {
   tipoPostulante: string;
   areaTrabajo: string;

@@ -7,6 +7,8 @@ import {
   DetallePostulanteDto,
   CrearPostulanteRequest,
   AsignacionPruebaConfig,
+  ReenviarPruebaRequest,
+  ReenviarPruebaResponse,
   ReporteFilaExcelDto
 } from '../models/models';
 
@@ -34,6 +36,10 @@ export class RRHHService {
 
   asignarPruebas(postulanteId: string, pruebas: AsignacionPruebaConfig[]): Observable<{ asignadas: number }> {
     return this.http.post<{ asignadas: number }>(`${this.apiUrl}/postulantes/${postulanteId}/pruebas`, pruebas);
+  }
+
+  reenviarPrueba(postulanteId: string, request: ReenviarPruebaRequest): Observable<ReenviarPruebaResponse> {
+    return this.http.post<ReenviarPruebaResponse>(`${this.apiUrl}/postulantes/${postulanteId}/reenviar-prueba`, request);
   }
 
   reenviarAcceso(postulanteId: string): Observable<{ enviado: boolean; mensaje: string }> {

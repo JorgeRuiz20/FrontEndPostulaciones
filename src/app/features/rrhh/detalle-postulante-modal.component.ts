@@ -170,6 +170,48 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
               </div>
             </div>
 
+            <!-- Reenviar esta prueba (nuevo intento en el mismo expediente) -->
+            <div class="reenviar-prueba-bar" *ngIf="evaluacionActiva() as evAct">
+              <div class="reenviar-bar-top">
+                <button
+                  *ngIf="puedeReenviarPrueba(evAct)"
+                  type="button"
+                  class="btn-reenviar-prueba"
+                  (click)="abrirReenvioPrueba(evAct)">
+                  {{ mostrandoReenvio() ? 'Cancelar reenvío' : '↻ Reenviar esta prueba' }}
+                </button>
+                <span *ngIf="evAct.estado === 'Completado' && !puedeReenviarPrueba(evAct)" class="reenvio-hint">
+                  Ya existe un intento pendiente o en curso de esta prueba en este expediente.
+                </span>
+                <span *ngIf="mensajeReenvio()" class="reenvio-msg" [class.reenvio-err]="errorReenvio()" role="status">
+                  {{ mensajeReenvio() }}
+                </span>
+              </div>
+
+              <div *ngIf="mostrandoReenvio() && puedeReenviarPrueba(evAct)" class="reenviar-panel">
+                <p class="reenviar-desc">
+                  Se agregará un <strong>nuevo intento</strong> de <strong>{{ evAct.tituloPrueba }}</strong> en este mismo expediente.
+                  Los datos personales, CV y resultados anteriores permanecerán intactos.
+                </p>
+                <p *ngIf="postulante.accesoBloqueado" class="reenviar-warn">
+                  El acceso está bloqueado. Si deseas enviar el correo, primero restablece el acceso desde la lista de RR. HH.
+                </p>
+                <div class="reenviar-controls">
+                  <label class="reenviar-field">
+                    Duración (min):
+                    <input type="number" min="1" max="120" [(ngModel)]="reenvioMinutos" [disabled]="reenviando()" />
+                  </label>
+                  <label class="reenviar-chk">
+                    <input type="checkbox" [(ngModel)]="reenvioEnviarCorreo" [disabled]="reenviando()" />
+                    <span>Enviar correo de acceso con nueva contraseña (renueva plazo de 24 h)</span>
+                  </label>
+                  <button type="button" class="btn-primary" (click)="confirmarReenvioPrueba(evAct)" [disabled]="reenviando()">
+                    {{ reenviando() ? 'Reenviando...' : 'Confirmar reenvío' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- Desglose de respuestas según la prueba -->
             <div class="respuestas-content-card">
               
@@ -1362,6 +1404,20 @@ import { HoraPeruPipe } from '../../core/pipes/hora-peru.pipe';
     .eval-mini-card .tab-badge { justify-self: end; white-space: nowrap; }
     .eval-mini-card:focus-visible { outline: 3px solid #2863a9; outline-offset: -3px; }
     .eval-summary-header { background: #f3f6fb; border-color: #dde5f0; }
+    .reenviar-prueba-bar { margin: .75rem 0 1rem; display: flex; flex-direction: column; gap: .6rem; }
+    .reenviar-bar-top { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .btn-reenviar-prueba { padding: .48rem .95rem; border-radius: 8px; border: 1px solid #f2a65d; background: #fff7ed; color: #c2410c; font-size: .85rem; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+    .btn-reenviar-prueba:hover { background: #ffedd5; border-color: #F58426; }
+    .reenvio-hint { font-size: .82rem; color: #64748b; font-style: italic; }
+    .reenvio-msg { font-size: .84rem; font-weight: 600; color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: .35rem .7rem; border-radius: 6px; }
+    .reenvio-msg.reenvio-err { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+    .reenviar-panel { background: #fffaf5; border: 1px solid #fed7aa; border-radius: 10px; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .65rem; }
+    .reenviar-desc { margin: 0; font-size: .86rem; color: #334155; line-height: 1.45; }
+    .reenviar-warn { margin: 0; font-size: .83rem; font-weight: 600; color: #9a3412; background: #ffedd5; padding: .45rem .7rem; border-radius: 6px; }
+    .reenviar-controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .reenviar-field { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 700; color: #1e293b; }
+    .reenviar-field input[type="number"] { width: 76px; padding: .38rem .5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: .85rem; }
+    .reenviar-chk { display: inline-flex; align-items: center; gap: .45rem; font-size: .84rem; font-weight: 600; color: #334155; cursor: pointer; }
     @media (max-width: 640px) {
       .exp-header-title { gap: .6rem; flex-wrap: wrap; }
       .exp-brand { font-size: 1rem; padding-right: .6rem; }
@@ -1417,6 +1473,73 @@ export class DetallePostulanteModalComponent implements OnInit {
   asignando = signal(false);
   mensajeAsignacion = signal('');
   pruebasDisponibles: Array<{ codigo: string; titulo: string; minutos: number; seleccionada: boolean }> = [];
+
+  mostrandoReenvio = signal(false);
+  reenviando = signal(false);
+  mensajeReenvio = signal('');
+  errorReenvio = signal(false);
+  reenvioMinutos = 20;
+  reenvioEnviarCorreo = true;
+
+  puedeReenviarPrueba(ev: DetalleEvaluacionPostulanteDto): boolean {
+    if (ev.estado !== 'Completado') return false;
+    return !this.postulante.evaluaciones.some(e =>
+      e.codigoPrueba.toUpperCase() === ev.codigoPrueba.toUpperCase() && e.estado !== 'Completado'
+    );
+  }
+
+  abrirReenvioPrueba(ev: DetalleEvaluacionPostulanteDto): void {
+    this.mensajeReenvio.set('');
+    this.errorReenvio.set(false);
+    if (this.mostrandoReenvio()) {
+      this.mostrandoReenvio.set(false);
+      return;
+    }
+    this.reenvioMinutos = ev.minutosDuracion || 20;
+    this.reenvioEnviarCorreo = !this.postulante.accesoBloqueado;
+    this.mostrandoReenvio.set(true);
+  }
+
+  async confirmarReenvioPrueba(ev: DetalleEvaluacionPostulanteDto): Promise<void> {
+    if (this.reenviando()) return;
+    if (!Number.isInteger(this.reenvioMinutos) || this.reenvioMinutos < 1 || this.reenvioMinutos > 120) {
+      this.errorReenvio.set(true);
+      this.mensajeReenvio.set('Ingresa una duración válida entre 1 y 120 minutos.');
+      return;
+    }
+    const ok = await this.confirmDialog.confirm({
+      title: 'Reenviar prueba en este expediente',
+      message: `¿Habilitar un nuevo intento de "${ev.tituloPrueba}" para ${this.postulante.nombres} ${this.postulante.apellidos}?`,
+      detail: this.reenvioEnviarCorreo
+        ? 'Se conservará el resultado anterior y se enviará un correo con nueva contraseña y plazo de 24 h.'
+        : 'Se conservará el resultado anterior y NO se enviará correo automáticamente.',
+      confirmText: 'Sí, reenviar prueba',
+      variant: 'primary'
+    });
+    if (!ok) return;
+
+    this.reenviando.set(true);
+    this.mensajeReenvio.set('');
+    this.errorReenvio.set(false);
+    this.rrhh.reenviarPrueba(this.postulante.id, {
+      codigoPrueba: ev.codigoPrueba,
+      minutosDuracion: this.reenvioMinutos,
+      enviarCorreo: this.reenvioEnviarCorreo
+    }).subscribe({
+      next: res => {
+        this.reenviando.set(false);
+        this.mostrandoReenvio.set(false);
+        this.errorReenvio.set(false);
+        this.mensajeReenvio.set(res.mensaje);
+        this.onAsignadas.emit();
+      },
+      error: err => {
+        this.reenviando.set(false);
+        this.errorReenvio.set(true);
+        this.mensajeReenvio.set(err?.error?.mensaje || 'No se pudo reenviar la prueba. Inténtalo nuevamente.');
+      }
+    });
+  }
 
   abrirAsignacion(): void {
     if (this.mostrandoAsignacion()) { this.mostrandoAsignacion.set(false); return; }
