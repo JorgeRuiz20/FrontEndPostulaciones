@@ -1632,11 +1632,18 @@ export class IndicadoresExcelComponent {
     await wb.xlsx.load(await file.arrayBuffer());
     for (const ws of wb.worksheets) {
       const matrix: string[][] = [];
+      const colCount = Math.max(ws.columnCount, ws.actualColumnCount);
       ws.eachRow({ includeEmpty: false }, row => {
-        const vals = row.values as unknown[];
         const arr: string[] = [];
-        for (let i = 1; i < vals.length; i++) arr.push(this.extraerTextoCelda(vals[i]).trim());
-        matrix.push(arr);
+        for (let i = 1; i <= colCount; i++) {
+          const cell = row.getCell(i);
+          if (cell.isMerged && cell.master && cell.master.address !== cell.address) {
+            arr.push('');
+          } else {
+            arr.push(this.extraerTextoCelda(cell.value).trim());
+          }
+        }
+        if (arr.some(c => c.length > 0)) matrix.push(arr);
       });
       const rows = this.construirFilasDesdeMatriz(matrix);
       if (rows.length) this.workbookSheets.set(ws.name, rows);
@@ -1676,14 +1683,26 @@ export class IndicadoresExcelComponent {
 
   private construirFilasDesdeMatriz(matrix: string[][]): Array<Record<string, string>> {
     if (matrix.length < 2) return [];
-    const kws = ['PLANILLA', 'CODIGO', 'TRABAJADOR', 'FECHA DE INGRESO', 'ACTIVO', 'CARGO', 'AREA', 'DNI', 'SEXO', 'EDAD'];
+    const kws = ['PLANILLA', 'CODIGO', 'TRABAJADOR', 'FECHA DE INGRESO', 'FECHA DE CESE', 'ACTIVO', 'CARGO', 'AREA', 'DNI', 'SEXO', 'EDAD', 'UNIDAD DE NEGOCIO', 'NIVEL EDUCATIVO'];
     let headerIdx = 0, bestScore = -1;
     for (let i = 0; i < Math.min(15, matrix.length); i++) {
-      const nonEmpty = matrix[i].filter(c => c.trim().length > 0);
-      const score = nonEmpty.filter(c => kws.some(k => this.normalizar(c).includes(k))).length * 10 + nonEmpty.length;
-      if (score > bestScore && nonEmpty.length >= 2) { bestScore = score; headerIdx = i; }
+      const nonEmpty = matrix[i].map(c => c.trim()).filter(Boolean);
+      const uniqueNorm = new Set(nonEmpty.map(c => this.normalizar(c)));
+      if (uniqueNorm.size < 2) continue;
+      // Contar cada palabra clave solo una vez y priorizar encabezados con valores distintos (ignora títulos combinados)
+      const kwMatches = kws.filter(k =>
+        Array.from(uniqueNorm).some(u => u === k || (u.length <= 30 && u.includes(k)))
+      ).length;
+      const score = kwMatches * 10 + uniqueNorm.size;
+      if (score > bestScore) { bestScore = score; headerIdx = i; }
     }
-    const headers = matrix[headerIdx].map((h, i) => h.trim() || `Columna_${i + 1}`);
+    const seen = new Map<string, number>();
+    const headers = matrix[headerIdx].map((h, i) => {
+      const base = h.trim() || `Columna_${i + 1}`;
+      const count = (seen.get(base) ?? 0) + 1;
+      seen.set(base, count);
+      return count === 1 ? base : `${base}_${count}`;
+    });
     const codIdx = headers.findIndex(h => this.normalizar(h) === 'CODIGO');
     const trabIdx = headers.findIndex(h => this.normalizar(h).includes('TRABAJADOR'));
     const estIdx = headers.findIndex(h => { const u = this.normalizar(h); return u === 'ACTIVO' || u === 'ESTADO'; });
