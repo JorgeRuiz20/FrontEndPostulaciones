@@ -561,9 +561,36 @@ export interface ResultadoImportacionVacantesDto {
   mensaje: string;
 }
 
+export interface VacanteSeccionDto {
+  titulo: string;
+  contenido: string[];
+}
+
+export interface VacantePublicacionDto {
+  id: number;
+  slug: string;
+  area: string;
+  puesto: string;
+  perfil: PerfilVacante | string;
+  activa: boolean;
+  secciones: VacanteSeccionDto[];
+  fechaActualizacion: string;
+}
+
+export interface GuardarPublicacionPortadaRequest {
+  slug?: string;
+  area: string;
+  puesto: string;
+  perfil: PerfilVacante | string;
+  activa: boolean;
+  secciones: VacanteSeccionDto[];
+}
+
 export interface VacantePortadaPuestoDto {
   id: number;
+  slug: string;
   nombre: string;
+  secciones: VacanteSeccionDto[];
 }
 
 export interface VacantePortadaAreaDto {

@@ -107,7 +107,19 @@ type PerfilCatalogo = 'Administrativo' | 'Operativo' | 'Practicante';
                     <ul>
                       @for (puesto of area.puestos; track puesto.id) {
                         <li class="puesto-row">
-                          <span class="puesto-nombre-txt">{{ puesto.nombre }}</span>
+                          @if (puesto.secciones && puesto.secciones.length > 0) {
+                            <details class="vacante-detalle">
+                              <summary>{{ puesto.nombre }}</summary>
+                              @for (seccion of puesto.secciones; track seccion.titulo) {
+                                <div class="vacante-seccion">
+                                  <h4>{{ seccion.titulo }}</h4>
+                                  <ul>@for (linea of seccion.contenido; track $index) { <li>{{ linea }}</li> }</ul>
+                                </div>
+                              }
+                            </details>
+                          } @else {
+                            <span class="puesto-nombre-txt">{{ puesto.nombre }}</span>
+                          }
                           <a
                             class="btn-postular-puesto"
                             routerLink="/postular"
@@ -847,10 +859,10 @@ export class LandingComponent implements OnInit {
         // Respaldo estático si el backend aún no está disponible.
         const perfiles: PerfilCatalogo[] = ['Administrativo', 'Operativo', 'Practicante'];
         this.vacantesPortada.set(perfiles.map(perfil => {
-          const groups = new Map<string, { id: number; nombre: string }[]>();
+          const groups = new Map<string, { id: number; slug: string; nombre: string; secciones: { titulo: string; contenido: string[] }[] }[]>();
           VACANTES_PUBLICAS.filter(v => v.perfil === perfil).forEach((v, idx) => {
             const list = groups.get(v.area) ?? [];
-            list.push({ id: idx + 1, nombre: v.puesto });
+            list.push({ id: idx + 1, slug: v.id, nombre: v.puesto, secciones: v.secciones });
             groups.set(v.area, list);
           });
           return {
