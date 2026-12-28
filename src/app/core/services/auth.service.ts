@@ -230,7 +230,8 @@ export class AuthService {
     const clave = evaluacionId && id ? `hialpesa_borrador_${id}_${evaluacionId}` : null;
     return this.http.post(`${this.apiUrl}/cerrar-sesion`, {
       evaluacionId: evaluacionId || null,
-      respuestasJson: respuestasJson || null
+      respuestasJson: respuestasJson || null,
+      esInfraccionPestana: true
     }, { withCredentials: true }).pipe(
       tap({
         next: () => {

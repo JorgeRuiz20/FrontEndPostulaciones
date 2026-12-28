@@ -63,7 +63,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Fecha de nacimiento *</label>
             <input type="date" [(ngModel)]="fechaNacimiento" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;" />
           </div>
-          <div>
+          <div *ngIf="!generoYaRegistrado()">
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">Género *</label>
             <select [(ngModel)]="genero" required style="width:100%;padding:0.6rem;border:1px solid #cbd5e1;border-radius:6px;">
               <option value="">Seleccione género</option>
@@ -581,6 +581,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   errorFicha = signal<string | null>(null);
   fechaNacimiento = '';
   genero = '';
+  generoYaRegistrado = signal(false);
   formacionAcademica = '';
   especialidad = '';
   celular = '';
@@ -608,6 +609,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
         this.fichaCompleta.set(f.fichaCompleta);
         this.fechaNacimiento = f.fechaNacimiento ?? '';
         this.genero = f.genero ?? '';
+        this.generoYaRegistrado.set(!!(f.genero ?? '').trim());
         this.formacionAcademica = f.formacionAcademica ?? '';
         this.especialidad = f.especialidad ?? '';
         this.celular = f.celular ?? '';
