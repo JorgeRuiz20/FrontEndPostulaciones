@@ -311,15 +311,19 @@ interface SeccionForm {
               </div>
             </div>
 
-            <div class="form-group">
-              <label for="pub-puesto">Título del puesto visible en inicio *</label>
-              <input id="pub-puesto" type="text" [(ngModel)]="formPub.puesto" maxlength="200" placeholder="Ej. Asistente de Recursos Humanos exp. en empresas industriales" data-no-uppercase />
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pub-puesto">Título del puesto visible en inicio *</label>
+                <input id="pub-puesto" type="text" [(ngModel)]="formPub.puesto" maxlength="200" placeholder="Ej. Asistente de Recursos Humanos exp. en empresas industriales" data-no-uppercase />
+              </div>
+              <div class="form-group">
+                <label for="pub-estado">Estado en inicio *</label>
+                <select id="pub-estado" [(ngModel)]="formPub.activa">
+                  <option [ngValue]="true">Visible (en pantalla de inicio)</option>
+                  <option [ngValue]="false">Desactivado (solo en catálogo)</option>
+                </select>
+              </div>
             </div>
-
-            <label class="chk-lbl">
-              <input type="checkbox" [(ngModel)]="formPub.activa" />
-              <span>Publicar inmediatamente en la pantalla de inicio</span>
-            </label>
 
             <div class="secciones-editor">
               <div class="secciones-head">
@@ -385,6 +389,16 @@ interface SeccionForm {
                 <option value="Practicante">Practicante</option>
               </select>
             </div>
+
+            @if (editandoId() && editandoPublicacionId()) {
+              <div class="form-group">
+                <label for="vac-form-estado">Estado en inicio</label>
+                <select id="vac-form-estado" [ngModel]="estadoPortadaForm()" (ngModelChange)="estadoPortadaForm.set($event)">
+                  <option value="Visible">Visible (en pantalla de inicio)</option>
+                  <option value="Desactivado">Desactivado (solo en catálogo)</option>
+                </select>
+              </div>
+            }
 
             @if (modalError()) {
               <div class="error-banner">{{ modalError() }}</div>
@@ -790,9 +804,14 @@ export class AreasPuestosManagerComponent implements OnInit {
   }
 
   // --- CRUD Catálogo General ---
+  editandoPublicacionId = signal<number | null>(null);
+  estadoPortadaForm = signal<'Visible' | 'Desactivado'>('Visible');
+  private estadoPortadaOriginal: 'Visible' | 'Desactivado' = 'Visible';
+
   abrirNuevo(): void {
     this.modalError.set(null);
     this.editandoId.set(null);
+    this.editandoPublicacionId.set(null);
     this.form = { area: '', puesto: '', perfil: 'Administrativo', visibleEnPortada: false };
     this.modalAbierto.set(true);
   }
@@ -800,6 +819,10 @@ export class AreasPuestosManagerComponent implements OnInit {
   abrirEditar(item: VacanteItemDto): void {
     this.modalError.set(null);
     this.editandoId.set(item.id);
+    this.editandoPublicacionId.set(item.publicacionId ?? null);
+    const est: 'Visible' | 'Desactivado' = item.estadoPortada === 'Visible' ? 'Visible' : 'Desactivado';
+    this.estadoPortadaForm.set(est);
+    this.estadoPortadaOriginal = est;
     this.form = {
       area: item.area,
       puesto: item.puesto,
@@ -824,9 +847,37 @@ export class AreasPuestosManagerComponent implements OnInit {
 
     this.guardando.set(true);
     const id = this.editandoId();
+    const pubId = this.editandoPublicacionId();
+    const nuevoEstado = this.estadoPortadaForm();
+    const cambioEstado = !!(id && pubId && nuevoEstado !== this.estadoPortadaOriginal);
     const obs = id ? this.service.actualizar(id, payload) : this.service.crear(payload);
     obs.subscribe({
       next: () => {
+        if (cambioEstado && pubId) {
+          const activar = nuevoEstado === 'Visible';
+          this.service.cambiarActivaPublicacion(pubId, activar).subscribe({
+            next: () => {
+              this.guardando.set(false);
+              this.modalAbierto.set(false);
+              this.mostrar(
+                activar
+                  ? 'Catálogo actualizado y publicación Visible en el inicio.'
+                  : 'Catálogo actualizado y publicación pasada a Desactivado.',
+                false
+              );
+              this.cargarPublicaciones();
+              this.cargar();
+            },
+            error: err => {
+              this.guardando.set(false);
+              this.modalAbierto.set(false);
+              this.mostrar(err?.error?.mensaje || 'Se guardó el registro, pero no se pudo cambiar el estado en inicio.', true);
+              this.cargarPublicaciones();
+              this.cargar();
+            }
+          });
+          return;
+        }
         this.guardando.set(false);
         this.modalAbierto.set(false);
         this.mostrar(id ? 'Catálogo actualizado.' : 'Puesto y área agregados al catálogo general.', false);
