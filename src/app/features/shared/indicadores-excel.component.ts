@@ -707,34 +707,77 @@ const CATALOGO_INDICADORES_RRHH = [
         }
 
         <!-- =============================================================== -->
-        <!-- PÁGINA 4: MATRIZ A–F Y TABLA DE REGISTROS FILTRADOS             -->
+        <!-- PÁGINA 4: MATRIZ A–F, AUTO-ACTIVABLES Y TABLA DE DATOS          -->
         <!-- =============================================================== -->
         @if (esDatasetRrhh() && pagina() === 'datos') {
           <section class="pa-card">
             <div class="pa-card-head">
               <div>
-                <h3>Matriz de Indicadores RR. HH. (A–F)</h3>
-                <small>Seguimiento del requerimiento de Paola Chacaliaza (10 indicadores)</small>
+                <h3>Módulos Auto-activables (Preparados para el futuro)</h3>
+                <small>Agrega cualquiera de estas columnas en tu Excel/CSV y el sistema activará los KPIs automáticamente sin reprogramar nada</small>
               </div>
+              <span class="pa-count-pill">{{ modulosActivosCount() }} de {{ modulosFuturos().length }} activos</span>
+            </div>
+            <div class="future-grid">
+              @for (mod of modulosFuturos(); track mod.titulo) {
+                <article class="future-card" [class.future-active]="mod.activo">
+                  <div class="future-head">
+                    <strong>{{ mod.titulo }}</strong>
+                    @if (mod.activo) {
+                      <span class="ind-pill-ok">✓ Activo</span>
+                    } @else {
+                      <span class="ind-pill-wait">Auto-activable</span>
+                    }
+                  </div>
+                  @if (mod.activo) {
+                    <div class="future-kpis">
+                      @for (m of mod.metricas; track m.label) {
+                        <div class="fk-row">
+                          <span>{{ m.label }}</span>
+                          <strong>{{ m.valor }}</strong>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="future-desc">{{ mod.descripcion }}</p>
+                    <div class="future-cols">
+                      @for (col of mod.columnasRequeridas; track col) {
+                        <code>{{ col }}</code>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          </section>
+
+          <section class="pa-card">
+            <div class="pa-card-head">
+              <div>
+                <h3>Matriz de Indicadores RR. HH. (A–F)</h3>
+                <small>Seguimiento dinámico del requerimiento de Paola Chacaliaza (10 indicadores)</small>
+              </div>
+              <span class="pa-count-pill">{{ indicadoresAutomatizadosCount() }} / 10 automatizados</span>
             </div>
             <div class="table-scroll">
               <table class="ind-table">
                 <thead>
-                  <tr><th>N.°</th><th>Grupo</th><th>Indicador</th><th>Fórmula</th><th>Decisión que permite tomar</th><th>Estado</th></tr>
+                  <tr><th>N.°</th><th>Grupo</th><th>Indicador</th><th>Fórmula</th><th>Valor actual</th><th>Columna que lo activa</th><th>Estado</th></tr>
                 </thead>
                 <tbody>
-                  @for (ind of catalogoIndicadores; track ind.n) {
+                  @for (ind of catalogoDinamico(); track ind.n) {
                     <tr>
                       <td><strong>{{ ind.n }}</strong></td>
                       <td>{{ ind.grupo }}</td>
                       <td><strong>{{ ind.nombre }}</strong></td>
-                      <td>{{ ind.formula }}</td>
-                      <td class="wrap-cell">{{ ind.decision }}</td>
+                      <td class="wrap-cell">{{ ind.formula }}</td>
+                      <td><strong>{{ ind.valorActual }}</strong></td>
+                      <td><code>{{ ind.columnasClave }}</code></td>
                       <td>
-                        @if (ind.estado === 'disponible') {
+                        @if (ind.activo) {
                           <span class="ind-pill-ok">✓ Automatizado</span>
                         } @else {
-                          <span class="ind-pill-pend">Requiere otra fuente</span>
+                          <span class="ind-pill-wait">Esperando columna</span>
                         }
                       </td>
                     </tr>
@@ -1098,6 +1141,20 @@ const CATALOGO_INDICADORES_RRHH = [
     .ind-table th { background: #f4f7fb; color: #334b69; font-weight: 800; font-size: 0.71rem; text-transform: uppercase; }
     .ind-pill-ok { display: inline-flex; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.71rem; font-weight: 800; background: #dcfce7; color: #166534; }
     .ind-pill-pend { display: inline-flex; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.71rem; font-weight: 700; background: #f1f5f9; color: #475569; }
+    .ind-pill-wait { display: inline-flex; padding: 0.16rem 0.52rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; white-space: nowrap; }
+
+    /* Módulos Auto-activables (Futuro) */
+    .future-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+    .future-card { border: 1px dashed #cbd5e1; background: #f8fafc; border-radius: 11px; padding: 0.8rem 0.9rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .future-card.future-active { border-style: solid; border-color: #86efac; background: #f0fdf4; }
+    .future-head { display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; }
+    .future-head strong { font-size: 0.84rem; color: #163b68; }
+    .future-desc { margin: 0; font-size: 0.76rem; color: #475569; line-height: 1.4; }
+    .future-cols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .future-cols code, .ind-table code { font-size: 0.68rem; background: #fff; border: 1px solid #e2e8f0; color: #334155; padding: 0.12rem 0.38rem; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .future-kpis { display: flex; flex-direction: column; gap: 0.32rem; }
+    .fk-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.79rem; color: #14532d; }
+    .fk-row strong { font-size: 0.92rem; font-weight: 800; }
     .ind-pag { display: flex; justify-content: flex-end; align-items: center; gap: 0.65rem; font-size: 0.8rem; color: #475569; }
     .empty-muted { color: #64748b; font-size: 0.84rem; margin: 0.25rem 0; }
     .center-txt { text-align: center !important; }
@@ -1166,9 +1223,14 @@ export class IndicadoresExcelComponent {
 
   private colMapRrhh = computed(() => {
     const names = this.columnas().map(c => c.nombre);
+    const numSet = new Set(this.columnas().filter(c => c.esNumerica).map(c => c.nombre));
     const find = (...aliases: string[]) => names.find(n => {
       const u = this.normalizar(n);
       return aliases.some(a => u === a || u.includes(a));
+    }) ?? '';
+    const findNum = (...aliases: string[]) => names.find(n => {
+      const u = this.normalizar(n);
+      return numSet.has(n) && aliases.some(a => u === a || u.includes(a));
     }) ?? '';
     return {
       planilla: find('PLANILLA'),
@@ -1187,7 +1249,21 @@ export class IndicadoresExcelComponent {
       nivelEducativo: find('NIVEL EDUCATIVO', 'EDUCACION'),
       edad: find('EDAD'),
       fechaNacimiento: find('FECHA DE NACIMIENTO', 'NACIMIENTO'),
-      distrito: find('DISTRITO')
+      distrito: find('DISTRITO'),
+      // Columnas futuras auto-activables
+      vacantesReq: findNum('VACANTES REQUERIDAS', 'VACANTES_REQUERIDAS'),
+      vacantesCub: findNum('VACANTES CUBIERTAS', 'VACANTES_CUBIERTAS'),
+      diasCobertura: findNum('DIAS DE COBERTURA', 'DIAS COBERTURA', 'DIAS_COBERTURA'),
+      tiempoAtencion: findNum('TIEMPO ATENCION', 'DIAS ATENCION', 'TIEMPO_ATENCION'),
+      horasAusencia: findNum('HORAS DE AUSENCIA', 'HORAS AUSENCIA', 'HORAS_AUSENCIA'),
+      horasProgramadas: findNum('HORAS PROGRAMADAS', 'HORAS LABORABLES', 'HORAS_PROGRAMADAS'),
+      tardanzas: findNum('TARDANZAS', 'N TARDANZAS'),
+      asistenciasProg: findNum('ASISTENCIAS PROGRAMADAS', 'ASISTENCIAS_PROGRAMADAS'),
+      horasExtras: findNum('HORAS EXTRAS', 'HORAS_EXTRAS', 'H EXTRAS'),
+      costoLaboral: findNum('COSTO LABORAL', 'SUELDO', 'REMUNERACION', 'COSTO PLANILLA', 'MONTO PLANILLA'),
+      legajoCompleto: find('LEGAJO COMPLETO', 'LEGAJO_COMPLETO', 'LEGAJO'),
+      contratoVigente: find('CONTRATO VIGENTE', 'CONTRATO_VIGENTE', 'VIGENCIA CONTRATO'),
+      induccion: find('INDUCCION COMPLETADA', 'CUMPLIMIENTO INDUCCION', 'INDUCCION')
     };
   });
 
@@ -1548,6 +1624,139 @@ export class IndicadoresExcelComponent {
   distEducacion = computed(() => this.agruparRrhh(this.activosRrhh().map(f => f.nivelEducativo)));
   distPlanillas = computed(() => this.agruparRrhh(this.activosRrhh().map(f => f.planilla || 'OTRA')));
   distDistritos = computed(() => this.agruparRrhh(this.activosRrhh().map(f => f.distrito || 'SIN REGISTRAR'), 5));
+
+  // --- Motor Auto-activable para indicadores futuros (Hoja1 y Hoja3) ---
+  private filasActivasRaw = computed(() => {
+    const m = this.colMapRrhh();
+    if (!m.estado) return this.filasRaw();
+    return this.filasRaw().filter(r => this.normalizar(r[m.estado] ?? '') === 'ACTIVO');
+  });
+
+  private esAfirmativo(raw?: string): boolean {
+    const v = this.normalizar(raw ?? '');
+    return v === 'SI' || v === 'S' || v === '1' || v === 'TRUE' || v === 'COMPLETO' || v === 'VIGENTE' || v === 'COMPLETADA';
+  }
+
+  modulosFuturos = computed(() => {
+    const m = this.colMapRrhh();
+    const rows = this.filasRaw();
+    const activos = this.filasActivasRaw();
+    const sumCol = (col: string, list = rows) => col ? list.reduce((a, r) => a + (this.parseNumero(r[col]) ?? 0), 0) : 0;
+    const avgCol = (col: string, list = rows) => {
+      if (!col) return 0;
+      const vals = list.map(r => this.parseNumero(r[col])).filter((x): x is number => x !== null);
+      return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    };
+
+    // 1. Selección y Cobertura
+    const selAct = Boolean(m.vacantesReq || m.vacantesCub || m.diasCobertura || m.tiempoAtencion);
+    const vReq = sumCol(m.vacantesReq), vCub = sumCol(m.vacantesCub);
+    const selMetricas: Array<{ label: string; valor: string }> = [];
+    if (m.vacantesReq && m.vacantesCub && vReq > 0) selMetricas.push({ label: 'Cobertura de vacantes', valor: `${((vCub / vReq) * 100).toFixed(1)}%` });
+    if (m.diasCobertura) selMetricas.push({ label: 'Tiempo prom. cobertura', valor: `${avgCol(m.diasCobertura).toFixed(1)} días` });
+    if (m.tiempoAtencion) selMetricas.push({ label: 'Atención de requerimientos', valor: `${avgCol(m.tiempoAtencion).toFixed(1)} días` });
+
+    // 2. Asistencia y Puntualidad
+    const asiAct = Boolean(m.horasAusencia || m.horasProgramadas || m.tardanzas || m.horasExtras);
+    const hAus = sumCol(m.horasAusencia), hProg = sumCol(m.horasProgramadas);
+    const tards = sumCol(m.tardanzas), aProg = sumCol(m.asistenciasProg);
+    const asiMetricas: Array<{ label: string; valor: string }> = [];
+    if (m.horasAusencia && m.horasProgramadas && hProg > 0) asiMetricas.push({ label: 'Índice de ausentismo', valor: `${((hAus / hProg) * 100).toFixed(2)}%` });
+    if (m.tardanzas && m.asistenciasProg && aProg > 0) asiMetricas.push({ label: 'Índice de tardanzas', valor: `${((tards / aProg) * 100).toFixed(2)}%` });
+    if (m.horasExtras) asiMetricas.push({ label: 'Total horas extras', valor: `${this.formatNum(sumCol(m.horasExtras))} h` });
+
+    // 3. Costos Laborales
+    const cosAct = Boolean(m.costoLaboral);
+    const cosTotal = sumCol(m.costoLaboral, activos);
+    const cosMetricas: Array<{ label: string; valor: string }> = [];
+    if (cosAct) {
+      cosMetricas.push({ label: 'Costo planilla activos', valor: `S/ ${this.formatNum(cosTotal)}` });
+      cosMetricas.push({ label: 'Costo por trabajador', valor: `S/ ${this.formatNum(activos.length ? cosTotal / activos.length : 0)}` });
+    }
+
+    // 4. Documental e Inducción
+    const docAct = Boolean(m.legajoCompleto || m.contratoVigente || m.induccion);
+    const docMetricas: Array<{ label: string; valor: string }> = [];
+    if (m.legajoCompleto && activos.length) {
+      const ok = activos.filter(r => this.esAfirmativo(r[m.legajoCompleto])).length;
+      docMetricas.push({ label: 'Legajos completos', valor: `${((ok / activos.length) * 100).toFixed(1)}% (${ok}/${activos.length})` });
+    }
+    if (m.contratoVigente && activos.length) {
+      const ok = activos.filter(r => this.esAfirmativo(r[m.contratoVigente])).length;
+      docMetricas.push({ label: 'Contratos vigentes', valor: `${((ok / activos.length) * 100).toFixed(1)}% (${ok}/${activos.length})` });
+    }
+    if (m.induccion) {
+      const ingRows = this.ingresosPeriodoRrhh();
+      const base = ingRows.length ? rows.filter(r => this.normalizar(r[m.estado] ?? '') !== 'NO INCIO R.L') : rows;
+      const ok = base.filter(r => this.esAfirmativo(r[m.induccion])).length;
+      const pend = Math.max(0, base.length - ok);
+      docMetricas.push({ label: 'Cumplimiento inducción', valor: `${base.length ? ((ok / base.length) * 100).toFixed(1) : '0.0'}%` });
+      docMetricas.push({ label: 'Inducciones pendientes', valor: `${pend}` });
+    }
+
+    return [
+      {
+        titulo: 'Selección y Cobertura',
+        activo: selAct && selMetricas.length > 0,
+        metricas: selMetricas,
+        descripcion: 'Se activa automáticamente al agregar columnas de vacantes o requerimientos.',
+        columnasRequeridas: ['VACANTES_REQUERIDAS', 'VACANTES_CUBIERTAS', 'DIAS_COBERTURA', 'TIEMPO_ATENCION']
+      },
+      {
+        titulo: 'Asistencia y Puntualidad',
+        activo: asiAct && asiMetricas.length > 0,
+        metricas: asiMetricas,
+        descripcion: 'Se activa automáticamente al agregar columnas de tareo / asistencia.',
+        columnasRequeridas: ['HORAS_AUSENCIA', 'HORAS_PROGRAMADAS', 'TARDANZAS', 'ASISTENCIAS_PROGRAMADAS', 'HORAS_EXTRAS']
+      },
+      {
+        titulo: 'Costos Laborales',
+        activo: cosAct && cosMetricas.length > 0,
+        metricas: cosMetricas,
+        descripcion: 'Se activa con una columna numérica de remuneración o planilla (no texto).',
+        columnasRequeridas: ['SUELDO', 'REMUNERACION', 'COSTO_LABORAL']
+      },
+      {
+        titulo: 'Documental e Inducción',
+        activo: docAct && docMetricas.length > 0,
+        metricas: docMetricas,
+        descripcion: 'Se activa con valores SI/NO en legajos, contratos o inducción.',
+        columnasRequeridas: ['LEGAJO_COMPLETO', 'CONTRATO_VIGENTE', 'INDUCCION']
+      }
+    ];
+  });
+
+  modulosActivosCount = computed(() => this.modulosFuturos().filter(m => m.activo).length);
+
+  catalogoDinamico = computed(() => {
+    const k = this.kpisRrhh();
+    const m = this.colMapRrhh();
+    const mods = this.modulosFuturos();
+    const getVal = (modIdx: number, labelPrefix: string) =>
+      mods[modIdx]?.metricas.find(x => x.label.toLowerCase().includes(labelPrefix.toLowerCase()))?.valor ?? '';
+    const vCob = getVal(0, 'cobertura');
+    const vDias = getVal(0, 'prom. cobertura');
+    const vAt = getVal(0, 'atención');
+    const vLeg = getVal(3, 'legajos');
+    const vCon = getVal(3, 'contratos');
+    const vInd = getVal(3, 'cumplimiento');
+    const vIndP = getVal(3, 'pendientes');
+
+    return [
+      { n: 1, grupo: 'A', nombre: 'Dotación de personal', formula: 'Total de trabajadores activos al cierre del periodo.', columnasClave: 'ACTIVO', valorActual: `${this.formatNum(k.activos)} activos`, activo: true },
+      { n: 2, grupo: 'A', nombre: 'Índice de rotación', formula: '(N.º de ceses / Promedio de trabajadores) × 100.', columnasClave: 'FECHA DE CESE', valorActual: `${k.indiceRotacion.toFixed(1)}%`, activo: true },
+      { n: 3, grupo: 'A', nombre: 'Índice de cobertura de vacantes', formula: '(Vacantes cubiertas / Vacantes requeridas) × 100.', columnasClave: 'VACANTES_REQUERIDAS / CUBIERTAS', valorActual: vCob || '—', activo: Boolean(vCob) },
+      { n: 4, grupo: 'A', nombre: 'Tiempo promedio de cobertura', formula: 'Total de días de cobertura / Vacantes cubiertas.', columnasClave: 'DIAS_COBERTURA', valorActual: vDias || '—', activo: Boolean(vDias) },
+      { n: 5, grupo: 'D', nombre: 'Índice de legajos completos', formula: '(Legajos completos / Total activos) × 100.', columnasClave: 'LEGAJO_COMPLETO', valorActual: vLeg || '—', activo: Boolean(vLeg) },
+      { n: 6, grupo: 'D', nombre: 'Índice de contratos vigentes', formula: '(Contratos vigentes / Sujetos a modalidad) × 100.', columnasClave: 'CONTRATO_VIGENTE', valorActual: vCon || '—', activo: Boolean(vCon) },
+      { n: 7, grupo: 'E', nombre: 'Tiempo de atención de requerimientos', formula: 'Tiempo total de atención / Solicitudes atendidas.', columnasClave: 'TIEMPO_ATENCION', valorActual: vAt || '—', activo: Boolean(vAt) },
+      { n: 8, grupo: 'F', nombre: 'Cumplimiento de inducción', formula: '(Completaron inducción / Total ingresos) × 100.', columnasClave: 'INDUCCION', valorActual: vInd || '—', activo: Boolean(m.induccion && vInd) },
+      { n: 9, grupo: 'F', nombre: 'Índice de inducciones pendientes', formula: '(Inducciones pendientes / Total ingresos) × 100.', columnasClave: 'INDUCCION', valorActual: vIndP || '—', activo: Boolean(m.induccion && vIndP) },
+      { n: 10, grupo: 'F', nombre: 'Rotación temprana (< 90 días)', formula: '(Ceses antes de 90 días / Total ingresos) × 100.', columnasClave: 'FECHA DE INGRESO / CESE', valorActual: `${k.rotacionTemprana.toFixed(1)}%`, activo: true }
+    ];
+  });
+
+  indicadoresAutomatizadosCount = computed(() => this.catalogoDinamico().filter(i => i.activo).length);
 
   // --- Lógica Constructor Libre + Tabla ---
   valoresFiltro1 = computed(() => this.obtenerValoresUnicos(this.filtro1Col()));
