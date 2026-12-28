@@ -60,93 +60,150 @@ import {
           </div>
 
           <nav class="sidebar-nav">
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'dashboard'"
-              (click)="tabActiva.set('dashboard')"
-              title="Dashboard y Métricas"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z"/></svg></span>
+            <!-- Grupo: Analítica -->
+            <div class="nav-group">
               @if (sidebarAbierto()) {
-                <span class="nav-label">Dashboard y Métricas</span>
+                <button
+                  type="button"
+                  class="nav-group-header"
+                  [class.has-active]="tabActiva() === 'dashboard' || tabActiva() === 'indicadores'"
+                  (click)="alternarGrupo('analitica')"
+                  [attr.aria-expanded]="gruposAbiertos().analitica"
+                >
+                  <span>Analítica</span>
+                  <svg class="group-chevron" [class.collapsed]="!gruposAbiertos().analitica" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
               }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'usuarios'"
-              (click)="tabActiva.set('usuarios')"
-              title="Usuarios Internos"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+              <div class="nav-group-items" [class.hidden-desktop]="sidebarAbierto() && !gruposAbiertos().analitica">
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'dashboard'"
+                  (click)="tabActiva.set('dashboard')"
+                  title="Dashboard y Métricas"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10h4v10H4Zm6 0V4h4v16h-4Zm6 0v-7h4v7h-4Z"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Dashboard y Métricas</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'indicadores'"
+                  (click)="tabActiva.set('indicadores')"
+                  title="Indicadores"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16 M5 16l5-5 3 3 6-7 M15 7h4v4"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Indicadores</span>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Grupo: Reclutamiento -->
+            <div class="nav-group">
               @if (sidebarAbierto()) {
-                <span class="nav-label">Usuarios Internos</span>
+                <button
+                  type="button"
+                  class="nav-group-header"
+                  [class.has-active]="tabActiva() === 'solicitudes' || tabActiva() === 'postulantes' || tabActiva() === 'cambio-puesto'"
+                  (click)="alternarGrupo('reclutamiento')"
+                  [attr.aria-expanded]="gruposAbiertos().reclutamiento"
+                >
+                  <span>Reclutamiento</span>
+                  <svg class="group-chevron" [class.collapsed]="!gruposAbiertos().reclutamiento" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              } @else {
+                <div class="nav-group-divider"></div>
               }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'postulantes'"
-              (click)="tabActiva.set('postulantes')"
-              title="Postulantes"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>
+              <div class="nav-group-items" [class.hidden-desktop]="sidebarAbierto() && !gruposAbiertos().reclutamiento">
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'solicitudes'"
+                  (click)="tabActiva.set('solicitudes')"
+                  title="Solicitudes"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M4 7l8 6 8-6"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Solicitudes</span>
+                    @if (solicitudesPendientes() > 0) {
+                      <span class="nav-badge">{{ solicitudesPendientes() }}</span>
+                    }
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'postulantes'"
+                  (click)="tabActiva.set('postulantes')"
+                  title="Postulantes"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Postulantes</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'cambio-puesto'"
+                  (click)="tabActiva.set('cambio-puesto')"
+                  title="Trabajadores"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16 M6 14v-2a6 6 0 0 1 12 0v2 M12 6V3 M8 17a4 4 0 0 0 8 0"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Trabajadores</span>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Grupo: Configuración -->
+            <div class="nav-group">
               @if (sidebarAbierto()) {
-                <span class="nav-label">Postulantes</span>
+                <button
+                  type="button"
+                  class="nav-group-header"
+                  [class.has-active]="tabActiva() === 'areas-puestos' || tabActiva() === 'usuarios'"
+                  (click)="alternarGrupo('configuracion')"
+                  [attr.aria-expanded]="gruposAbiertos().configuracion"
+                >
+                  <span>Configuración</span>
+                  <svg class="group-chevron" [class.collapsed]="!gruposAbiertos().configuracion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              } @else {
+                <div class="nav-group-divider"></div>
               }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'cambio-puesto'"
-              (click)="tabActiva.set('cambio-puesto')"
-              title="Trabajadores"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16 M6 14v-2a6 6 0 0 1 12 0v2 M12 6V3 M8 17a4 4 0 0 0 8 0"/></svg></span>
-              @if (sidebarAbierto()) {
-                <span class="nav-label">Trabajadores</span>
-              }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'solicitudes'"
-              (click)="tabActiva.set('solicitudes')"
-              title="Solicitudes"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z M4 7l8 6 8-6"/></svg></span>
-              @if (sidebarAbierto()) {
-                <span class="nav-label">Solicitudes</span>
-                @if (solicitudesPendientes() > 0) {
-                  <span class="nav-badge">{{ solicitudesPendientes() }}</span>
-                }
-              }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'areas-puestos'"
-              (click)="tabActiva.set('areas-puestos')"
-              title="Áreas y Puestos"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18 M5 21V7l7-4 7 4v14 M9 9h1 M14 9h1 M9 13h1 M14 13h1 M10 21v-4h4v4"/></svg></span>
-              @if (sidebarAbierto()) {
-                <span class="nav-label">Áreas y Puestos</span>
-              }
-            </button>
-            <button
-              type="button"
-              class="sidebar-item"
-              [class.active]="tabActiva() === 'indicadores'"
-              (click)="tabActiva.set('indicadores')"
-              title="Indicadores"
-            >
-              <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16 M5 16l5-5 3 3 6-7 M15 7h4v4"/></svg></span>
-              @if (sidebarAbierto()) {
-                <span class="nav-label">Indicadores</span>
-              }
-            </button>
+              <div class="nav-group-items" [class.hidden-desktop]="sidebarAbierto() && !gruposAbiertos().configuracion">
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'areas-puestos'"
+                  (click)="tabActiva.set('areas-puestos')"
+                  title="Áreas y Puestos"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18 M5 21V7l7-4 7 4v14 M9 9h1 M14 9h1 M9 13h1 M14 13h1 M10 21v-4h4v4"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Áreas y Puestos</span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="sidebar-item sidebar-subitem"
+                  [class.active]="tabActiva() === 'usuarios'"
+                  (click)="tabActiva.set('usuarios')"
+                  title="Usuarios Internos"
+                >
+                  <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+                  @if (sidebarAbierto()) {
+                    <span class="nav-label">Usuarios Internos</span>
+                  }
+                </button>
+              </div>
+            </div>
           </nav>
         </aside>
 
@@ -1294,7 +1351,33 @@ import {
     .hamburger-btn:hover { background: #fff7ed; border-color: #fed7aa; }
     .hamburger-btn span { display: block; width: 16px; height: 2px; background: var(--color-text-main); border-radius: 2px; }
     .sidebar-title { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; color: var(--color-text-muted); }
-    .sidebar-nav { display: flex; flex-direction: column; gap: 0.35rem; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 0.45rem; }
+    .nav-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.35rem 0.5rem 0.2rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-group-header:hover { color: #1e293b; background: #f1f5f9; }
+    .nav-group-header.has-active { color: #c2410c; }
+    .group-chevron { width: 14px; height: 14px; transition: transform 0.18s ease; }
+    .group-chevron.collapsed { transform: rotate(-90deg); }
+    .nav-group-items { display: flex; flex-direction: column; gap: 0.25rem; padding-left: 0.25rem; border-left: 2px solid #e2e8f0; margin-left: 0.45rem; }
+    .admin-sidebar.collapsed .nav-group-items { padding-left: 0; border-left: none; margin-left: 0; }
+    .nav-group-items.hidden-desktop { display: none; }
+    .nav-group-divider { height: 1px; background: #e2e8f0; margin: 0.25rem 0.4rem; }
     .sidebar-item {
       display: flex;
       align-items: center;
@@ -1328,6 +1411,8 @@ import {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.45rem;
       }
+      .nav-group, .nav-group-items, .nav-group-items.hidden-desktop { display: contents; }
+      .nav-group-header, .nav-group-divider { display: none; }
       .sidebar-item, .admin-sidebar.collapsed .sidebar-item {
         justify-content: flex-start;
         white-space: nowrap;
@@ -1491,6 +1576,14 @@ export class AdminPanelComponent implements OnInit {
   private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   sidebarAbierto = signal(true);
+  gruposAbiertos = signal<{ analitica: boolean; reclutamiento: boolean; configuracion: boolean }>({
+    analitica: true,
+    reclutamiento: true,
+    configuracion: true
+  });
+  alternarGrupo(grupo: 'analitica' | 'reclutamiento' | 'configuracion'): void {
+    this.gruposAbiertos.update(g => ({ ...g, [grupo]: !g[grupo] }));
+  }
   tabActiva = signal<'dashboard' | 'usuarios' | 'postulantes' | 'cambio-puesto' | 'solicitudes' | 'areas-puestos' | 'indicadores'>('dashboard');
   solicitudesPendientes = signal(0);
   modalidadNuevoRegistro = signal<'Postulante' | 'CambioPuesto'>('Postulante');
