@@ -1416,7 +1416,11 @@ import {
     .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .legend-name { flex: 1; color: var(--color-text-main); }
     .legend-val { font-weight: 700; color: var(--color-text-main); }
-    .bars-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .bars-list { display: flex; flex-direction: column; gap: 0.7rem; max-height: 225px; overflow-y: auto; padding-right: 0.45rem; scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+    .bars-list::-webkit-scrollbar { width: 6px; }
+    .bars-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .bars-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .bars-list::-webkit-scrollbar-thumb:hover { background: #F58426; }
     .bar-row { display: flex; flex-direction: column; gap: 0.25rem; }
     .bar-meta { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.84rem; }
     .bar-label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 65%; }
@@ -1426,7 +1430,11 @@ import {
     .fill-blue { background: #2563eb; }
     .fill-orange { background: #F58426; }
     .fill-green { background: #16a34a; }
-    .alert-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 260px; overflow-y: auto; }
+    .alert-list { display: flex; flex-direction: column; gap: 0.65rem; max-height: 240px; overflow-y: auto; padding-right: 0.35rem; scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+    .alert-list::-webkit-scrollbar { width: 6px; }
+    .alert-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .alert-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .alert-list::-webkit-scrollbar-thumb:hover { background: #F58426; }
     .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.65rem 0.8rem; border: 1px solid #f1f5f9; background: #f8fafc; border-radius: var(--radius-sm); }
     .empty-muted { color: var(--color-text-muted); font-size: 0.86rem; margin: 0.5rem 0; }
     @media (max-width: 640px) {
