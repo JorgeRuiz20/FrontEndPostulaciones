@@ -268,9 +268,12 @@ const CATALOGO_INDICADORES_RRHH = [
                 </select>
               </div>
               <div class="slicer">
-                <label for="s-mes">Mes</label>
-                <select id="s-mes" [ngModel]="filtroMes()" (ngModelChange)="filtroMes.set($event); paginaTabla.set(1)">
+                <label for="s-mes">Mes ({{ filtrosMeses().length > 1 ? filtrosMeses().length + ' sel.' : (filtrosMeses().length === 1 ? '1 sel.' : 'Todos') }})</label>
+                <select id="s-mes" [ngModel]="filtroMesSelectValor()" (ngModelChange)="onCambioMesSelect($event)">
                   <option value="">Todos</option>
+                  @if (filtrosMeses().length > 1) {
+                    <option value="__multi__" disabled>{{ filtrosMeses().length }} meses seleccionados</option>
+                  }
                   @for (m of meses; track m.num) { <option [value]="m.num">{{ m.label }}</option> }
                 </select>
               </div>
@@ -304,7 +307,9 @@ const CATALOGO_INDICADORES_RRHH = [
               <div class="active-chips" role="status">
                 <span class="chips-lbl">Filtros activos:</span>
                 @if (filtroAnio()) { <button type="button" class="f-chip" (click)="filtroAnio.set('')">Año: {{ filtroAnio() }} ✕</button> }
-                @if (filtroMes()) { <button type="button" class="f-chip" (click)="filtroMes.set('')">Mes: {{ nombreMes(+filtroMes()) }} ✕</button> }
+                @for (mesNum of filtrosMeses(); track mesNum) {
+                  <button type="button" class="f-chip" (click)="toggleMes(mesNum)">Mes: {{ nombreMes(mesNum) }} ✕</button>
+                }
                 @if (filtroArea()) { <button type="button" class="f-chip" (click)="onCambioAreaRrhh('')">Área: {{ filtroArea() }} ✕</button> }
                 @if (filtroPuesto()) { <button type="button" class="f-chip" (click)="filtroPuesto.set('')">Puesto: {{ filtroPuesto() }} ✕</button> }
                 @if (filtroPlanilla()) { <button type="button" class="f-chip" (click)="filtroPlanilla.set('')">Planilla: {{ filtroPlanilla() }} ✕</button> }
@@ -361,7 +366,7 @@ const CATALOGO_INDICADORES_RRHH = [
                 </div>
                 <small>
                   ({{ k.cesesPeriodo }} / {{ k.promedioTrabajadores | number:'1.0-0' }} prom.) × 100
-                  @if (!filtroMes() && k.mesesPeriodo > 1) { · ~{{ k.rotacionMensualProm | number:'1.1-1' }}%/mes }
+                  @if (k.mesesPeriodo > 1) { · ~{{ k.rotacionMensualProm | number:'1.1-1' }}%/mes }
                 </small>
               </div>
 
@@ -391,7 +396,7 @@ const CATALOGO_INDICADORES_RRHH = [
               <div class="pa-card-head">
                 <div>
                   <h3>Evolución Mensual: Ingresos, Ceses y Tasa de Rotación</h3>
-                  <small>Haz clic en cualquier mes para filtrar todo el tablero ({{ filtroAnio() || 'Histórico' }})</small>
+                  <small>Haz clic en uno o varios meses para combinar y filtrar todo el tablero ({{ filtroAnio() || 'Histórico' }})</small>
                 </div>
                 <div class="legend-inline">
                   <span><i class="dot dot-navy"></i>Ingresos</span>
@@ -403,8 +408,8 @@ const CATALOGO_INDICADORES_RRHH = [
                   <button
                     type="button"
                     class="combo-col"
-                    [class.selected]="filtroMes() && +filtroMes() === m.mes"
-                    [class.dimmed]="filtroMes() && +filtroMes() !== m.mes"
+                    [class.selected]="filtrosMeses().includes(m.mes)"
+                    [class.dimmed]="filtrosMeses().length > 0 && !filtrosMeses().includes(m.mes)"
                     (click)="toggleMes(m.mes)"
                     [title]="m.etiqueta + ': ' + m.ingresos + ' ingresos · ' + m.ceses + ' ceses · Rotación ' + m.tasaRot.toFixed(1) + '%'"
                   >
@@ -1261,7 +1266,13 @@ export class IndicadoresExcelComponent implements OnInit {
 
   // Filtros globales RR. HH.
   filtroAnio = signal('');
-  filtroMes = signal('');
+  filtrosMeses = signal<number[]>([]);
+  filtroMesSelectValor = computed(() => {
+    const ms = this.filtrosMeses();
+    if (ms.length === 0) return '';
+    if (ms.length === 1) return String(ms[0]);
+    return '__multi__';
+  });
   filtroArea = signal('');
   filtroPuesto = signal('');
   filtroPlanilla = signal('');
@@ -1285,7 +1296,7 @@ export class IndicadoresExcelComponent implements OnInit {
   columnasNumericas = computed(() => this.columnas().filter(c => c.esNumerica));
   columnasVisibles = computed(() => this.columnas().slice(0, 12));
   hayFiltrosActivos = computed(() =>
-    Boolean(this.filtroAnio() || this.filtroMes() || this.filtroArea() || this.filtroPuesto() || this.filtroPlanilla())
+    Boolean(this.filtroAnio() || this.filtrosMeses().length > 0 || this.filtroArea() || this.filtroPuesto() || this.filtroPlanilla())
   );
 
   private colMapRrhh = computed(() => {
@@ -1429,9 +1440,13 @@ export class IndicadoresExcelComponent implements OnInit {
 
   private rangoPeriodo = computed(() => {
     const anio = this.filtroAnio() ? Number(this.filtroAnio()) : null;
-    const mes = this.filtroMes() ? Number(this.filtroMes()) : null;
+    const ms = this.filtrosMeses();
     if (!anio) return { inicio: null as Date | null, fin: null as Date | null };
-    if (mes) return { inicio: new Date(anio, mes - 1, 1), fin: new Date(anio, mes, 0, 23, 59, 59, 999) };
+    if (ms.length > 0) {
+      const minMes = Math.min(...ms);
+      const maxMes = Math.max(...ms);
+      return { inicio: new Date(anio, minMes - 1, 1), fin: new Date(anio, maxMes, 0, 23, 59, 59, 999) };
+    }
     return { inicio: new Date(anio, 0, 1), fin: new Date(anio, 11, 31, 23, 59, 59, 999) };
   });
 
@@ -1444,11 +1459,13 @@ export class IndicadoresExcelComponent implements OnInit {
   private cesesPeriodoRrhh = computed(() => {
     const base = this.rrhhPorDimension();
     const { inicio, fin } = this.rangoPeriodo();
-    const mes = this.filtroMes() ? Number(this.filtroMes()) : null;
+    const ms = this.filtrosMeses();
+    const anio = this.filtroAnio() ? Number(this.filtroAnio()) : null;
     return base.filter(f => {
       if (f.estado !== 'CESADO' || !f.fechaCese) return false;
+      if (anio && f.fechaCese.getFullYear() !== anio) return false;
+      if (ms.length > 0) return ms.includes(f.fechaCese.getMonth() + 1);
       if (inicio && fin) return f.fechaCese >= inicio && f.fechaCese <= fin;
-      if (mes) return f.fechaCese.getMonth() + 1 === mes;
       return true;
     });
   });
@@ -1456,11 +1473,13 @@ export class IndicadoresExcelComponent implements OnInit {
   private ingresosPeriodoRrhh = computed(() => {
     const base = this.rrhhPorDimension();
     const { inicio, fin } = this.rangoPeriodo();
-    const mes = this.filtroMes() ? Number(this.filtroMes()) : null;
+    const ms = this.filtrosMeses();
+    const anio = this.filtroAnio() ? Number(this.filtroAnio()) : null;
     return base.filter(f => {
       if (f.estado === 'NO_INICIO' || !f.fechaIngreso) return false;
+      if (anio && f.fechaIngreso.getFullYear() !== anio) return false;
+      if (ms.length > 0) return ms.includes(f.fechaIngreso.getMonth() + 1);
       if (inicio && fin) return f.fechaIngreso >= inicio && f.fechaIngreso <= fin;
-      if (mes) return f.fechaIngreso.getMonth() + 1 === mes;
       return true;
     });
   });
@@ -1472,7 +1491,8 @@ export class IndicadoresExcelComponent implements OnInit {
     const ingresos = this.ingresosPeriodoRrhh();
     const noInicio = base.filter(f => f.estado === 'NO_INICIO').length;
     const { inicio, fin } = this.rangoPeriodo();
-    const esMesUnico = Boolean(this.filtroMes());
+    const ms = this.filtrosMeses();
+    const esMesUnico = ms.length === 1;
 
     let promedioTrabajadores = activos.length;
     if (inicio && fin) {
@@ -1483,10 +1503,10 @@ export class IndicadoresExcelComponent implements OnInit {
     }
     const indiceRotacion = promedioTrabajadores > 0 ? (ceses.length / promedioTrabajadores) * 100 : 0;
 
-    // Meses cubiertos en el periodo (p. ej. 11 para Ene–Nov 2026)
+    // Meses cubiertos en el periodo (p. ej. 11 para Ene–Nov 2026 o N si se seleccionan varios meses)
     const corte = this.fechaCorte();
-    const mesesPeriodo = esMesUnico
-      ? 1
+    const mesesPeriodo = ms.length > 0
+      ? ms.length
       : (inicio && fin
         ? Math.max(1, Math.min(12, corte.getFullYear() === inicio.getFullYear() ? corte.getMonth() + 1 : 12))
         : 12);
@@ -1576,7 +1596,7 @@ export class IndicadoresExcelComponent implements OnInit {
     const ceses = this.cesesPeriodoRrhh();
     const ingresos = this.ingresosPeriodoRrhh();
     const corte = this.fechaCorte();
-    const esMesUnico = Boolean(this.filtroMes());
+    const esMesUnico = this.filtrosMeses().length === 1;
     const mesesPeriodo = this.kpisRrhh().mesesPeriodo;
     const areas = Array.from(new Set([...activos.map(f => f.area), ...ceses.map(f => f.area)].filter(Boolean)));
 
@@ -1869,8 +1889,17 @@ export class IndicadoresExcelComponent implements OnInit {
     this.paginaTabla.set(1);
   }
   toggleMes(mes: number): void {
-    const s = String(mes);
-    this.filtroMes.set(this.filtroMes() === s ? '' : s);
+    this.filtrosMeses.update(list =>
+      list.includes(mes)
+        ? list.filter(m => m !== mes)
+        : [...list, mes].sort((a, b) => a - b)
+    );
+    this.paginaTabla.set(1);
+  }
+  onCambioMesSelect(val: string): void {
+    if (val === '__multi__') return;
+    if (!val) this.filtrosMeses.set([]);
+    else this.filtrosMeses.set([Number(val)]);
     this.paginaTabla.set(1);
   }
   onCambioAreaRrhh(area: string): void {
@@ -1880,7 +1909,7 @@ export class IndicadoresExcelComponent implements OnInit {
   }
   limpiarFiltrosRrhh(): void {
     this.filtroAnio.set('');
-    this.filtroMes.set('');
+    this.filtrosMeses.set([]);
     this.filtroArea.set('');
     this.filtroPuesto.set('');
     this.filtroPlanilla.set('');
