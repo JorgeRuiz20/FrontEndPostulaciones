@@ -1453,7 +1453,12 @@ export class IndicadoresExcelComponent implements OnInit {
   private activosRrhh = computed(() => {
     const base = this.rrhhPorDimension();
     const { fin } = this.rangoPeriodo();
-    return base.filter(f => f.estado === 'ACTIVO' && (!fin || !f.fechaIngreso || f.fechaIngreso <= fin));
+    // Dotación real al cierre del periodo (point-in-time): incluye a quienes estaban activos en esa fecha aunque hayan cesado después
+    return base.filter(f => {
+      if (f.estado === 'NO_INICIO') return false;
+      if (!fin) return f.estado === 'ACTIVO';
+      return (!f.fechaIngreso || f.fechaIngreso <= fin) && (!f.fechaCese || f.fechaCese > fin);
+    });
   });
 
   private cesesPeriodoRrhh = computed(() => {
@@ -1564,26 +1569,34 @@ export class IndicadoresExcelComponent implements OnInit {
 
   serieMensual = computed<PuntoMensual[]>(() => {
     const base = this.rrhhPorDimension();
-    const anio = this.filtroAnio() ? Number(this.filtroAnio()) : null;
-    const activosBase = Math.max(1, this.activosRrhh().length);
+    const anio = this.filtroAnio() ? Number(this.filtroAnio()) : this.fechaCorte().getFullYear();
     const counts = MESES.map(m => ({ mes: m.num, etiqueta: m.corto, ingresos: 0, ceses: 0 }));
     for (const f of base) {
-      if (f.estado !== 'NO_INICIO' && f.fechaIngreso && (!anio || f.fechaIngreso.getFullYear() === anio)) counts[f.fechaIngreso.getMonth()].ingresos++;
-      if (f.estado === 'CESADO' && f.fechaCese && (!anio || f.fechaCese.getFullYear() === anio)) counts[f.fechaCese.getMonth()].ceses++;
+      if (f.estado !== 'NO_INICIO' && f.fechaIngreso && (!this.filtroAnio() || f.fechaIngreso.getFullYear() === anio)) counts[f.fechaIngreso.getMonth()].ingresos++;
+      if (f.estado === 'CESADO' && f.fechaCese && (!this.filtroAnio() || f.fechaCese.getFullYear() === anio)) counts[f.fechaCese.getMonth()].ceses++;
     }
     const max = Math.max(1, ...counts.flatMap(c => [c.ingresos, c.ceses]));
-    return counts.map(c => ({
-      ...c,
-      pctIng: c.ingresos > 0 ? Math.max(6, Math.round((c.ingresos / max) * 82)) : 0,
-      pctCes: c.ceses > 0 ? Math.max(6, Math.round((c.ceses / max) * 82)) : 0,
-      tasaRot: (c.ceses / activosBase) * 100
-    }));
+    const actPoint = (d: Date) => base.filter(f =>
+      f.estado !== 'NO_INICIO' && (!f.fechaIngreso || f.fechaIngreso <= d) && (!f.fechaCese || f.fechaCese > d)
+    ).length;
+
+    return counts.map(c => {
+      const iniMes = new Date(anio, c.mes - 1, 0, 23, 59, 59, 999);
+      const finMes = new Date(anio, c.mes, 0, 23, 59, 59, 999);
+      const promMes = (actPoint(iniMes) + actPoint(finMes)) / 2;
+      return {
+        ...c,
+        pctIng: c.ingresos > 0 ? Math.max(6, Math.round((c.ingresos / max) * 82)) : 0,
+        pctCes: c.ceses > 0 ? Math.max(6, Math.round((c.ceses / max) * 82)) : 0,
+        tasaRot: promMes > 0 ? (c.ceses / promMes) * 100 : 0
+      };
+    });
   });
 
   treemapAreas = computed(() => {
     const pts = this.agruparRrhh(this.activosRrhh().map(f => f.area || 'SIN ÁREA'), 10);
-    // Patrón balanceado de 6 columnas por fila para 10 bloques (3+2+1, 2+2+2, 2+2+1+1)
-    const spans = [3, 2, 1, 2, 2, 2, 2, 2, 1, 1];
+    // Patrón balanceado de 6 columnas (3+3, 2+2+2, 2+2+2, 3+3) para leer nombres completos sin truncar
+    const spans = [3, 3, 2, 2, 2, 2, 2, 2, 3, 3];
     return pts.map((p, idx) => ({
       ...p,
       color: TREEMAP_PALETA[idx % TREEMAP_PALETA.length],
