@@ -93,7 +93,7 @@ import { EstadoGeneralPostulanteDto, EvaluacionResumenDto } from '../../core/mod
           </div>
           <div style="grid-column:1 / -1;">
             <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.35rem;">
-              Currículum Vitae (PDF o Word, máx. 5 MB) {{ modalidadFicha === 'CambioPuesto' ? '(Opcional)' : '*' }}
+              Currículum Vitae (PDF o Word, máx. 5 MB) {{ cvEsObligatorio ? '*' : '(Opcional)' }}
             </label>
             <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="onSeleccionarCv($event)" style="width:100%;padding:0.55rem;border:1px dashed #94a3b8;border-radius:6px;background:#f8fafc;" />
             <div *ngIf="archivoCvSeleccionado() || nombreCvGuardado()" style="margin-top:0.35rem;font-size:0.82rem;color:#166534;font-weight:600;">
@@ -586,9 +586,19 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
   especialidad = '';
   celular = '';
   modalidadFicha = 'Postulante';
+  tipoPostulanteFicha = '';
   tieneCv = signal(false);
   nombreCvGuardado = signal<string | null>(null);
   archivoCvSeleccionado = signal<File | null>(null);
+
+  get cvEsObligatorio(): boolean {
+    if (this.modalidadFicha === 'CambioPuesto') return false;
+    const tipo = (this.tipoPostulanteFicha || '').trim().toLowerCase();
+    if (tipo === 'operativo' || tipo === 'operario' || tipo === 'practicante' || tipo === 'personalizado') {
+      return false;
+    }
+    return tipo === 'administrativo' || !tipo;
+  }
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -614,6 +624,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
         this.especialidad = f.especialidad ?? '';
         this.celular = f.celular ?? '';
         this.modalidadFicha = f.modalidad || 'Postulante';
+        this.tipoPostulanteFicha = f.tipoPostulante || '';
         this.tieneCv.set(!!f.tieneCv);
         this.nombreCvGuardado.set(f.nombreArchivoCv ?? null);
       },
@@ -705,7 +716,7 @@ export class DashboardPostulanteComponent implements OnInit, OnDestroy {
       this.errorFicha.set('Ingresa una especialidad válida.');
       return;
     }
-    if (this.modalidadFicha !== 'CambioPuesto' && !this.tieneCv() && !this.archivoCvSeleccionado()) {
+    if (this.cvEsObligatorio && !this.tieneCv() && !this.archivoCvSeleccionado()) {
       this.errorFicha.set('Por favor adjunta tu Currículum Vitae en formato PDF o Word (máx. 5 MB).');
       return;
     }
